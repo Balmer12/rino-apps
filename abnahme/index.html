@@ -320,7 +320,7 @@ $('fotoIn').onchange=async e=>{for(const f of e.target.files){try{S.fotos.push({
 function confirmBox(title,text){return new Promise(r=>{$('cfTitle').textContent=title;$('cfText').textContent=text;const d=$('dlgConfirm');$('cfYes').onclick=()=>{d.close();r(true)};$('cfNo').onclick=()=>{d.close();r(false)};d.showModal()})}
 $('bNew').onclick=async()=>{if(await confirmBox('Neues Protokoll beginnen?','Der aktuelle Entwurf wird geleert. Wurde er schon gesendet oder als PDF gesichert?')){S=fresh();save();fill();scrollTo(0,0)}};
 $('bSet').onclick=()=>{['firma','mitarbeiter','kopie','token'].forEach(k=>$('c_'+k).value=C[k]||'');$('dlgSet').showModal()};
-$('setForm').addEventListener('submit',e=>{if(e.submitter?.value!=='ok')return;['firma','mitarbeiter','kopie','token'].forEach(k=>C[k]=$('c_'+k).value.trim());saveCfg();fill()});
+$('setForm').addEventListener('submit',e=>{if(e.submitter?.value!=='ok')return;['firma','mitarbeiter','kopie','token'].forEach(k=>C[k]=$('c_'+k).value.trim());C.token=(C.token.match(/(github_pat_|ghp_)[A-Za-z0-9_]+/)||[C.token.replace(/[^A-Za-z0-9_]/g,'')])[0];saveCfg();fill()});
 
 // ---------- PDF ----------
 function roomName(r){const p=S.r['n_'+r.id];return r.edit?((p?p+'-':'')+r.name):r.name}
@@ -418,7 +418,7 @@ $('bSend').onclick=async()=>{
 };
 const DATEN='Balmer12/rino-daten';
 const b64utf8=s=>{const b=new TextEncoder().encode(s);let r='';for(let i=0;i<b.length;i+=8192)r+=String.fromCharCode(...b.subarray(i,i+8192));return btoa(r)};
-async function gh(path,opt={}){const r=await fetch(`https://api.github.com/repos/${DATEN}/contents/${path.split('/').map(encodeURIComponent).join('/')}`,{...opt,cache:'no-store',headers:{Authorization:'Bearer '+C.token,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28',...(opt.headers||{})}});return r}
+async function gh(path,opt={}){const r=await fetch(`https://api.github.com/repos/${DATEN}/contents/${path.split('/').map(encodeURIComponent).join('/')}`,{...opt,cache:'no-store',headers:{Authorization:'Bearer '+String(C.token).replace(/[^A-Za-z0-9_]/g,''),Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28',...(opt.headers||{})}});return r}
 async function ghPut(path,content,message){const r=await gh(path,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({message,content})});
   if(!r.ok){const t=r.status===401?'Versand-Zugang ungültig oder abgelaufen':r.status===403||r.status===404?'Versand-Zugang hat keine Berechtigung':'GitHub '+r.status;throw new Error(t)}return r.json()}
 async function waitJob(id){for(let i=0;i<36;i++){await new Promise(r=>setTimeout(r,5000));
