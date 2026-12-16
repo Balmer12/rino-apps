@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rino-Nettoyage Apps</title>
+<meta name="theme-color" content="#06222e">
+<link rel="icon" href="abnahme/icon-192.png">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f8fa,#06222e);--card:light-dark(#fff,#0c3242);--ink:light-dark(#06222e,#e6f3f7);--mut:light-dark(#4d6672,#9bb7c2);--line:light-dark(#d4e3ea,#1d4a5c)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:#06222e;color:#e6f3f7;padding:28px 20px}
+h1{margin:0;font:600 30px/1.1 "Space Grotesk",Inter,sans-serif}
+header p{margin:6px 0 0;color:#9bb7c2}
+main{max-width:900px;margin:0 auto;padding:20px;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
+a.app{display:flex;gap:14px;align-items:center;padding:18px;background:var(--card);border:1px solid var(--line);border-radius:14px;color:inherit;text-decoration:none;min-height:96px}
+a.app:focus-visible{outline:3px solid #ff2e7e}
+a.app img{width:56px;height:56px;border-radius:12px}
+a.app b{display:block;font-size:18px}
+a.app span{color:var(--mut);font-size:14px}
+.bald{opacity:.55;pointer-events:none}
+</style>
+</head>
+<body>
+<header><h1>Rino-Nettoyage Sàrl</h1><p>Protokolle ausfüllen, unterschreiben lassen, automatisch versenden.</p></header>
+<main>
+  <a class="app" href="abnahme/"><img src="abnahme/icon-192.png" alt=""><div><b>Wohnungsabnahme</b><span>Mängelliste Ein- und Auszug</span></div></a>
+  <div class="app bald" style="display:flex;padding:18px;border:1px dashed var(--line);border-radius:14px;min-height:96px;align-items:center"><div><b>Schlüsselquittung</b><span style="color:var(--mut);font-size:14px">folgt</span></div></div>
+  <div class="app bald" style="display:flex;padding:18px;border:1px dashed var(--line);border-radius:14px;min-height:96px;align-items:center"><div><b>Tätigkeitsprotokoll</b><span style="color:var(--mut);font-size:14px">folgt</span></div></div>
+</main>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
+</body>
+</html>

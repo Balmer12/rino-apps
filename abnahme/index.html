@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wohnungsabnahme – Rino-Nettoyage</title>
+<meta name="claude:search" content="Digitales Wohnungsabnahmeprotokoll mit Mängelliste für Ein- und Auszug. Räume und Positionen abhaken, Mängel beschreiben, Fotos anhängen, Zählerstände erfassen und direkt auf dem Tablet unterschreiben. Erzeugt ein PDF und versendet es an Verwaltung, Mieterschaft und Firmenkopie.">
+<meta name="theme-color" content="#06222e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Abnahme">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f8fa,#06222e);--card:light-dark(#fff,#0c3242);--ink:light-dark(#06222e,#e6f3f7);--mut:light-dark(#4d6672,#9bb7c2);--line:light-dark(#d4e3ea,#1d4a5c);--ice:light-dark(#dff1f7,#0f3c4f);--acc:#ff2e7e;--ok:#138a5a;--bad:#d4213d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+header{background:#06222e;color:#e6f3f7;padding:14px 16px;position:sticky;top:0;z-index:20;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+header h1{font:600 20px/1.1 "Space Grotesk",Inter,sans-serif;margin:0;flex:1}
+header small{display:block;font-weight:400;font-size:13px;color:#9bb7c2}
+nav{display:flex;gap:6px;overflow-x:auto;padding:8px 16px;background:var(--ice);position:sticky;top:60px;z-index:19;border-bottom:1px solid var(--line)}
+nav a{flex:none;color:var(--ink);text-decoration:none;font-size:14px;padding:6px 10px;border-radius:99px;background:var(--card);border:1px solid var(--line)}
+nav a.has{border-color:var(--bad)}nav a.done{border-color:var(--ok)}
+main{max-width:980px;margin:0 auto;padding:16px}
+section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px;scroll-margin-top:120px}
+section.off .items,section.off .paint{display:none}
+h2{font:600 22px/1.15 "Space Grotesk",Inter,sans-serif;margin:0 0 12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+h2 .cnt{font:500 13px Inter,sans-serif;color:var(--mut);margin-left:auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:10px 14px}
+label{display:block;font-size:13px;color:var(--mut)}
+input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 10px;width:100%;min-height:44px}
+textarea{min-height:70px;resize:vertical}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
+button{font:inherit;font-size:15px;min-height:44px;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+button.ghost{background:transparent;color:inherit;border-color:#9bb7c2}
+.chk{display:flex;gap:8px;align-items:center;font-size:15px;color:var(--ink);min-height:44px}
+.chk input{width:22px;height:22px;min-height:0;accent-color:var(--acc)}
+.paint{display:flex;gap:4px 18px;flex-wrap:wrap;margin-bottom:8px;color:var(--mut);font-size:14px;align-items:center}
+.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:0 18px}
+.it{border-top:1px solid var(--line);padding:6px 0}
+.row{display:flex;gap:8px;align-items:center}
+.no{width:2.6em;flex:none;color:var(--mut);font-variant-numeric:tabular-nums;font-size:14px}
+.lb{flex:1;font-size:15px}
+.lb input{min-height:38px;padding:6px 8px}
+.tg{display:flex;flex:none;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.tg button{border:0;border-radius:0;min-width:58px;padding:6px 8px;font-size:14px;background:transparent}
+.tg button+button{border-left:1px solid var(--line)}
+.it[data-s=ok] .b-ok{background:var(--ok);color:#fff}
+.it[data-s=m] .b-m{background:var(--bad);color:#fff}
+.it .note{display:none;margin:6px 0 2px 2.6em;width:calc(100% - 2.6em);min-height:56px}
+.it[data-s=m] .note{display:block}
+.num{width:76px;flex:none;min-height:38px;padding:6px 8px;text-align:center}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.sig{border:2px dashed var(--line);border-radius:10px;background:#fff;touch-action:none;width:100%;height:160px;display:block}
+.sigbox{display:grid;gap:6px}
+.sigbox .bar{justify-content:space-between}
+table{width:100%;border-collapse:collapse}
+td,th{padding:6px 4px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top;font-size:14px}
+th{color:var(--mut);font-weight:500}
+.photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:10px}
+.photos figure{margin:0;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--bg)}
+.photos img{width:100%;height:120px;object-fit:cover;display:block}
+.photos figcaption{padding:6px;display:grid;gap:4px}
+.photos input{min-height:36px;padding:4px 6px;font-size:14px}
+.hint{font-size:13px;color:var(--mut);margin:4px 0 10px}
+.foot{position:sticky;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:10px 16px;display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;z-index:20}
+dialog{border:0;border-radius:14px;padding:0;max-width:560px;width:calc(100% - 24px);background:var(--card);color:var(--ink);box-shadow:0 20px 60px #0008}
+dialog::backdrop{background:#06222ecc}
+dialog .in{padding:18px;display:grid;gap:12px}
+dialog h3{margin:0;font:600 20px "Space Grotesk",Inter,sans-serif}
+.msg{padding:10px 12px;border-radius:8px;background:var(--ice);font-size:15px}
+.msg.err{background:#fde3e8;color:#7a0c20}.msg.good{background:#dcf5ea;color:#0b5236}
+.rcp{font-size:14px;display:grid;gap:2px}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+@media print{header,nav,.foot{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Wohnungsabnahmeprotokoll<small id="hdrSub">Rino-Nettoyage Sàrl · Mängelliste Ein-/Auszug</small></h1>
+  <button class="ghost" id="bNew" type="button">Neues Protokoll</button>
+  <button class="ghost" id="bSet" type="button">Einstellungen</button>
+</header>
+<nav id="nav"></nav>
+<main>
+  <section id="s-kopf">
+    <h2>Allgemeine Angaben</h2>
+    <div class="grid">
+      <div><label for="f_objekt">Mietobjekt, Stockwerk</label><input id="f_objekt" data-f="objekt"></div>
+      <div><label for="f_art">Ein- bzw. Auszug</label><select id="f_art" data-f="art"><option>Auszug</option><option>Einzug</option></select></div>
+      <div><label for="f_datum">Datum/Zeit der Abnahme</label><input id="f_datum" type="datetime-local" data-f="datum"></div>
+      <div><label for="f_mieter">Ein- bzw. ausziehende(r) MieterIn</label><input id="f_mieter" data-f="mieter"></div>
+      <div><label for="f_mieterMail">E-Mail MieterIn (erhält das PDF)</label><input id="f_mieterMail" type="email" data-f="mieterMail" autocomplete="off"></div>
+      <div><label for="f_neueAdresse">Neue Adresse</label><input id="f_neueAdresse" data-f="neueAdresse"></div>
+      <div><label for="f_mieterVertr">MieterIn vertreten durch</label><input id="f_mieterVertr" data-f="mieterVertr"></div>
+      <div><label for="f_verwaltung">VermieterIn/Verwaltung</label><input id="f_verwaltung" data-f="verwaltung"></div>
+      <div><label for="f_verwMail">E-Mail Verwaltung (erhält das PDF)</label><input id="f_verwMail" type="email" data-f="verwMail" autocomplete="off"></div>
+      <div><label for="f_verwTel">Telefon Verwaltung</label><input id="f_verwTel" type="tel" data-f="verwTel"></div>
+      <div><label for="f_verwVertr">Verwaltung vertreten durch</label><input id="f_verwVertr" data-f="verwVertr"></div>
+      <div><label for="f_letztes">Letztes Abnahmeprotokoll erstellt</label><input id="f_letztes" type="date" data-f="letztes"></div>
+      <div><label for="f_nachfolger">Nachfolgende(r) MieterIn</label><input id="f_nachfolger" data-f="nachfolger"></div>
+      <div><label for="f_weitereMail">Weitere Empfänger (E-Mail, mit Komma getrennt)</label><input id="f_weitereMail" data-f="weitereMail" autocomplete="off"></div>
+    </div>
+    <h2 style="margin-top:18px;font-size:18px">Zählerstände</h2>
+    <div class="grid" id="zaehler"></div>
+  </section>
+  <div id="rooms"></div>
+  <section id="s-bem">
+    <h2>Weitere Bemerkungen</h2>
+    <textarea id="f_bemerkungen" data-f="bemerkungen" rows="4"></textarea>
+    <div class="grid" style="margin-top:10px">
+      <div><label for="f_nkBis">Die Heiz- und Nebenkostenabrechnung wird erstellt bis</label><input id="f_nkBis" type="date" data-f="nkBis"></div>
+    </div>
+  </section>
+  <section id="s-fotos">
+    <h2>Fotos <span class="cnt" id="fotoCnt"></span></h2>
+    <p class="hint">Fotos werden verkleinert und im PDF mit Positionsnummer und Beschreibung angehängt.</p>
+    <input type="file" id="fotoIn" accept="image/*" multiple capture="environment">
+    <div class="photos" id="photos"></div>
+  </section>
+  <section id="s-unt1">
+    <h2>Unterschriften Protokoll</h2>
+    <p class="hint">Die Unterzeichnenden bestätigen, dass die obenstehenden Schäden, Mängel und fehlenden Gegenstände richtig protokolliert sind.</p>
+    <div class="grid" style="margin-bottom:12px"><div><label for="f_ort1">Ort/Datum</label><input id="f_ort1" data-f="ort1"></div></div>
+    <div class="grid" id="sig1"></div>
+  </section>
+  <section id="s-beh">
+    <h2>Mängelbehebung</h2>
+    <p class="hint">Beim Einzug: Die Vermieterschaft verpflichtet sich, die Mängel bis zum Datum zu beheben. Beim Auszug: Die ausziehende Mieterschaft ist für die festgehaltenen Mängel entschädigungspflichtig. Die Unterschrift zur Kostenübernahme darf verweigert werden; bei grösseren Aufwendungen kann ein Kostenvoranschlag vorbehalten werden.</p>
+    <div style="overflow-x:auto"><table><thead><tr><th>Pos.</th><th>Behebung durch</th><th>Bis zum</th><th>Bemerkungen (Kosten Fr., Vorbehalte)</th><th></th></tr></thead><tbody id="behRows"></tbody></table></div>
+    <div class="bar" style="margin:10px 0 16px"><button type="button" id="bBehAdd">Zeile hinzufügen</button><button type="button" id="bBehFill">Alle Mängel übernehmen</button></div>
+    <label class="chk"><input type="checkbox" id="f_behSign" data-f="behSign"> Mängelbehebung separat unterschreiben lassen</label>
+    <div id="behSig" hidden>
+      <div class="grid" style="margin:8px 0 12px"><div><label for="f_ort2">Ort/Datum</label><input id="f_ort2" data-f="ort2"></div></div>
+      <div class="grid" id="sig2"></div>
+    </div>
+  </section>
+</main>
+<div class="foot">
+  <span class="hint" id="saveInfo" style="margin:auto auto auto 0"></span>
+  <button type="button" id="bPdf">PDF ansehen</button>
+  <button type="button" class="pri" id="bSend">Abschliessen &amp; senden</button>
+</div>
+
+<dialog id="dlgSet"><form method="dialog" class="in" id="setForm">
+  <h3>Einstellungen</h3>
+  <div><label for="c_firma">Firma</label><input id="c_firma"></div>
+  <div><label for="c_mitarbeiter">Protokoll erstellt durch (Mitarbeiter/in)</label><input id="c_mitarbeiter"></div>
+  <div><label for="c_kopie">Kopie für uns an (E-Mail)</label><input id="c_kopie" type="email"></div>
+  <div><label for="c_token">Versand-Zugang (GitHub-Token)</label><input id="c_token" type="password" autocomplete="off" placeholder="github_pat_…"></div>
+  <p class="hint">Mit Versand-Zugang wird das PDF beim Abschliessen im Archiv abgelegt und automatisch von info@rino-nettoyage.ch an Verwaltung, MieterIn und eure Kopie gemailt. Ohne ihn öffnet sich stattdessen die Mail-App.</p>
+  <div class="bar" style="justify-content:flex-end"><button value="cancel">Abbrechen</button><button class="pri" value="ok" id="bSetOk">Speichern</button></div>
+</form></dialog>
+
+<dialog id="dlgSend"><div class="in">
+  <h3 id="sendTitle">Protokoll senden</h3>
+  <div id="sendMsg" class="msg"></div>
+  <div class="rcp" id="sendRcp"></div>
+  <div class="bar" id="sendBtns"></div>
+  <div class="bar" style="justify-content:flex-end"><button type="button" id="bSendClose">Schliessen</button></div>
+</div></dialog>
+
+<dialog id="dlgConfirm"><div class="in">
+  <h3 id="cfTitle"></h3><p id="cfText" style="margin:0"></p>
+  <div class="bar" style="justify-content:flex-end"><button type="button" id="cfNo">Abbrechen</button><button type="button" class="pri" id="cfYes">OK</button></div>
+</div></dialog>
+
+<script src="../lib/jspdf-4.2.1.umd.min.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const K='rino_wap_v1',KC='rino_wap_cfg_v1';
+
+// ---------- Vorlage ----------
+const N='#'; // Schlüssel (Anzahl)
+const zim=(id,name,b)=>({id,name,edit:true,paint:1,items:['Boden','Wände','Decke','Türe','Schloss/Schlüssel','Fenstertüren','Fenster DV/IV','Simse','Rollläden','Gurten/Kurbeln','Elektr./Schalter/Stecker','Wandschränke','Heizkörper/-ventil','','',N].map((l,i)=>[b+i,l])});
+const seq=(b,ls)=>ls.map((l,i)=>[b+i,l]);
+const ROOMS=[
+ {id:'kueche',name:'Küche',paint:1,items:seq(1,['Boden','Wände','Decke','Schränke oben','Schränke unten','Plättli','Türen','Schloss/Schlüssel','Fenster DV/IV','Rollläden','Gurten/Kurbeln','Vorhangbrett/-schienen','Heizkörper/-ventil','Backofen','Backofenzubehör: Blech','Backofenzubehör: Grill','Backofenzubehör: Rost','Herd','Dunstabzugshaube','Schüttstein/Chromstahl','Batterie','Kühlschrank/Tiefkühler','Elektr./Schalter/Stecker','Geschirrspüler','','',N])},
+ {id:'bad',name:'Bad/Dusche/WC',paint:1,items:seq(28,['Boden','Plättli','Wände','Decke','Türen','Schloss/Schlüssel','Fenster','Lüftung','Rollläden','Gurten/Kurbeln','Elektr./Schalter/Stecker','Wanne/Dusche','Batterie','Brause/Schlauch','Badetuchstange','Seifenhalter/Schale','Klosett (Spülkasten, WC-Brille)','Papierhalter','Lavabo','Batterie','Spiegel/-kasten','','Tablare','Wandschränke','Heizkörper/-ventil','','','','',N])},
+ {id:'nass',name:'Separater Nassraum',paint:1,items:seq(58,['Boden','Plättli','Wände','Decke','Türen','Fenster','Klosett (Spülkasten, WC-Brille)','Papierhalter','Lavabo','Wanne/Dusche','Batterie','Brause/Schlauch','Badetuchstange','Seifenhalter/Schale','Spiegel/-kasten','Glashalter/Glas','',N])},
+ {id:'korridor',name:'Korridor',paint:1,items:seq(76,['Boden','Wände','Decke','Eingangstüre','Türen','Fenster','Wandschränke',N])},
+ {id:'wohn',name:'Wohnzimmer',paint:1,items:seq(84,['Boden','Wände','Decke','Türe','Schloss/Schlüssel','Fenstertüren','Fenster DV/IV','Simse','Vorhangbrett','Rollläden','Gurten/Kurbel','Elektr./Schalter/Stecker','TV-/Telefonanschluss','Heizkörper/-ventil','Wandschränke','Balkon/Sitzplatz','Sonnenstoren','Gurten/Kurbeln','','','','','',N])},
+ {id:'schlaf',name:'Schlafzimmer',paint:1,items:seq(108,['Boden','Wände','Decke','Türe','Schloss/Schlüssel','Fenstertüren','Fenster DV/IV','Simse','Rollläden','Gurten/Kurbeln','Elektr./Schalter/Stecker','Wandschränke','Heizkörper/-ventil','','',N])},
+ zim('z1','Zimmer',124),zim('z2','Zimmer',140),zim('z3','Zimmer',156),
+ {id:'bastel',name:'Bastelraum',paint:1,items:seq(172,['Boden','Wände','Decke','Türe','Schloss/Schlüssel','Fenster DV/IV','Simse','Rollläden','Gurten/Kurbeln','Elektr./Schalter/Stecker','Wandschränke','Heizkörper/-ventil','','','',N])},
+ {id:'wasch',name:'Waschküche',paint:1,items:seq(188,['Boden','Wände','Decke','Türe','Schloss/Schlüssel','Fenster','Lüftung',N])},
+ {id:'div',name:'Diverses',paint:0,items:seq(196,['Balkon: Sonnenstoren','Balkon: Gurten','Keller: Hurde','Keller: Fenster','Keller: '+N,'Garage/Abstellplatz: ','Garage/Abstellplatz: '+N,'Estrich: ','Estrich: ','Estrich: '+N,'Brief-/Milchkasten: '+N,'Beleuchtung: Küche','Beleuchtung: Bad/Dusche/WC','Beleuchtung: Separates WC','Beleuchtung: Korridor','Haustür: '+N,'Wohnungstür: '+N,'Weiteres: ','Weiteres: ','Weiteres: '])}
+];
+const isKey=l=>l.endsWith(N);
+const isBlank=l=>l===''||/: $/.test(l);
+const baseLabel=l=>isKey(l)?(l===N?'Schlüssel (Anzahl)':l.replace(': '+N,': Schlüssel (Anzahl)')):l;
+const ZAEHLER=[['el1','Elektr. I'],['el2','Elektr. II'],['gas','Gas'],['wasser','Wasser'],['ww','Warmwasser'],['oel','Heizöl']];
+const SIG=[['verm','VermieterIn, VerwalterIn'],['mieter','Mieter/Mieterin'],['experte','Experte/Expertin'],['firma','Rino-Nettoyage (Abnahme)']];
+
+// ---------- State ----------
+const nowLocal=()=>{const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,16)};
+const fresh=()=>({id:Date.now().toString(36),f:{art:'Auszug',datum:nowLocal()},z:{},r:{},it:{},sig1:{},sig2:{},beh:[],fotos:[],sent:null});
+let S, C;
+const load=()=>{try{S=JSON.parse(localStorage.getItem(K))}catch(e){} if(!S||!S.it)S=fresh();try{C=JSON.parse(localStorage.getItem(KC))}catch(e){} C=Object.assign({firma:'Rino-Nettoyage Sàrl',mitarbeiter:'',kopie:'info@rino-nettoyage.ch',token:''},C||{});};
+let saveT;
+const save=()=>{clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(K,JSON.stringify(S));$('saveInfo').textContent='Entwurf gespeichert '+new Date().toLocaleTimeString('de-CH',{hour:'2-digit',minute:'2-digit'})}catch(e){$('saveInfo').textContent='Speicher voll: Fotos werden nicht im Entwurf gesichert';try{localStorage.setItem(K,JSON.stringify({...S,fotos:[]}))}catch(_){}}},300)};
+const saveCfg=()=>{try{localStorage.setItem(KC,JSON.stringify(C))}catch(e){}};
+
+// ---------- Render ----------
+function render(){
+  $('zaehler').innerHTML=ZAEHLER.map(([k,l])=>`<div><label for="z_${k}">${l}</label><input id="z_${k}" data-z="${k}" inputmode="decimal"></div>`).join('');
+  $('rooms').innerHTML=ROOMS.map(r=>`<section id="s-${r.id}" data-room="${r.id}">
+   <h2>${r.edit?`<input id="rn_${r.id}" data-rn="${r.id}" placeholder="z.B. 3." style="width:80px;min-height:38px">-`:''}${esc(r.name)}
+     <label class="chk" style="font-size:14px"><input type="checkbox" id="ro_${r.id}" data-off="${r.id}"> nicht vorhanden</label>
+     <span class="cnt" id="cnt_${r.id}"></span></h2>
+   ${r.paint?`<div class="paint">Beim Einzug frisch gestrichen:
+     <label class="chk"><input type="checkbox" id="rp_${r.id}_w" data-rp="${r.id}_w"> Wände</label>
+     <label class="chk"><input type="checkbox" id="rp_${r.id}_h" data-rp="${r.id}_h"> Holzwerk</label>
+     <label class="chk"><input type="checkbox" id="rp_${r.id}_b" data-rp="${r.id}_b"> Bodenbelag neu</label>
+     <button type="button" data-allok="${r.id}" style="margin-left:auto">Rest als OK</button></div>`:`<div class="paint"><button type="button" data-allok="${r.id}" style="margin-left:auto">Rest als OK</button></div>`}
+   <div class="items">${r.items.map(([n,l])=>itemHtml(n,l)).join('')}</div></section>`).join('');
+  $('sig1').innerHTML=SIG.map(([k,l])=>sigHtml('1',k,l)).join('');
+  $('sig2').innerHTML=SIG.map(([k,l])=>sigHtml('2',k,l)).join('');
+  $('nav').innerHTML=[['kopf','Angaben'],...ROOMS.map(r=>[r.id,r.name]),['bem','Bemerkungen'],['fotos','Fotos'],['unt1','Unterschriften'],['beh','Mängelbehebung']].map(([id,l])=>`<a href="#s-${id}" id="nv_${id}">${esc(l)}</a>`).join('');
+  fill();
+}
+function itemHtml(n,l){
+  const key=isKey(l), blank=isBlank(l), pre=blank&&l?esc(l):'';
+  return `<div class="it" id="it_${n}" data-n="${n}"><div class="row"><span class="no">${n}.</span>
+   <span class="lb">${blank?`${pre}<input id="il_${n}" data-il="${n}" placeholder="Bezeichnung">`:esc(baseLabel(l))}</span>
+   ${key?`<input class="num" id="ik_${n}" data-ik="${n}" type="number" min="0" inputmode="numeric" placeholder="Anz.">`:''}
+   <span class="tg"><button type="button" class="b-ok" data-set="ok">OK</button><button type="button" class="b-m" data-set="m">Mangel</button></span></div>
+   <textarea class="note" id="in_${n}" data-in="${n}" placeholder="Mangel genau beschreiben, z.B. ca. 3 cm² Wasserfleck unter dem Nordfenster"></textarea></div>`;
+}
+const sigHtml=(g,k,l)=>`<div class="sigbox"><label>${esc(l)}</label><input id="sn${g}_${k}" data-sn="${g}_${k}" placeholder="Name in Druckschrift"><canvas class="sig" id="sc${g}_${k}" data-sig="${g}_${k}"></canvas><div class="bar"><span class="hint" style="margin:0">Mit Finger oder Stift unterschreiben</span><button type="button" data-sigclr="${g}_${k}">Löschen</button></div></div>`;
+
+function fill(){
+  document.querySelectorAll('[data-f]').forEach(e=>{const v=S.f[e.dataset.f];if(e.type==='checkbox')e.checked=!!v;else e.value=v??''});
+  document.querySelectorAll('[data-z]').forEach(e=>e.value=S.z[e.dataset.z]??'');
+  document.querySelectorAll('[data-rn]').forEach(e=>e.value=S.r['n_'+e.dataset.rn]??'');
+  document.querySelectorAll('[data-off]').forEach(e=>{e.checked=!!S.r['off_'+e.dataset.off];$('s-'+e.dataset.off).classList.toggle('off',e.checked)});
+  document.querySelectorAll('[data-rp]').forEach(e=>e.checked=!!S.r['p_'+e.dataset.rp]);
+  document.querySelectorAll('.it').forEach(el=>{const n=el.dataset.n,o=S.it[n]||{};el.dataset.s=o.s||'';const t=$('in_'+n);t.value=o.note||'';const il=$('il_'+n);if(il)il.value=o.label||'';const ik=$('ik_'+n);if(ik)ik.value=o.n??''});
+  document.querySelectorAll('[data-sn]').forEach(e=>{const [g,k]=e.dataset.sn.split('_');e.value=S['sig'+g][k]?.name||''});
+  $('behSig').hidden=!S.f.behSign;
+  renderBeh();renderFotos();
+  requestAnimationFrame(()=>document.querySelectorAll('canvas[data-sig]').forEach(initSig));
+  counts();
+  $('hdrSub').textContent=(C.firma||'Rino-Nettoyage Sàrl')+' · Mängelliste Ein-/Auszug';
+}
+function counts(){
+  ROOMS.forEach(r=>{let ok=0,m=0;r.items.forEach(([n])=>{const s=S.it[n]?.s;if(s==='ok')ok++;if(s==='m')m++});
+    const off=S.r['off_'+r.id];$('cnt_'+r.id).textContent=off?'nicht vorhanden':`${ok+m}/${r.items.length} geprüft${m?` · ${m} Mängel`:''}`;
+    const a=$('nv_'+r.id);a.classList.toggle('has',m>0&&!off);a.classList.toggle('done',!m&&(off||ok+m===r.items.length))});
+}
+
+// ---------- Mängelbehebung ----------
+function renderBeh(){
+  $('behRows').innerHTML=S.beh.map((b,i)=>`<tr><td><input id="bp_${i}" data-b="${i}" data-k="pos" value="${esc(b.pos)}" style="width:70px"></td>
+   <td><select id="bd_${i}" data-b="${i}" data-k="durch" style="min-width:120px"><option value="">–</option><option ${b.durch==='MieterIn'?'selected':''}>MieterIn</option><option ${b.durch==='VermieterIn'?'selected':''}>VermieterIn</option></select></td>
+   <td><input id="bb_${i}" type="date" data-b="${i}" data-k="bis" value="${esc(b.bis)}"></td>
+   <td><input id="bm_${i}" data-b="${i}" data-k="bem" value="${esc(b.bem)}"></td>
+   <td><button type="button" data-bdel="${i}" aria-label="Zeile löschen">✕</button></td></tr>`).join('')||'<tr><td colspan="5" class="hint">Noch keine Einträge.</td></tr>';
+}
+// ---------- Fotos ----------
+function renderFotos(){
+  $('photos').innerHTML=S.fotos.map((p,i)=>`<figure><img src="${p.src}" alt="Foto ${i+1}"><figcaption>
+   <input id="fp_${i}" data-fp="${i}" data-k="pos" placeholder="Pos.-Nr." value="${esc(p.pos)}">
+   <input id="fc_${i}" data-fp="${i}" data-k="cap" placeholder="Beschreibung" value="${esc(p.cap)}">
+   <button type="button" data-fdel="${i}">Entfernen</button></figcaption></figure>`).join('');
+  $('fotoCnt').textContent=S.fotos.length?S.fotos.length+' Foto(s)':'';
+}
+function shrink(file){return new Promise((res,rej)=>{const img=new Image(),u=URL.createObjectURL(file);img.onload=()=>{const m=1280,s=Math.min(1,m/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);res({src:c.toDataURL('image/jpeg',.72),w:c.width,h:c.height})};img.onerror=rej;img.src=u})}
+
+// ---------- Unterschrift ----------
+function initSig(c){
+  const [g,k]=c.dataset.sig.split('_'),r=c.getBoundingClientRect(),d=window.devicePixelRatio||1;
+  if(!r.width)return;
+  c.width=r.width*d;c.height=r.height*d;const x=c.getContext('2d');x.scale(d,d);x.lineWidth=2.2;x.lineCap='round';x.lineJoin='round';x.strokeStyle='#06222e';
+  const src=S['sig'+g][k]?.img;if(src){const im=new Image();im.onload=()=>x.drawImage(im,0,0,r.width,r.height);im.src=src}
+  if(c._init)return;c._init=1;let dn=false,lx,ly;
+  const pt=e=>{const b=c.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};
+  c.addEventListener('pointerdown',e=>{dn=true;c.setPointerCapture(e.pointerId);[lx,ly]=pt(e);const t=c.getContext('2d');t.beginPath();t.arc(lx,ly,1,0,7);t.fillStyle='#06222e';t.fill()});
+  c.addEventListener('pointermove',e=>{if(!dn)return;const [nx,ny]=pt(e),t=c.getContext('2d');t.beginPath();t.moveTo(lx,ly);t.lineTo(nx,ny);t.stroke();lx=nx;ly=ny});
+  const up=()=>{if(!dn)return;dn=false;const o=S['sig'+g][k]=S['sig'+g][k]||{};o.img=c.toDataURL('image/png');o.at=new Date().toISOString();save()};
+  c.addEventListener('pointerup',up);c.addEventListener('pointercancel',up);c.addEventListener('pointerleave',up);
+}
+let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>document.querySelectorAll('canvas[data-sig]').forEach(initSig),200)});
+
+// ---------- Events ----------
+document.addEventListener('input',e=>{const t=e.target,d=t.dataset;
+  if(d.f!==undefined)S.f[d.f]=t.type==='checkbox'?t.checked:t.value;
+  else if(d.z)S.z[d.z]=t.value;
+  else if(d.rn)S.r['n_'+d.rn]=t.value;
+  else if(d.off){S.r['off_'+d.off]=t.checked;$('s-'+d.off).classList.toggle('off',t.checked);counts()}
+  else if(d.rp)S.r['p_'+d.rp]=t.checked;
+  else if(d.in){(S.it[d.in]=S.it[d.in]||{}).note=t.value}
+  else if(d.il){(S.it[d.il]=S.it[d.il]||{}).label=t.value}
+  else if(d.ik){(S.it[d.ik]=S.it[d.ik]||{}).n=t.value}
+  else if(d.sn){const [g,k]=d.sn.split('_');(S['sig'+g][k]=S['sig'+g][k]||{}).name=t.value}
+  else if(d.b!==undefined)S.beh[d.b][d.k]=t.value;
+  else if(d.fp!==undefined)S.fotos[d.fp][d.k]=t.value;
+  else return;
+  if(d.f==='behSign')$('behSig').hidden=!t.checked,requestAnimationFrame(()=>document.querySelectorAll('#sig2 canvas').forEach(initSig));
+  save();
+});
+document.addEventListener('change',e=>{if(e.target.matches('select,[type=checkbox],[type=date]'))e.target.dispatchEvent(new Event('input',{bubbles:true}))},true);
+document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.set){const it=b.closest('.it'),n=it.dataset.n,o=S.it[n]=S.it[n]||{};o.s=o.s===d.set?'':d.set;it.dataset.s=o.s;if(o.s==='m')$('in_'+n).focus();counts();save()}
+  else if(d.allok){const r=ROOMS.find(x=>x.id===d.allok);r.items.forEach(([n])=>{const o=S.it[n]=S.it[n]||{};if(!o.s)o.s='ok';$('it_'+n).dataset.s=o.s});counts();save()}
+  else if(d.sigclr){const [g,k]=d.sigclr.split('_');if(S['sig'+g][k])delete S['sig'+g][k].img;const c=$('sc'+g+'_'+k);c.getContext('2d').clearRect(0,0,c.width,c.height);save()}
+  else if(d.bdel!==undefined){S.beh.splice(+d.bdel,1);renderBeh();save()}
+  else if(d.fdel!==undefined){S.fotos.splice(+d.fdel,1);renderFotos();save()}
+});
+$('bBehAdd').onclick=()=>{S.beh.push({pos:'',durch:'',bis:'',bem:''});renderBeh();save()};
+$('bBehFill').onclick=()=>{const have=new Set(S.beh.map(b=>String(b.pos).trim()));defects().forEach(x=>{if(!have.has(String(x.n)))S.beh.push({pos:String(x.n),durch:S.f.art==='Einzug'?'VermieterIn':'MieterIn',bis:'',bem:x.note})});renderBeh();save()};
+$('fotoIn').onchange=async e=>{for(const f of e.target.files){try{S.fotos.push({...(await shrink(f)),pos:'',cap:''})}catch(_){}}e.target.value='';renderFotos();save()};
+
+function confirmBox(title,text){return new Promise(r=>{$('cfTitle').textContent=title;$('cfText').textContent=text;const d=$('dlgConfirm');$('cfYes').onclick=()=>{d.close();r(true)};$('cfNo').onclick=()=>{d.close();r(false)};d.showModal()})}
+$('bNew').onclick=async()=>{if(await confirmBox('Neues Protokoll beginnen?','Der aktuelle Entwurf wird geleert. Wurde er schon gesendet oder als PDF gesichert?')){S=fresh();save();fill();scrollTo(0,0)}};
+$('bSet').onclick=()=>{['firma','mitarbeiter','kopie','token'].forEach(k=>$('c_'+k).value=C[k]||'');$('dlgSet').showModal()};
+$('setForm').addEventListener('submit',e=>{if(e.submitter?.value!=='ok')return;['firma','mitarbeiter','kopie','token'].forEach(k=>C[k]=$('c_'+k).value.trim());saveCfg();fill()});
+
+// ---------- PDF ----------
+function roomName(r){const p=S.r['n_'+r.id];return r.edit?((p?p+'-':'')+r.name):r.name}
+function itemLabel(n,l){const o=S.it[n]||{};return isBlank(l)?(l+(o.label||'')).trim()||'(frei)':baseLabel(l)}
+function defects(){const out=[];ROOMS.forEach(r=>{if(S.r['off_'+r.id])return;r.items.forEach(([n,l])=>{const o=S.it[n];if(o?.s==='m')out.push({n,room:roomName(r),label:itemLabel(n,l),note:o.note||''})})});return out}
+const fmtDT=v=>{if(!v)return'';const d=new Date(v);return isNaN(d)?v:d.toLocaleString('de-CH',{dateStyle:'medium',timeStyle:'short'})};
+const fmtD=v=>{if(!v)return'';const [y,m,d]=v.split('-');return d?`${d}.${m}.${y}`:v};
+const fileName=()=>{const d=(S.f.datum||'').slice(0,10)||new Date().toLocaleDateString('sv');const o=(S.f.objekt||'Objekt').replace(/[^\wäöüÄÖÜ.-]+/g,'_').slice(0,40);return `Wohnungsabnahme_${S.f.art||''}_${o}_${d}.pdf`};
+
+function buildPdf(){
+  const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:'mm',format:'a4'});
+  const W=210,M=14,CW=W-2*M;let y=M;
+  const ink=[6,34,46],mut=[90,110,120],red=[200,30,55],grn=[19,138,90];
+  const need=h=>{if(y+h>287-8){doc.addPage();y=M}};
+  const txt=(t,x,yy,o={})=>{doc.setFont('helvetica',o.b?'bold':'normal');doc.setFontSize(o.s||9);doc.setTextColor(...(o.c||ink));doc.text(String(t),x,yy,o.a?{align:o.a}:undefined)};
+  const wrap=(t,w,s=9)=>{doc.setFontSize(s);return doc.splitTextToSize(String(t||''),w)};
+  const h2=t=>{need(12);y+=3;doc.setFillColor(223,241,247);doc.rect(M,y-4.5,CW,7,'F');txt(t,M+2,y,{b:1,s:11});y+=6};
+  // Kopf
+  txt('Wohnungsabnahmeprotokoll – Mängelliste',M,y+4,{b:1,s:16});txt(C.firma||'',W-M,y+4,{s:9,c:mut,a:'right'});y+=9;
+  txt(`${S.f.art||''} · ${fmtDT(S.f.datum)}`,M,y,{s:10,c:mut});y+=6;
+  const kv=[['Mietobjekt, Stockwerk',S.f.objekt],['Ein-/ausziehende(r) MieterIn',S.f.mieter],['– neue Adresse',S.f.neueAdresse],['– vertreten durch',S.f.mieterVertr],['– E-Mail',S.f.mieterMail],['VermieterIn/Verwaltung',S.f.verwaltung],['– Telefon, E-Mail',[S.f.verwTel,S.f.verwMail].filter(Boolean).join(', ')],['– vertreten durch',S.f.verwVertr],['Letztes Abnahmeprotokoll',fmtD(S.f.letztes)],['Nachfolgende(r) MieterIn',S.f.nachfolger],['Protokoll erstellt durch',[C.mitarbeiter,C.firma].filter(Boolean).join(', ')]];
+  kv.forEach(([k,v])=>{const l=wrap(v||'–',CW-58);need(l.length*4+1);txt(k,M,y,{c:mut});txt('',0,0);doc.setTextColor(...ink);doc.text(l,M+58,y);y+=l.length*4+0.8});
+  y+=2;txt('Zählerstände',M,y,{b:1,s:10});y+=5;
+  ZAEHLER.forEach(([k,l],i)=>{const cx=M+(i%3)*(CW/3);txt(l+':',cx,y,{c:mut});txt(S.z[k]||'–',cx+24,y);if(i%3===2)y+=5});
+  // Zusammenfassung
+  const df=defects();y+=2;
+  txt(`Festgestellte Mängel: ${df.length}`,M,y,{b:1,s:10,c:df.length?red:grn});y+=4;
+  // Räume
+  ROOMS.forEach(r=>{
+    h2(roomName(r)+(S.r['off_'+r.id]?' – nicht vorhanden':''));
+    if(S.r['off_'+r.id])return;
+    if(r.paint){const p=[['w','Wände'],['h','Holzwerk'],['b','Bodenbelag neu']].map(([k,l])=>(S.r['p_'+r.id+'_'+k]?'[x] ':'[ ] ')+l).join('   ');txt('Beim Einzug frisch gestrichen: '+p,M,y,{s:8,c:mut});y+=4.5}
+    const cols=3,cw=CW/cols,rows=Math.ceil(r.items.length/cols);
+    for(let i=0;i<rows;i++){need(4.2);for(let c=0;c<cols;c++){const idx=c*rows+i,itm=r.items[idx];if(!itm)continue;const [n,l]=itm,o=S.it[n]||{},x=M+c*cw;
+      const st=o.s==='ok'?'OK':o.s==='m'?'MANGEL':'–';let lab=itemLabel(n,l);if(isKey(l))lab+=': '+(o.n||'?');
+      txt(n+'.',x,y,{s:7.5,c:mut});doc.setFontSize(7.5);const ll=doc.splitTextToSize(lab,cw-24)[0];txt(ll,x+7,y,{s:7.5});txt(st,x+cw-3,y,{s:7.5,b:o.s==='m',c:o.s==='m'?red:o.s==='ok'?grn:mut,a:'right'})}y+=4}
+    const rd=df.filter(x=>r.items.some(([n])=>n===x.n));
+    if(rd.length){y+=1;rd.forEach(x=>{const l=wrap(x.note||'(ohne Beschreibung)',CW-50,8.5);need(l.length*3.8+1.5);txt(`${x.n}. ${x.label}`,M,y,{b:1,s:8.5,c:red});doc.setFont('helvetica','normal');doc.setTextColor(...ink);doc.text(l,M+50,y);y+=l.length*3.8+1.2})}
+  });
+  h2('Weitere Bemerkungen');{const l=wrap(S.f.bemerkungen||'–',CW,9);need(l.length*4.2);doc.setFont('helvetica','normal');doc.setTextColor(...ink);doc.text(l,M,y);y+=l.length*4.2+2}
+  txt(`Die Heiz- und Nebenkostenabrechnung wird bis ${fmtD(S.f.nkBis)||'_________'} erstellt.`,M,y);y+=6;
+  const sigBlock=(g,ort,intro)=>{const l=wrap(intro,CW,8.5);need(l.length*4+50);doc.setFont('helvetica','normal');doc.setTextColor(...ink);doc.text(l,M,y);y+=l.length*4+1;txt('Ort/Datum: '+(ort||''),M,y,{s:9});y+=3;
+    const used=SIG.filter(([k])=>S['sig'+g][k]?.img||S['sig'+g][k]?.name),list=used.length?used:SIG.slice(0,2),w=CW/list.length;
+    list.forEach(([k,l],i)=>{const o=S['sig'+g][k]||{},x=M+i*w;if(o.img)try{doc.addImage(o.img,'PNG',x,y,w-6,(w-6)*0.32)}catch(_){}doc.setDrawColor(...mut);doc.line(x,y+(w-6)*0.32+1,x+w-6,y+(w-6)*0.32+1);txt(l,x,y+(w-6)*0.32+5,{s:7.5,c:mut});txt(o.name||'',x,y+(w-6)*0.32+9,{s:8.5});if(o.at)txt('signiert '+new Date(o.at).toLocaleString('de-CH'),x,y+(w-6)*0.32+12.5,{s:6.5,c:mut})});
+    y+=(w-6)*0.32+16};
+  h2('Unterschriften');
+  sigBlock('1',S.f.ort1,'Die Unterzeichnenden bestätigen, dass die obenstehenden Schäden, Mängel und fehlenden Gegenstände richtig protokolliert sind.');
+  if(S.beh.length){h2('Mängelbehebung');
+    const intro=S.f.art==='Einzug'?'Beim Einzug: Die Vermieterschaft verpflichtet sich, die nachfolgenden Mängel bis zum festgehaltenen Datum zu beheben.':'Beim Auszug: Die ausziehende Mieterschaft ist für die untenstehend festgehaltenen Mängel entschädigungspflichtig.';
+    {const l=wrap(intro,CW,8.5);doc.setFont('helvetica','normal');doc.setTextColor(...ink);doc.text(l,M,y);y+=l.length*4+2}
+    txt('Pos.',M,y,{b:1,s:8});txt('Behebung durch',M+16,y,{b:1,s:8});txt('Bis zum',M+50,y,{b:1,s:8});txt('Bemerkungen (Kosten in Fr., Vorbehalte, Kostenvoranschlag)',M+74,y,{b:1,s:8});y+=4;
+    S.beh.forEach(b=>{const l=wrap(b.bem||'',CW-74,8.5);need(l.length*3.8+2);txt(b.pos,M,y,{s:8.5});txt(b.durch||'',M+16,y,{s:8.5});txt(fmtD(b.bis),M+50,y,{s:8.5});doc.setTextColor(...ink);doc.text(l,M+74,y);y+=Math.max(1,l.length)*3.8+1.5});
+    y+=3;if(S.f.behSign)sigBlock('2',S.f.ort2,'Zustimmung zur Übernahme der Kosten für die Instandstellungsarbeiten gemäss obiger Tabelle.')}
+  if(S.fotos.length){doc.addPage();y=M;h2('Fotos');let col=0;const fw=(CW-6)/2;
+    S.fotos.forEach((p,i)=>{const fh=Math.min(fw*p.h/p.w,95);if(col===0)need(fh+10);const x=M+col*(fw+6);try{doc.addImage(p.src,'JPEG',x,y,fh*p.w/p.h,fh)}catch(_){}txt(`${i+1}. ${p.pos?'Pos. '+p.pos+' – ':''}${p.cap||''}`.slice(0,80),x,y+fh+4,{s:8});
+      if(col===1){y+=fh+9;col=0}else{col=1;p._h=fh}});}
+  const pc=doc.getNumberOfPages();for(let i=1;i<=pc;i++){doc.setPage(i);txt(`${S.f.objekt||''} · ${S.f.art||''} ${fmtDT(S.f.datum)} · Seite ${i}/${pc}`,M,292,{s:7,c:mut});txt(''+(C.firma||''),W-M,292,{s:7,c:mut,a:'right'})}
+  return doc;
+}
+
+// ---------- Senden ----------
+const emails=s=>String(s||'').split(/[,;\s]+/).map(x=>x.trim()).filter(x=>/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x));
+function recipients(){return{to:[...new Set([...emails(S.f.verwMail),...emails(S.f.mieterMail),...emails(S.f.weitereMail)])],cc:emails(C.kopie)}}
+function mailText(){const df=defects();return `Guten Tag\n\nIm Anhang erhalten Sie das unterzeichnete Wohnungsabnahmeprotokoll (${S.f.art}) für ${S.f.objekt||'das Mietobjekt'} vom ${fmtDT(S.f.datum)}.\nFestgestellte Mängel: ${df.length}\n\nFreundliche Grüsse\n${C.mitarbeiter?C.mitarbeiter+'\n':''}${C.firma}\ninfo@rino-nettoyage.ch`}
+function blobDownload(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
+$('bPdf').onclick=()=>{try{const b=buildPdf().output('blob');const u=URL.createObjectURL(b);const w=window.open(u,'_blank');if(!w)blobDownload(b,fileName())}catch(err){showSend('PDF konnte nicht erstellt werden',err.message,'err',[])}};
+$('bSendClose').onclick=()=>$('dlgSend').close();
+function showSend(title,msg,kind,btns,rcp){$('sendTitle').textContent=title;const m=$('sendMsg');m.textContent=msg;m.className='msg '+(kind||'');$('sendRcp').innerHTML=rcp?`<div><b>An:</b> ${esc(rcp.to.join(', ')||'–')}</div><div><b>Kopie:</b> ${esc(rcp.cc.join(', ')||'–')}</div>`:'';const bb=$('sendBtns');bb.innerHTML='';btns.forEach(([l,fn,pri])=>{const b=document.createElement('button');b.type='button';b.textContent=l;if(pri)b.className='pri';b.onclick=fn;bb.appendChild(b)});if(!$('dlgSend').open)$('dlgSend').showModal()}
+$('bSend').onclick=async()=>{
+  const miss=[];if(!S.f.objekt)miss.push('Mietobjekt');if(!S.sig1.verm?.img)miss.push('Unterschrift Vermieter/Verwaltung');if(!S.sig1.mieter?.img)miss.push('Unterschrift MieterIn');
+  const rc=recipients();if(!rc.to.length)miss.push('mindestens eine E-Mail (Verwaltung oder MieterIn)');
+  const open=ROOMS.filter(r=>!S.r['off_'+r.id]&&r.items.some(([n])=>!S.it[n]?.s)).map(r=>roomName(r));
+  if(miss.length){showSend('Noch nicht vollständig','Es fehlt: '+miss.join(', ')+'.','err',[]);return}
+  if(open.length&&!await confirmBox('Nicht alle Positionen geprüft',`Offene Positionen in: ${open.join(', ')}. Trotzdem abschliessen? Ungeprüfte Positionen erscheinen im PDF mit «–».`))return;
+  let doc;try{doc=buildPdf()}catch(err){showSend('PDF-Fehler',err.message,'err',[]);return}
+  const blob=doc.output('blob'),name=fileName(),subj=`Wohnungsabnahmeprotokoll ${S.f.art} – ${S.f.objekt}`;
+  const manual=[['PDF herunterladen',()=>blobDownload(blob,name)],['Mail-App öffnen',()=>{blobDownload(blob,name);location.href=`mailto:${rc.to.join(',')}?cc=${encodeURIComponent(rc.cc.join(','))}&subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(mailText()+'\n\n(PDF bitte anhängen: '+name+')')}`}]];
+  const file=new File([blob],name,{type:'application/pdf'});
+  if(navigator.canShare?.({files:[file]}))manual.unshift(['Teilen (PDF an Mail-App)',async()=>{try{await navigator.share({files:[file],title:subj,text:mailText()})}catch(_){}},1]);
+  if(!C.token){showSend('PDF ist bereit','Automatischer Versand ist auf diesem Gerät noch nicht eingerichtet (Einstellungen → Versand-Zugang). Sende das PDF jetzt über die Mail-App an diese Empfänger:','',manual,rc);return}
+  showSend('Wird gesendet …','Das PDF wird im Archiv abgelegt …','',[],rc);
+  const done=()=>[['PDF zusätzlich herunterladen',()=>blobDownload(blob,name)],['Neues Protokoll',async()=>{$('dlgSend').close();S=fresh();save();fill();scrollTo(0,0)},1]];
+  try{
+    const now=new Date(),ym=`${now.getFullYear()}/${String(now.getMonth()+1).padStart(2,'0')}`,id=`${now.toLocaleDateString('sv')}_${now.toTimeString().slice(0,8).replace(/:/g,'')}_${S.id}`;
+    const pdfPath=`archiv/abnahme/${ym}/${id}_${name}`;
+    await ghPut(pdfPath,doc.output('datauristring').split(',')[1],`Protokoll ${S.f.objekt||''}`);
+    const job={app:'abnahme',erstellt:now.toISOString(),von:C.mitarbeiter||'',to:rc.to,cc:rc.cc,subject:subj,body:mailText(),pdf:pdfPath,filename:name};
+    await ghPut(`versand/${id}.json`,b64utf8(JSON.stringify(job,null,2)),`Versand ${S.f.objekt||''}`);
+    S.sent={at:now.toISOString(),to:rc.to,cc:rc.cc,job:id};save();
+    showSend('Wird versendet …','Das Protokoll ist im Archiv. Der Mailversand läuft, das dauert etwa 1 Minute. Du kannst das Fenster schliessen, die Mail geht trotzdem raus.','good',done(),rc);
+    const st=await waitJob(id);
+    if(st==='ok')showSend('Gesendet','Das Protokoll wurde von info@rino-nettoyage.ch an alle Empfänger gemailt und archiviert.','good',done(),rc);
+    else if(st&&st.fehler)showSend('Mailversand fehlgeschlagen',`Das PDF ist im Archiv, aber die Mail ging nicht raus (${st.fehler}). Sende es manuell oder melde dich beim Büro:`,'err',manual,rc);
+  }catch(err){showSend('Versand fehlgeschlagen',`Automatischer Versand ging nicht (${err.message}). Prüfe Internet und Versand-Zugang oder sende manuell:`,'err',manual,rc)}
+};
+const DATEN='Balmer12/rino-daten';
+const b64utf8=s=>{const b=new TextEncoder().encode(s);let r='';for(let i=0;i<b.length;i+=8192)r+=String.fromCharCode(...b.subarray(i,i+8192));return btoa(r)};
+async function gh(path,opt={}){const r=await fetch(`https://api.github.com/repos/${DATEN}/contents/${path.split('/').map(encodeURIComponent).join('/')}`,{...opt,cache:'no-store',headers:{Authorization:'Bearer '+C.token,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28',...(opt.headers||{})}});return r}
+async function ghPut(path,content,message){const r=await gh(path,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({message,content})});
+  if(!r.ok){const t=r.status===401?'Versand-Zugang ungültig oder abgelaufen':r.status===403||r.status===404?'Versand-Zugang hat keine Berechtigung':'GitHub '+r.status;throw new Error(t)}return r.json()}
+async function waitJob(id){for(let i=0;i<36;i++){await new Promise(r=>setTimeout(r,5000));
+  try{let r=await gh(`versand/erledigt/${id}.json`);if(r.ok)return'ok';r=await gh(`versand/fehler/${id}.json`);if(r.ok){const j=await r.json();try{return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(j.content.replace(/\s/g,'')),c=>c.charCodeAt(0))))}catch(_){return{fehler:'unbekannt'}}}}catch(_){}}
+  return null}
+
+load();render();
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(()=>{});
+}
+</script>
+<script type="module">const h=self.claude?.hot;h?.ready?.(()=>{});</script>
+</body>
+</html>
