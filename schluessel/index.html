@@ -207,11 +207,12 @@ const keys=()=>S.k.filter(k=>(k.b||k.nr)&&(+k.n||0)>0);
 const total=()=>keys().reduce((a,k)=>a+(+k.n||0),0);
 const objekt=()=>[S.f.liegenschaft,S.f.wohnung].map(x=>(x||'').trim()).filter(Boolean).join(', ');
 const fileName=()=>{const d=(S.f.datum||'').slice(0,10)||new Date().toLocaleDateString('sv');const o=(objekt()||'Objekt').replace(/[^\wäöüÄÖÜ.-]+/g,'_').slice(0,40);return isFR()?`Quittance_cles_${T(S.f.art)}_${o}_${d}.pdf`:`Schluesselquittung_${S.f.art==='Rückgabe'?'Rueckgabe':'Uebergabe'}_${o}_${d}.pdf`};
-const partyName=p=>(p.name||'').trim()||(p.rolle==='Verwaltung'?S.f.verwaltung||'':p.rolle==='Rino-Nettoyage'?'Rino-Nettoyage Sàrl':'');
+const pFirma=p=>(p.firma||'').trim(),pPerson=p=>(p.name||'').trim();
+const partyName=p=>[pPerson(p),pFirma(p)].filter(Boolean).join(', ');
 function shrink(file,max=1280,type='image/jpeg',q=.72){return new Promise((res,rej)=>{const img=new Image(),u=URL.createObjectURL(file);img.onload=()=>{const s=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);const x=c.getContext('2d');if(type==='image/jpeg'){x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height)}x.drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);res({src:c.toDataURL(type,q),w:c.width,h:c.height})};img.onerror=rej;img.src=u})}
-function fillParty(p){ // Name und E-Mail nach Rolle vorschlagen, solange leer
-  if(p.rolle==='Verwaltung'){if(!p.name)p.name=S.f.verwaltung||'';if(!p.mail)p.mail=S.f.verwMail||''}
-  if(p.rolle==='Rino-Nettoyage'){if(!p.name)p.name=C.mitarbeiter?C.mitarbeiter+', Rino-Nettoyage Sàrl':'Rino-Nettoyage Sàrl';p.mail=p.mail||''}}
+function fillParty(p){ // Firma, Name und E-Mail nach Rolle vorschlagen, solange leer
+  if(p.rolle==='Verwaltung'){if(!p.firma)p.firma=S.f.verwaltung||'';if(!p.mail)p.mail=S.f.verwMail||''}
+  if(p.rolle==='Rino-Nettoyage'){if(!p.firma)p.firma='Rino-Nettoyage Sàrl';if(!p.name)p.name=C.mitarbeiter||''}}
 
 // ---------- Navigation ----------
 let view='start';
@@ -235,7 +236,8 @@ const fld=(k,l,t='text',ph='')=>`<div><label class="f" for="f_${k}">${l}</label>
 // ---------- Ansicht: Angaben ----------
 function partyHtml(w,title){const p=S[w];return `<div class="party"><h3>${title}</h3>
   <div class="chips">${ROLLEN.map(r=>`<button type="button" data-rolle="${w}" data-v="${esc(r)}" class="${p.rolle===r?'on':''}">${esc(r)}</button>`).join('')}</div>
-  <div class="g"><div><label class="f" for="p_${w}_name">Name${p.rolle==='Verwaltung'||p.rolle==='Rino-Nettoyage'?' (Person, Firma)':''}</label><input class="i" id="p_${w}_name" data-p="${w}" data-k="name" value="${esc(p.name||'')}" placeholder="Vorname Name"></div>
+  <div class="g"><div><label class="f" for="p_${w}_firma">Firma${p.rolle==='Verwaltung'||p.rolle==='Rino-Nettoyage'?'':' (falls vorhanden)'}</label><input class="i" id="p_${w}_firma" data-p="${w}" data-k="firma" value="${esc(p.firma||'')}" placeholder="Firma"></div>
+  <div><label class="f" for="p_${w}_name">Name der Person</label><input class="i" id="p_${w}_name" data-p="${w}" data-k="name" value="${esc(p.name||'')}" placeholder="Vorname Name"></div>
   <div><label class="f" for="p_${w}_mail">E-Mail (erhält eine Kopie, freiwillig)</label><input class="i" id="p_${w}_mail" type="email" data-p="${w}" data-k="mail" value="${esc(p.mail||'')}"></div></div></div>`}
 function vStart(){
   const v=curV(),q=(window._vq||'').toLowerCase(),list=V.list.filter(x=>!q||x.name.toLowerCase().includes(q)).sort((a,b)=>a.name.localeCompare(b.name));
@@ -268,7 +270,7 @@ function vStart(){
   <button class="btn p big" data-go="keys">Weiter zu den Schlüsseln ${IC.next}</button>`;
 }
 function selectV(id){const v=V.list.find(x=>x.id===id);if(!v)return;const old=S.f.verwaltung,oldM=S.f.verwMail;S.f.verwId=v.id;S.f.verwaltung=v.name;S.f.verwMail=v.email||'';S.f.verwTel=v.tel||'';S.f.verwLogo=v.logo||'';
-  ['von','an'].forEach(w=>{const p=S[w];if(p.rolle==='Verwaltung'){if(!p.name||p.name===old)p.name=v.name;if(!p.mail||p.mail===oldM)p.mail=v.email||''}});save();render()}
+  ['von','an'].forEach(w=>{const p=S[w];if(p.rolle==='Verwaltung'){if(!p.firma||p.firma===old)p.firma=v.name;if(!p.mail||p.mail===oldM)p.mail=v.email||''}});save();render()}
 
 // ---------- Ansicht: Schlüssel ----------
 function vKeys(){
@@ -390,7 +392,7 @@ function buildPdf(){
   txt(t('Schlüsselquittung','Quittance de clés'),M,ty+5,{b:1,s:18});
   txt(S.f.art==='Rückgabe'?t('Rückgabe von Schlüsseln','Restitution de clés'):t('Übergabe von Schlüsseln','Remise de clés'),M,ty+11,{s:11,c:mut});y=Math.max(ty+19,y+lh+4);
   const kv=[[t('Verwaltung','Gérance'),[S.f.verwaltung,[S.f.verwTel,S.f.verwMail].filter(Boolean).join(', ')].filter(Boolean).join(' · ')],[t('Liegenschaft','Immeuble'),S.f.liegenschaft],[t('Wohnung / Stockwerk','Appartement / étage'),S.f.wohnung],[t('Datum/Zeit','Date/heure'),fmtDTL(S.f.datum)],[t('Grund','Motif'),S.f.zweck],
-    [t('Abgegeben von','Remis par'),[partyName(S.von),S.von.rolle?'('+T(S.von.rolle)+')':''].filter(Boolean).join(' ')],[t('Erhalten von','Reçu par'),[partyName(S.an),S.an.rolle?'('+T(S.an.rolle)+')':''].filter(Boolean).join(' ')]];
+    ...[['von',t('Abgegeben von','Remis par')],['an',t('Erhalten von','Reçu par')]].flatMap(([w,l])=>{const p=S[w],f=pFirma(p),n=pPerson(p),r=p.rolle?' ('+T(p.rolle)+')':'';return f&&n?[[l,f+r],[t('– Person','– Personne'),n]]:[[l,(f||n)+r]]})];
   kv.forEach(([k,v])=>{if(!v)return;const l=wrap(v,CW-48);need(l.length*4.8+1);txt(k,M,y,{c:mut});doc.setFont('helvetica','normal');doc.setTextColor(...ink);doc.text(l,M+48,y);y+=l.length*4.8+1});
   h2(t('Schlüssel','Clés'));
   txt(t('Bezeichnung','Désignation'),M+2,y,{b:1,s:9,c:mut});txt(t('Schlüssel-Nr.','N° de clé'),M+100,y,{b:1,s:9,c:mut});txt(t('Anzahl','Nombre'),W-M-2,y,{b:1,s:9,c:mut,a:'right'});y+=2;doc.setDrawColor(...grn);doc.setLineWidth(.3);doc.line(M,y,W-M,y);y+=5;
@@ -402,7 +404,7 @@ function buildPdf(){
   {const intro=S.f.art==='Übergabe'?t('Die Unterzeichnenden bestätigen die vollständige Übergabe der oben aufgeführten Schlüssel. Der/die Empfänger/in verwahrt die Schlüssel sorgfältig, gibt sie nicht an Dritte weiter und meldet einen Verlust sofort. Bei Verlust können die Kosten für Ersatzschlüssel und Schliesszylinder verrechnet werden.',"Les soussignés confirment la remise complète des clés mentionnées ci-dessus. Le/la destinataire conserve les clés avec soin, ne les remet pas à des tiers et signale immédiatement toute perte. En cas de perte, les frais de clés de remplacement et de cylindres peuvent être facturés."):t('Die Unterzeichnenden bestätigen die vollständige Rückgabe der oben aufgeführten Schlüssel.','Les soussignés confirment la restitution complète des clés mentionnées ci-dessus.');
    const l=wrap(intro,CW,9.5);need(l.length*4.4+50);doc.setFont('helvetica','normal');doc.setTextColor(...ink);doc.text(l,M,y);y+=l.length*4.4+3}
   txt(t('Ort/Datum: ','Lieu/date : ')+(S.f.ort||''),M,y);y+=4;
-  {const w=CW/2,h=(w-8)*0.36;[['von',t('Abgegeben von','Remis par')],['an',t('Erhalten von','Reçu par')]].forEach(([k,l],i)=>{const o=S.sig[k]||{},x=M+i*w;if(o.img)try{doc.addImage(o.img,'PNG',x,y,w-8,h)}catch(_){}doc.setDrawColor(...mut);doc.line(x,y+h+1,x+w-8,y+h+1);txt(l,x,y+h+5.5,{s:8,c:mut});txt(partyName(S[k]),x,y+h+10,{s:9.5});if(o.at)txt(t('signiert ','signé le ')+new Date(o.at).toLocaleString(isFR()?'fr-CH':'de-CH'),x,y+h+14,{s:7,c:mut})});y+=h+20}
+  {const w=CW/2,h=(w-8)*0.36;[['von',t('Abgegeben von','Remis par')],['an',t('Erhalten von','Reçu par')]].forEach(([k,l],i)=>{const o=S.sig[k]||{},x=M+i*w;if(o.img)try{doc.addImage(o.img,'PNG',x,y,w-8,h)}catch(_){}doc.setDrawColor(...mut);doc.line(x,y+h+1,x+w-8,y+h+1);txt(l,x,y+h+5.5,{s:8,c:mut});{const f=pFirma(S[k]),n=pPerson(S[k]);txt(n||f,x,y+h+10,{s:9.5});if(n&&f)txt(f,x,y+h+14,{s:8.5,c:mut});if(o.at)txt(t('signiert ','signé le ')+new Date(o.at).toLocaleString(isFR()?'fr-CH':'de-CH'),x,y+h+(n&&f?18:14),{s:7,c:mut})}});y+=h+24}
   if(S.foto){const fw=90,fh=Math.min(fw*S.foto.h/S.foto.w,90);need(fh+12);h2(t('Foto Schlüsselbund','Photo du trousseau'));try{doc.addImage(S.foto.src,'JPEG',M,y,fh*S.foto.w/S.foto.h,fh)}catch(_){}y+=fh+4}
   const pc=doc.getNumberOfPages();for(let i=1;i<=pc;i++){doc.setPage(i);doc.setDrawColor(...grn);doc.setLineWidth(.4);doc.line(M,286.5,W-M,286.5);txt('Rino Nettoyage Sàrl · Freiestrasse 19 · 2502 Biel/Bienne · 032 852 06 06 · info@rino-nettoyage.ch',M,290,{s:7,c:mut});txt(`${objekt()} · ${T(S.f.art)} ${fmtDTL(S.f.datum)}`,M,293.5,{s:7,c:mut});txt(`${t('Seite','Page')} ${i}/${pc}`,W-M,293.5,{s:7,c:mut,a:'right'})}
   return doc;
@@ -435,7 +437,7 @@ async function send(){
     const pdfPath=`archiv/${APP}/${ym}/${id}_${name}`;
     await ghPut(pdfPath,doc.output('datauristring').split(',')[1],`Schlüsselquittung ${objekt()}`);
     await ghPut(`versand/${id}.json`,b64utf8(JSON.stringify({app:APP,erstellt:now.toISOString(),von:C.mitarbeiter||'',verwaltung:S.f.verwaltung||'',verwId:S.f.verwId||'',liegenschaft:(S.f.liegenschaft||'').trim(),wohnung:(S.f.wohnung||'').trim(),objekt:objekt(),art:S.f.art,sprache:isFR()?'fr':'de',datum:S.f.datum,
-      abgeber:partyName(S.von),abgeberRolle:S.von.rolle||'',empfaenger:partyName(S.an),empfaengerRolle:S.an.rolle||'',schluessel:keys().map(k=>({b:k.b||'',nr:k.nr||'',n:+k.n})),rueckBis:S.f.art==='Übergabe'?S.f.rueckBis||'':'',zweck:S.f.zweck||'',
+      abgeber:partyName(S.von),abgeberRolle:S.von.rolle||'',abgeberFirma:pFirma(S.von),abgeberPerson:pPerson(S.von),empfaenger:partyName(S.an),empfaengerRolle:S.an.rolle||'',empfaengerFirma:pFirma(S.an),empfaengerPerson:pPerson(S.an),schluessel:keys().map(k=>({b:k.b||'',nr:k.nr||'',n:+k.n})),rueckBis:S.f.art==='Übergabe'?S.f.rueckBis||'':'',zweck:S.f.zweck||'',
       to:rc.to,cc:rc.cc,subject:subj,body:mailText(),pdf:pdfPath,filename:name},null,2)),`Versand Schlüsselquittung ${objekt()}`);
     S.sent={at:now.toISOString(),to:rc.to,cc:rc.cc,job:id};save();
     ask('Wird versendet …','Archiviert. Die Mail geht in etwa 1 Minute raus, auch wenn du die App jetzt schliesst.\n'+rcp,done,'good');
@@ -459,7 +461,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
   else if(d.go)go(d.go);
   else if(d.art){if(S.f.art!==d.art){S.f.art=d.art;[S.von,S.an]=[S.an,S.von];S.sig={}}save();render()}
   else if(d.swap){[S.von,S.an]=[S.an,S.von];S.sig={};save();render()}
-  else if(d.rolle){const p=S[d.rolle];if(p.rolle!==d.v){p.rolle=d.v;p.name='';p.mail='';fillParty(p)}save();render()}
+  else if(d.rolle){const p=S[d.rolle];if(p.rolle!==d.v){p.rolle=d.v;p.firma='';p.name='';p.mail='';fillParty(p)}save();render()}
   else if(d.kadd!==undefined){const ex=d.kadd&&S.k.find(k=>k.b===d.kadd&&!k.nr);if(ex){ex.n=(+ex.n||0)+1}else S.k.push({b:d.kadd,nr:'',n:1});save();render();if(!d.kadd){const l=document.querySelectorAll('.key input[data-k="b"]');l[l.length-1]?.focus()}}
   else if(d.kn!==undefined){const k=S.k[d.kn];k.n=Math.max(0,(+k.n||0)+(+d.d));save();refreshKey(+d.kn)}
   else if(d.kdel!==undefined){S.k.splice(+d.kdel,1);save();render()}
@@ -473,7 +475,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
   else if(d.aret){const e=ARCH.find(x=>x.id===d.aret);if(!e)return;if(S.f.liegenschaft&&!S.sent&&!await ask('Rückgabe erfassen?','Der aktuelle Entwurf wird ersetzt.',['Abbrechen','Weiter']))return;
     S=fresh();const v=V.list.find(x=>x.id===e.verwId)||V.list.find(x=>x.name===e.verwaltung);if(v){S.f.verwId=v.id;S.f.verwaltung=v.name;S.f.verwMail=v.email||'';S.f.verwTel=v.tel||'';S.f.verwLogo=v.logo||''}else S.f.verwaltung=e.verwaltung||'';
     S.f.liegenschaft=e.liegenschaft||'';S.f.wohnung=e.wohnung||'';S.f.art='Rückgabe';S.f.zweck=e.zweck||'';
-    S.von={rolle:e.empfaengerRolle||'',name:e.empfaenger||''};S.an={rolle:e.abgeberRolle||'',name:e.abgeber||''};
+    const pp=(r,f,n,c)=>({rolle:e[r]||'',firma:e[f]??'',name:e[f]!==undefined?e[n]||'':e[c]||''});S.von=pp('empfaengerRolle','empfaengerFirma','empfaengerPerson','empfaenger');S.an=pp('abgeberRolle','abgeberFirma','abgeberPerson','abgeber');
     S.k=(e.schluessel||[]).map(k=>({b:k.b||'',nr:k.nr||'',n:+k.n||1}));save();go('keys');toast('Schlüssel von der Übergabe übernommen: bitte nachzählen')}
   else if(d.aopen){AOPEN=!AOPEN;vArchiv()}
   else if(d.af!==undefined){AF=d.af;vArchiv()}
