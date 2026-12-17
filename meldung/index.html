@@ -132,6 +132,8 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;f
     <button data-home="1"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M3 11l9-8 9 8"/><path d="M5 10v11h14V10"/></svg>Zur Startseite</button>
     <button data-m="pdf"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg>PDF ansehen</button>
     <button data-m="neu"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M12 5v14M5 12h14"/></svg>Neue Meldung</button>
+    <button data-m="offen"><svg viewBox="0 0 24 24" width="20" height="20"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Offene Meldungen</button>
+    <button data-m="archiv"><svg viewBox="0 0 24 24" width="20" height="20"><rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9M10 13h4"/></svg>Archiv</button>
     <button data-m="verw"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 9h1M14 9h1M9 13h1M14 13h1M9 17h1M14 17h1"/></svg>Verwaltungen</button>
     <button data-m="set"><svg viewBox="0 0 24 24" width="20" height="20"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>Einstellungen</button>
   </div>
@@ -141,8 +143,6 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;f
   <button data-home="1"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v11h14V10"/><path d="M10 21v-6h4v6"/></svg>Startseite<span class="n">Apps</span></button>
   <button data-t="start"><svg viewBox="0 0 24 24"><path d="M12 3l10 18H2z"/><path d="M12 10v4M12 17.5v.5"/></svg>Melden<span class="n" id="tn1"></span></button>
   <button data-t="freigabe"><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>Freigaben<span class="n" id="tn2"></span></button>
-  <button data-t="offen"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Offen<span class="n" id="tn4"></span></button>
-  <button data-t="archiv"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9M10 13h4"/></svg>Archiv<span class="n" id="tn3"></span></button>
 </nav>
 <div class="toast" id="toast"></div>
 
@@ -230,7 +230,7 @@ function go(v){view=v;render();scrollTo(0,0)}
 function render(){
   $('menu').classList.remove('open');
   document.querySelectorAll('[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===view||(view==='pruefen'&&b.dataset.t==='freigabe')||(view==='nachher'&&b.dataset.t===BACK)));
-  $('bBack').hidden=!(view==='verw'||view==='pruefen'||view==='nachher');
+  $('bBack').hidden=!(view==='verw'||view==='pruefen'||view==='nachher'||view==='offen'||view==='archiv');
   const v=curV();$('sub').textContent=view==='start'?[S.f.liegenschaft,v?.name].filter(Boolean).join(' · ')||'Rino-Nettoyage Sàrl':'Rino-Nettoyage Sàrl';
   $('title').firstChild.textContent={verw:'Verwaltungen',archiv:'Meldungen-Archiv',freigabe:'Freigaben',pruefen:'Meldung prüfen',nachher:'Erledigt melden',offen:'Offene Meldungen'}[view]||'Meldung';
   ({start:vStart,verw:vVerw,archiv:vArchiv,freigabe:vFreigabe,pruefen:()=>P?.typ==='erledigt'?vPruefE():vPruefen(),nachher:vNachher,offen:vOffen})[view]();
@@ -239,8 +239,7 @@ function render(){
 function tabNums(){
   $('tn1').textContent=S.f.kategorie&&S.f.liegenschaft?'✓':'';
   $('tn2').innerHTML=FG&&FG.length?`<span class="badge">${FG.length}</span>`:'';
-  $('tn3').textContent=ARCH?ARCH.length||'':'';
-  if(ARCH){const o=ARCH.filter(e=>!isDone(e)).length,alt=ARCH.filter(isAlt).length;$('tn4').innerHTML=alt?`<span class="badge">${alt}</span> von ${o}`:o?o+' offen':''}else $('tn4').textContent='';
+
 }
 
 // ---------- gemeinsame Formularteile (Erfassen und Prüfen) ----------
@@ -548,7 +547,8 @@ function vOffen(){
      <div class="row" style="margin-top:10px"><button class="btn p" data-ndone="${esc(e.id)}" style="min-height:44px">Erledigt melden</button>${C.chef?`<button class="btn ${isAlt(e)?'danger':'ghost'}" data-erin="${esc(e.id)}" style="min-height:44px">Erinnern</button>`:''}<button class="btn ghost" data-apdf="${esc(e.pdf)}" style="min-height:44px">PDF</button></div></div>`;
   $('view').innerHTML=`<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Was noch erledigt werden muss</h2><span class="muted">${l.length} offen</span></div>
     <p class="muted" style="margin:8px 0 0">Die ältesten zuerst. Orange = seit über ${ALT_TAGE} Tagen ohne Rückmeldung${C.chef?', am besten erinnern':''}.</p>${alt?`<p class="msg err" style="margin:10px 0 0">${alt} Meldung${alt===1?'':'en'} seit über ${ALT_TAGE} Tagen offen.</p>`:''}</div>
-    ${l.length?l.map(row).join(''):'<div class="card"><p class="msg good" style="margin:0">Alles erledigt. 👍</p></div>'}`;
+    ${l.length?l.map(row).join(''):'<div class="card"><p class="msg good" style="margin:0">Alles erledigt. 👍</p></div>'}
+    <button class="btn ghost big" data-m="archiv">Ganzes Archiv anzeigen (auch Erledigtes)</button>`;
 }
 // ---------- Erledigt-Bericht (Vorher/Nachher) ----------
 async function loadVorher(E){try{const r=await gh(`meldungen/daten/${E.ref}.json`,{headers:{Accept:'application/vnd.github.raw'}});E.vorher=r.ok?((await r.json()).fotos||[]):[]}catch(_){E.vorher=[]}}
@@ -694,6 +694,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
   else if(d.m){$('menu').classList.remove('open');
     if(d.m==='pdf'){view==='pruefen'&&P?showPdf({...P,freigabe:{von:C.mitarbeiter,at:new Date().toISOString()}}):showPdf(draftData(),!C.chef)}
     else if(d.m==='verw')go('verw');
+    else if(d.m==='offen'||d.m==='archiv'){ARCH=null;go(d.m)}
     else if(d.m==='set')openSet();
     else if(d.m==='neu'){if(S.sent||!S.f.liegenschaft||await ask('Neue Meldung?','Der aktuelle Entwurf wird gelöscht.',['Abbrechen','Neu beginnen']))newDraft()}}
 });
