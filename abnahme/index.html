@@ -133,9 +133,10 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;f
 <body>
 <header class="top">
   <button class="ib" id="bBack" aria-label="Zurück" hidden><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
-  <img class="lg" src="../lib/rino-logo.png" alt="Rino Nettoyage"><h1 id="title">Wohnungsabnahme<small id="sub">Rino-Nettoyage Sàrl</small></h1>
+  <a href="../" aria-label="Zur Startseite" style="display:flex"><img class="lg" src="../lib/rino-logo.png" alt="Rino Nettoyage"></a><h1 id="title">Wohnungsabnahme<small id="sub">Rino-Nettoyage Sàrl</small></h1>
   <button class="ib" id="bMenu" aria-label="Menü"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg></button>
   <div class="menu" id="menu">
+    <button data-home="1"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M3 11l9-8 9 8"/><path d="M5 10v11h14V10"/></svg>Zur Startseite</button>
     <button data-m="pdf"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg>PDF ansehen</button>
     <button data-m="neu"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M12 5v14M5 12h14"/></svg>Neues Protokoll</button>
     <button data-m="verw"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 9h1M14 9h1M9 13h1M14 13h1M9 17h1M14 17h1"/></svg>Verwaltungen</button>
@@ -144,7 +145,8 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;f
 </header>
 <main id="view"></main>
 <nav class="tabs" id="tabs">
-  <button data-t="start"><svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V7l7-4 7 4v14"/><path d="M10 21v-5h4v5"/></svg>Angaben<span class="n" id="tn1"></span></button>
+  <button data-home="1"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v11h14V10"/><path d="M10 21v-6h4v6"/></svg>Startseite<span class="n">Apps</span></button>
+  <button data-t="start"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/></svg>Angaben<span class="n" id="tn1"></span></button>
   <button data-t="rooms"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Räume<span class="n" id="tn2"></span></button>
   <button data-t="end"><svg viewBox="0 0 24 24"><path d="M3 17c3-3 5 2 8-1s3-6 6-4 2 6 4 4"/><path d="M3 21h18"/></svg>Abschluss<span class="n" id="tn3"></span></button>
 </nav>
@@ -512,6 +514,7 @@ document.addEventListener('change',e=>{const t=e.target,d=t.dataset;
 $('view').addEventListener('toggle',e=>{if(e.target.id==='more'){S.f._more=e.target.open;save()}},true);
 document.addEventListener('click',async e=>{const b=e.target.closest('button,a[data-room]');if(!b)return;const d=b.dataset;
   if(b.tagName==='A')e.preventDefault();
+  if(d.home){save();location.href='../';return}
   if(d.t)go(d.t);
   else if(d.go)go(d.go);
   else if(d.room)go('room',d.room);

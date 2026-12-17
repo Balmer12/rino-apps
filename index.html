@@ -27,10 +27,11 @@ a.app span{color:var(--mut);font-size:14px}
 <body>
 <header><img src="lib/rino-logo.png" alt="Rino Nettoyage"><h1>Unsere Apps</h1><p>Protokolle ausfüllen, unterschreiben lassen, automatisch versenden.</p></header>
 <main>
-  <a class="app" href="abnahme/"><img src="abnahme/icon-192.png" alt=""><div><b>Wohnungsabnahme</b><span>Mängelliste Ein- und Auszug</span></div></a>
+  <a class="app" href="abnahme/"><img src="abnahme/icon-192.png" alt=""><div><b>Wohnungsabnahme</b><span>Mängelliste Ein- und Auszug</span><span id="draft" style="display:block;color:#e35a00;font-weight:600"></span></div></a>
   <div class="app bald" style="display:flex;padding:18px;border:1px dashed var(--line);border-radius:14px;min-height:96px;align-items:center"><div><b>Schlüsselquittung</b><span style="display:block;color:var(--mut);font-size:14px">folgt</span></div></div>
   <div class="app bald" style="display:flex;padding:18px;border:1px dashed var(--line);border-radius:14px;min-height:96px;align-items:center"><div><b>Tätigkeitsprotokoll</b><span style="display:block;color:var(--mut);font-size:14px">folgt</span></div></div>
 </main>
-<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
+<script>try{const d=JSON.parse(localStorage.getItem('rino_wap_v1'));if(d&&d.f&&d.f.objekt&&!d.sent)document.getElementById('draft').textContent='In Arbeit: '+d.f.objekt}catch(e){}
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
 </body>
 </html>
