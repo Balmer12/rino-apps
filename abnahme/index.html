@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Abnahme – Rino-Nettoyage</title>
-<meta name="theme-color" content="#0b5d6b">
+<meta name="theme-color" content="#ffffff">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -12,24 +12,25 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Abnahme">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@600;700&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f2f6f7;--card:#fff;--ink:#11303a;--mut:#5f7782;--line:#e1eaed;--pri:#0b5d6b;--pri2:#e3f1f3;--ok:#14915a;--okbg:#e4f6ec;--bad:#e5484d;--badbg:#fdecec;--warn:#f59e0b;--r:16px;--sh:0 1px 2px #0b2a330d,0 4px 14px #0b2a3312}
+:root{--bg:#f4f6f1;--card:#fff;--ink:#1b2a17;--mut:#5d6b58;--line:#e2e8dc;--pri:#4e8a27;--pri2:#edf5e6;--tq:#68ccd1;--ok:#4e8a27;--okbg:#edf5e6;--bad:#e35a00;--badbg:#fff1e7;--warn:#e35a00;--r:16px;--sh:0 1px 2px #0b2a330d,0 4px 14px #0b2a3312}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 "Source Sans 3","Source Sans Pro",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
-:focus-visible{outline:3px solid #ff8a4a;outline-offset:2px}
-.top{position:sticky;top:0;z-index:30;background:var(--pri);color:#fff;padding:calc(env(safe-area-inset-top) + 10px) 14px 10px;display:flex;align-items:center;gap:10px}
-.top h1{margin:0;font-size:18px;font-weight:600;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.top h1 small{display:block;font-size:12.5px;font-weight:400;opacity:.8}
-.ib{background:#ffffff1f;border:0;color:#fff;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;flex:none}
+:focus-visible{outline:3px solid var(--tq);outline-offset:2px}
+.top{position:sticky;top:0;z-index:30;background:#fff;color:var(--ink);border-bottom:4px solid var(--pri);box-shadow:0 2px 10px #1b2a1712;padding:calc(env(safe-area-inset-top) + 10px) 14px 10px;display:flex;align-items:center;gap:10px}
+.top .lg{height:34px;width:auto;flex:none}
+.top h1{margin:0;font:600 17px/1.2 Lora,Georgia,serif;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top h1 small{display:block;font:400 13px "Source Sans 3",sans-serif;color:var(--mut)}
+.ib{background:var(--pri2);border:0;color:var(--pri);width:44px;height:44px;border-radius:12px;display:grid;place-items:center;flex:none}
 .ib[hidden]{display:none}
 .ib svg{width:22px;height:22px}
 svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 main{max-width:980px;margin:0 auto;padding:16px 14px 150px}
 .card{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);padding:16px;margin-bottom:14px}
-h2{font-size:20px;margin:4px 0 12px;font-weight:700}
+h2{font:700 21px/1.2 Lora,Georgia,serif;margin:4px 0 12px}
 h3{font-size:15px;margin:0 0 10px;font-weight:600;color:var(--mut)}
 label.f{display:block;font-size:13px;color:var(--mut);margin:0 0 4px}
 input.i,select.i,textarea.i{width:100%;min-height:48px;padding:11px 13px;border:1.5px solid var(--line);border-radius:12px;background:#fbfdfd;font-size:16px}
@@ -82,20 +83,20 @@ textarea.i{min-height:88px;resize:vertical}
 .step span{min-width:28px;text-align:center;font-weight:700}
 .chk{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font-size:14.5px}
 .chk input{width:20px;height:20px;accent-color:var(--pri)}
-.allok{position:sticky;top:64px;z-index:5;display:flex;gap:10px;align-items:center;background:var(--bg);padding:8px 0 10px}
+.allok{position:sticky;top:68px;z-index:5;display:flex;gap:10px;align-items:center;background:var(--bg);padding:8px 0 10px}
 /* Tabs */
 .tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;background:#fff;box-shadow:0 -4px 20px #0b2a331a;display:flex;padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
 .tabs button{flex:1;border:0;background:transparent;min-height:58px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12.5px;font-weight:600;color:var(--mut)}
 .tabs button svg{width:24px;height:24px}
 .tabs button.on{color:var(--pri);background:var(--pri2)}
 .tabs .n{font-size:11px;font-weight:500}
-.fab{position:fixed;right:16px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:29;box-shadow:0 8px 24px #0b5d6b55}
+
 /* Dialoge */
 dialog{border:0;padding:0;border-radius:22px 22px 0 0;width:100%;max-width:640px;margin:auto auto 0;max-height:92vh;background:#fff;color:var(--ink)}
 @media(min-width:700px){dialog{border-radius:22px;margin:auto}}
-dialog::backdrop{background:#0b2a3399}
+dialog::backdrop{background:#1b2a1799}
 .dh{padding:18px 18px 6px;display:flex;align-items:flex-start;gap:10px}
-.dh h3{flex:1;font-size:19px;color:var(--ink);margin:0}
+.dh h3{flex:1;font:700 19px/1.25 Lora,Georgia,serif;color:var(--ink);margin:0}
 .db{padding:6px 18px 18px;display:grid;gap:12px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chips button{border:1.5px solid var(--line);background:#fff;border-radius:99px;min-height:40px;padding:0 14px;font-size:14.5px}
@@ -117,7 +118,7 @@ dialog::backdrop{background:#0b2a3399}
 .menu.open{display:block}
 .menu button{display:flex;width:100%;border:0;background:transparent;min-height:46px;border-radius:10px;padding:0 12px;align-items:center;gap:10px;text-align:left}
 .menu button:hover{background:var(--bg)}
-.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#11303a;color:#fff;padding:12px 18px;border-radius:12px;z-index:60;font-size:15px;display:none;max-width:90vw}
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#1b2a17;color:#fff;padding:12px 18px;border-radius:12px;z-index:60;font-size:15px;display:none;max-width:90vw}
 details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;color:var(--pri)}
 .beh{display:grid;gap:10px}
 .beh .card{margin:0;padding:12px;box-shadow:none;border:1.5px solid var(--line)}
@@ -132,7 +133,7 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;f
 <body>
 <header class="top">
   <button class="ib" id="bBack" aria-label="Zurück" hidden><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
-  <h1 id="title">Wohnungsabnahme<small id="sub">Rino-Nettoyage Sàrl</small></h1>
+  <img class="lg" src="../lib/rino-logo.png" alt="Rino Nettoyage"><h1 id="title">Wohnungsabnahme<small id="sub">Rino-Nettoyage Sàrl</small></h1>
   <button class="ib" id="bMenu" aria-label="Menü"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg></button>
   <div class="menu" id="menu">
     <button data-m="pdf"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg>PDF ansehen</button>
@@ -360,10 +361,10 @@ function vEnd(){
 const sigHtml=(g,k,l)=>{const o=S['sig'+g][k]||{};return `<div class="sigw"><label class="f">${esc(l)}</label><input class="i" data-sn="${g}_${k}" placeholder="Name in Druckschrift" value="${esc(o.name||'')}"><canvas class="sig" data-sig="${g}_${k}"></canvas><div class="row"><span class="muted">${o.img?'<span class="ok-t">unterschrieben</span>':'Mit Finger oder Stift unterschreiben'}</span><button type="button" class="btn ghost" data-sigclr="${g}_${k}" style="min-height:40px">Löschen</button></div></div>`};
 function initSig(c){
   const [g,k]=c.dataset.sig.split('_'),r=c.getBoundingClientRect(),d=devicePixelRatio||1;if(!r.width)return;
-  c.width=r.width*d;c.height=r.height*d;const x=c.getContext('2d');x.scale(d,d);x.lineWidth=2.4;x.lineCap='round';x.lineJoin='round';x.strokeStyle='#11303a';
+  c.width=r.width*d;c.height=r.height*d;const x=c.getContext('2d');x.scale(d,d);x.lineWidth=2.4;x.lineCap='round';x.lineJoin='round';x.strokeStyle='#1b2a17';
   const src=S['sig'+g][k]?.img;if(src){const im=new Image();im.onload=()=>x.drawImage(im,0,0,r.width,r.height);im.src=src}
   let dn=false,lx,ly;const pt=e=>{const b=c.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};
-  c.onpointerdown=e=>{dn=true;c.setPointerCapture(e.pointerId);[lx,ly]=pt(e);x.beginPath();x.arc(lx,ly,1.1,0,7);x.fillStyle='#11303a';x.fill()};
+  c.onpointerdown=e=>{dn=true;c.setPointerCapture(e.pointerId);[lx,ly]=pt(e);x.beginPath();x.arc(lx,ly,1.1,0,7);x.fillStyle='#1b2a17';x.fill()};
   c.onpointermove=e=>{if(!dn)return;const [nx,ny]=pt(e);x.beginPath();x.moveTo(lx,ly);x.lineTo(nx,ny);x.stroke();lx=nx;ly=ny};
   c.onpointerup=c.onpointercancel=()=>{if(!dn)return;dn=false;const o=S['sig'+g][k]=S['sig'+g][k]||{};o.img=c.toDataURL('image/png');o.at=new Date().toISOString();save();const s=c.parentElement.querySelector('.muted');if(s)s.innerHTML='<span class="ok-t">unterschrieben</span>'};
 }
@@ -410,14 +411,15 @@ async function vChange(fn){
 function buildPdf(){
   const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:'mm',format:'a4'});
   const W=210,M=14,CW=W-2*M;let y=M;
-  const ink=[17,48,58],mut=[90,110,120],red=[200,30,55],grn=[19,138,90];
-  const need=h=>{if(y+h>287-8){doc.addPage();y=M}};
+  const ink=[27,42,23],mut=[93,107,88],red=[227,90,0],grn=[78,138,39];
+  const need=h=>{if(y+h>284-6){doc.addPage();y=M}};
   const txt=(t,x,yy,o={})=>{doc.setFont('helvetica',o.b?'bold':'normal');doc.setFontSize(o.s||9);doc.setTextColor(...(o.c||ink));doc.text(String(t),x,yy,o.a?{align:o.a}:undefined)};
   const wrap=(t,w,s=9)=>{doc.setFontSize(s);return doc.splitTextToSize(String(t||''),w)};
-  const h2=t=>{need(12);y+=3;doc.setFillColor(227,241,243);doc.rect(M,y-4.5,CW,7,'F');txt(t,M+2,y,{b:1,s:11});y+=6};
+  const h2=t=>{need(12);y+=3;doc.setFillColor(237,245,230);doc.rect(M,y-4.5,CW,7,'F');txt(t,M+2,y,{b:1,s:11});y+=6};
   // Kopf
   let lh=0;if(S.f.verwLogo){try{const p=doc.getImageProperties(S.f.verwLogo);const mw=52,mh=20,sc=Math.min(mw/p.width,mh/p.height);const w=p.width*sc,h=p.height*sc;doc.addImage(S.f.verwLogo,p.fileType||'PNG',W-M-w,y-2,w,h);lh=h}catch(_){}}
-  txt('Wohnungsabnahmeprotokoll',M,y+4,{b:1,s:16});txt('Mängelliste · '+(S.f.verwaltung||''),M,y+9.5,{s:10,c:mut});y+=Math.max(15,lh+2);
+  let ty=y;if(RINO){try{doc.addImage(RINO,'PNG',M,y-2,46,46*73/387);ty=y+11}catch(_){}}
+  txt('Wohnungsabnahmeprotokoll',M,ty+4,{b:1,s:16});txt('Mängelliste · '+(S.f.verwaltung||''),M,ty+9.5,{s:10,c:mut});y=Math.max(ty+15,y+lh+2);
   txt(`${S.f.art||''} · ${fmtDT(S.f.datum)}`,M,y,{s:10,c:mut});y+=6;
   const kv=[['Mietobjekt, Stockwerk',S.f.objekt],['Ein-/ausziehende(r) MieterIn',S.f.mieter],['– neue Adresse',S.f.neueAdresse],['– vertreten durch',S.f.mieterVertr],['– E-Mail',S.f.mieterMail],['VermieterIn/Verwaltung',S.f.verwaltung],['– Telefon, E-Mail',[S.f.verwTel,S.f.verwMail].filter(Boolean).join(', ')],['– vertreten durch',S.f.verwVertr],['Letztes Abnahmeprotokoll',fmtD(S.f.letztes)],['Nachfolgende(r) MieterIn',S.f.nachfolger],['Protokoll erstellt durch',[C.mitarbeiter,C.firma].filter(Boolean).join(', ')]];
   kv.forEach(([k,v])=>{const l=wrap(v||'–',CW-58);need(l.length*4+1);txt(k,M,y,{c:mut});txt('',0,0);doc.setTextColor(...ink);doc.text(l,M+58,y);y+=l.length*4+0.8});
@@ -455,7 +457,7 @@ function buildPdf(){
   if(S.fotos.length){doc.addPage();y=M;h2('Fotos');let col=0;const fw=(CW-6)/2;
     S.fotos.forEach((p,i)=>{const fh=Math.min(fw*p.h/p.w,95);if(col===0)need(fh+10);const x=M+col*(fw+6);try{doc.addImage(p.src,'JPEG',x,y,fh*p.w/p.h,fh)}catch(_){}txt(`${i+1}. ${p.pos?'Pos. '+p.pos+' – ':''}${p.cap||''}`.slice(0,80),x,y+fh+4,{s:8});
       if(col===1){y+=fh+9;col=0}else{col=1;p._h=fh}});}
-  const pc=doc.getNumberOfPages();for(let i=1;i<=pc;i++){doc.setPage(i);txt(`${S.f.objekt||''} · ${S.f.art||''} ${fmtDT(S.f.datum)} · Seite ${i}/${pc}`,M,292,{s:7,c:mut});txt(''+(C.firma||''),W-M,292,{s:7,c:mut,a:'right'})}
+  const pc=doc.getNumberOfPages();for(let i=1;i<=pc;i++){doc.setPage(i);doc.setDrawColor(78,138,39);doc.setLineWidth(.4);doc.line(M,286.5,W-M,286.5);txt('Rino Nettoyage Sàrl · Freiestrasse 19 · 2502 Biel/Bienne · 032 852 06 06 · info@rino-nettoyage.ch',M,290,{s:7,c:mut});txt(`${S.f.objekt||''} · ${S.f.art||''} ${fmtDT(S.f.datum)}`,M,293.5,{s:7,c:mut});txt(`Seite ${i}/${pc}`,W-M,293.5,{s:7,c:mut,a:'right'})}
   return doc;
 }
 
@@ -536,6 +538,7 @@ $('sX').onclick=()=>$('dS').close();
 $('sForm').onsubmit=e=>{e.preventDefault();['mitarbeiter','kopie','token'].forEach(k=>C[k]=$('c_'+k).value.trim());C.token=(C.token.match(/(github_pat_|ghp_)[A-Za-z0-9_]+/)||[C.token.replace(/[^A-Za-z0-9_]/g,'')])[0];saveCfg();$('dS').close();vLoad();toast('Gespeichert')};
 let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>document.querySelectorAll('canvas[data-sig]').forEach(initSig),200)});
 
+let RINO='';fetch('../lib/rino-logo.png').then(r=>r.blob()).then(b=>new Promise(res=>{const f=new FileReader();f.onload=()=>res(f.result);f.readAsDataURL(b)})).then(d=>RINO=d).catch(()=>{});
 go(S.f.objekt?'rooms':'start');vLoad();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(()=>{});
 }
