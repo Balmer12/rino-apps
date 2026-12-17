@@ -6,7 +6,12 @@
 <title>Rino-Nettoyage Apps</title>
 <meta name="theme-color" content="#ffffff">
 <link href="https://fonts.googleapis.com/css2?family=Lora:wght@600;700&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
-<link rel="icon" href="abnahme/icon-192.png">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Rino">
 <style>
 :root{--bg:#f4f6f1;--card:#fff;--ink:#1b2a17;--mut:#5d6b58;--line:#e2e8dc}
 *{box-sizing:border-box}
@@ -29,11 +34,21 @@ a.app img{width:56px;height:56px;border-radius:12px}
 a.app b{display:block;font-size:18px}
 a.app span{color:var(--mut);font-size:14px}
 .bald{opacity:.55;pointer-events:none}
+.setup{background:#fff;border:2px solid #4e8a27;border-radius:14px;padding:18px;margin-top:18px}
+.setup h2{font:700 21px/1.2 Lora,Georgia,serif;margin:0 0 4px}
+.setup input{font:600 22px/1.2 ui-monospace,Consolas,monospace;letter-spacing:.08em;text-transform:uppercase;padding:10px 12px;border:1px solid #cfd8c7;border-radius:10px;min-height:52px;flex:1;min-width:200px}
+.setup button,.fuss button{font:inherit;font-weight:600;border:0;border-radius:10px;padding:10px 18px;min-height:52px;background:#4e8a27;color:#fff;cursor:pointer}
+.setup input::placeholder{text-transform:none;letter-spacing:0;font-family:inherit}
+.setup .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.setup .err{color:#8a3500;background:#fff1e7;border-radius:10px;padding:8px 12px;margin-top:10px}
+.fuss{margin-top:26px;color:var(--mut);font-size:15px;display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+.fuss a{color:#4e8a27}.fuss button{min-height:0;padding:4px 10px;background:#e9efe4;color:var(--ink);font-size:14px}
 </style>
 </head>
 <body>
 <header><div class="hw"><img src="lib/rino-logo.png" alt="Rino Nettoyage"><h1>Unsere Apps</h1><p>Protokolle ausfüllen, unterschreiben lassen, automatisch versenden.</p></div></header>
 <main>
+  <div id="setup"></div>
   <section><h2>To-do</h2><p class="sub">Alles, was zu tun ist: aus Mails, Meldungen und Schlüsseln</p><div class="grid">
   <a class="app" href="todo/"><img src="todo/icon-192.png" alt=""><div><b>To-do-Liste</b><span>Nach Wichtigkeit sortiert</span><span id="todoN" style="display:block;color:#e35a00;font-weight:600"></span></div></a>
   </div></section>
@@ -51,10 +66,15 @@ a.app span{color:var(--mut);font-size:14px}
   <a class="app" href="schluessel/"><img src="schluessel/icon-192.png" alt=""><div><b>Neue Quittung</b><span>Schlüssel abgeben oder zurücknehmen</span><span id="draftK" style="display:block;color:#e35a00;font-weight:600"></span></div></a>
   <a class="app" href="schluessel/#archiv"><div style="width:56px;height:56px;border-radius:12px;background:#e3f6f7;display:grid;place-items:center;flex:none"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#1f7f85" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="9" r="5"/><path d="M11.5 12.5L20 21M16 17l2-2M18.5 19.5l2-2"/></svg></div><div><b>Archiv</b><span>Wer hat welche Schlüssel?</span></div></a>
   </div></section>
+  <section id="team" hidden><h2>Mitarbeitende</h2><p class="sub">Codes für die Tablets erstellen und sperren</p><div class="grid">
+  <a class="app" href="team/"><div style="width:56px;height:56px;border-radius:12px;background:#edf5e6;display:grid;place-items:center;flex:none"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#4e8a27" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6"/><circle cx="17.5" cy="7.5" r="2.5"/><path d="M17 13c3 0 5 1.6 5 4.5"/></svg></div><div><b>Mitarbeitende</b><span>Codes verwalten</span><span id="teamN" style="display:block;color:#4e8a27;font-weight:600"></span></div></a>
+  </div></section>
   <section><h2>Demnächst</h2><p class="sub"></p><div class="grid">
   <div class="app bald" style="display:flex;padding:18px;border:1px dashed var(--line);border-radius:14px;min-height:96px;align-items:center"><div><b>Tätigkeitsprotokoll</b><span style="display:block;color:var(--mut);font-size:14px">folgt</span></div></div>
   </div></section>
+  <div class="fuss" id="fuss"></div>
 </main>
+<script src="lib/zugang.js"></script>
 <script>try{const d=JSON.parse(localStorage.getItem('rino_wap_v1'));if(d&&d.f&&d.f.objekt&&!d.sent)document.getElementById('draft').textContent='In Arbeit: '+d.f.objekt}catch(e){}
 try{const d=JSON.parse(localStorage.getItem('rino_key_v1'));if(d&&d.f&&d.f.liegenschaft&&!d.sent)document.getElementById('draftK').textContent='In Arbeit: '+d.f.liegenschaft}catch(e){}
 try{const d=JSON.parse(localStorage.getItem('rino_mel_v1'));if(d&&d.f&&d.f.liegenschaft&&!d.sent)document.getElementById('draftM').textContent='In Arbeit: '+d.f.liegenschaft}catch(e){}
@@ -63,6 +83,21 @@ try{const c=JSON.parse(localStorage.getItem('rino_wap_cfg_v1'))||{},t=String(c.t
    document.getElementById('offN').textContent=o.length?o.length+' offen'+(alt?' · '+alt+' über 7 Tage':''):'alles erledigt'})}
 if(t)fetch('https://api.github.com/repos/Balmer12/rino-daten/contents/freigabe',{cache:'no-store',headers:{Authorization:'Bearer '+t,Accept:'application/vnd.github+json'}}).then(r=>r.ok?r.json():[]).then(l=>{const n=l.filter(x=>x.type==='file'&&x.name.endsWith('.json')).length;document.getElementById('fgN').textContent=n?n+' offen':''}).catch(()=>{})}catch(e){}
 try{const c=JSON.parse(localStorage.getItem('rino_todo_cache_v1'));if(c){const st=(c.T&&c.T.status)||{},td=new Date().toLocaleDateString('sv');const o=[...((c.T&&c.T.items)||[]),...((c.M&&c.M.items)||[]),...(c.A||[])].filter(i=>!(st[i.id]&&st[i.id].s));const h=o.filter(i=>((st[i.id]&&st[i.id].prio)||i.prio)==='hoch'||(i.faellig&&i.faellig<td)).length;document.getElementById('todoN').textContent=o.length?o.length+' offen'+(h?' · '+h+' dringend':''):''}}catch(e){}
+(async()=>{const Z=window.RinoZugang;if(!Z)return;const el=document.getElementById('setup'),fu=document.getElementById('fuss');
+  const esc=x=>String(x||'').replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
+  let c=Z.cfg();if(c.code)c=await Z.auffrischen();
+  if(!c.token){
+    el.innerHTML='<div class="setup"><h2>'+(c.gesperrt?'Zugang gesperrt':'Dieses Tablet einrichten')+'</h2><p class="sub" style="margin:0">'+(c.gesperrt?'Dein Code gilt nicht mehr. Bitte bei Marc einen neuen holen.':'Gib deinen persönlichen Code von Marc ein. Das musst du nur einmal machen.')+'</p>'+
+      '<form class="row" id="fC"><input id="iC" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="z.B. K7M4Q-2XD9P" aria-label="Mitarbeiter-Code"><button>Anmelden</button></form><div id="eC"></div></div>';
+    document.getElementById('fC').onsubmit=async e=>{e.preventDefault();const b=e.target.querySelector('button');b.disabled=true;b.textContent='Prüfe …';
+      try{const n=await Z.anmelden(document.getElementById('iC').value);el.innerHTML='<div class="setup"><h2>Willkommen'+(n?', '+esc(n):'')+'!</h2><p style="margin:0">Das Tablet ist eingerichtet. Protokolle, Quittungen und Meldungen werden jetzt automatisch verschickt.</p></div>';setTimeout(()=>location.reload(),2500)}
+      catch(err){b.disabled=false;b.textContent='Anmelden';document.getElementById('eC').innerHTML='<div class="err">'+esc(err.name==='OperationError'?'Code passt nicht. Bitte genau abschreiben.':err.message)+'</div>'}};
+  }
+  if(c.code&&c.token){fu.innerHTML='<span>Angemeldet als <b>'+esc(c.mitarbeiter||'Mitarbeiter/in')+'</b></span><button id="bAb">Abmelden</button>';
+    document.getElementById('bAb').onclick=()=>{if(confirm('Wirklich abmelden? Danach braucht es wieder den Code.')){Z.abmelden();location.reload()}}}
+  else if(c.token){document.getElementById('team').hidden=false;
+    Z.gh(String(c.token).replace(/[^A-Za-z0-9_]/g,''),'Balmer12/rino-daten','stammdaten/mitarbeitende.json').then(r=>r.ok?r.json():null).then(j=>{if(!j)return;const d=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(j.content.replace(/\n/g,'')),x=>x.charCodeAt(0))));const n=(d.leute||[]).length;document.getElementById('teamN').textContent=n?n+' mit Code':''}).catch(()=>{})}
+})();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
 </body>
 </html>

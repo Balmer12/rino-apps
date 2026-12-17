@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mitarbeitende – Rino-Nettoyage</title>
+<meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@600;700&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<link rel="icon" href="../icon-192.png">
+<style>
+:root{--bg:#f4f6f1;--card:#fff;--ink:#1b2a17;--mut:#5d6b58;--line:#e2e8dc;--g:#4e8a27;--o:#e35a00}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Source Sans 3",system-ui,sans-serif}
+header{background:#fff;border-bottom:4px solid var(--g);padding:18px 20px}
+header .hw{display:flex;align-items:center;gap:14px}
+header img{height:38px}
+h1{margin:0;font:700 26px/1.15 Lora,Georgia,serif}
+h2{font:700 20px/1.2 Lora,Georgia,serif;margin:0 0 6px}
+.hw{max-width:860px;margin:0 auto}
+main{max-width:860px;margin:0 auto;padding:8px 20px 40px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-top:16px}
+.muted{color:var(--mut);font-size:15px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+input{font:inherit;padding:11px 12px;border:1px solid #cfd8c7;border-radius:10px;min-height:46px;flex:1;min-width:200px}
+.btn{font:inherit;font-weight:600;border:0;border-radius:10px;padding:10px 16px;min-height:46px;cursor:pointer;background:#e9efe4;color:var(--ink)}
+.btn.p{background:var(--g);color:#fff}.btn.d{background:#fff1e7;color:var(--o)}
+.msg{padding:10px 12px;border-radius:10px;background:#edf5e6;margin:10px 0 0}.msg.err{background:#fff1e7;color:#8a3500}
+table{width:100%;border-collapse:collapse;margin-top:8px}
+td,th{text-align:left;padding:10px 6px;border-top:1px solid var(--line);vertical-align:middle}
+th{font-size:14px;color:var(--mut);font-weight:600;border-top:0}
+.code{font:600 20px/1.2 ui-monospace,Consolas,monospace;letter-spacing:.06em}
+.big{font:700 34px/1.2 ui-monospace,Consolas,monospace;letter-spacing:.08em;color:var(--g);margin:6px 0}
+a{color:var(--g)}
+ol{margin:6px 0 0;padding-left:22px}
+</style>
+</head>
+<body>
+<header><div class="hw"><a href="../"><img src="../lib/rino-logo.png" alt="Rino Nettoyage"></a><h1>Mitarbeitende</h1></div></header>
+<main id="view"><div class="card">Lädt …</div></main>
+<script src="../lib/zugang.js"></script>
+<script>
+const Z=RinoZugang,$=id=>document.getElementById(id),DATEN='Balmer12/rino-daten',P='stammdaten/mitarbeitende.json';
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const u8=s=>btoa(String.fromCharCode(...new TextEncoder().encode(s)));
+const fromB64=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\n/g,'')),c=>c.charCodeAt(0)));
+let C=Z.cfg(),TOK=String(C.token||'').replace(/[^A-Za-z0-9_]/g,''),D={tablet:'',leute:[]},SHA,NEU='';
+const RECHT='<div class="msg err"><b>Dein Zugang darf die Codes noch nicht ablegen.</b> Einmalig erweitern:<ol>'+
+ '<li><a href="https://github.com/settings/personal-access-tokens" target="_blank">github.com/settings/personal-access-tokens</a> öffnen</li>'+
+ '<li>Deinen bisherigen Zugang (der auf diesem PC eingetragen ist) anklicken, dann <b>Edit</b></li>'+
+ '<li>Bei <b>Repository access</b> zusätzlich <b>rino-apps</b> anhaken</li>'+
+ '<li>Prüfen, dass <b>Contents</b> auf <b>Read and write</b> steht, dann <b>Update</b>. Danach hier nochmals versuchen.</li></ol></div>';
+
+async function laden(){
+  const r=await Z.gh(TOK,DATEN,P);
+  if(r.status===404){D={tablet:'',leute:[]};SHA=undefined;return}
+  if(!r.ok)throw new Error('Laden ging nicht ('+r.status+')');
+  const j=await r.json();SHA=j.sha;D=Object.assign({tablet:'',leute:[]},JSON.parse(fromB64(j.content)));
+}
+async function speichern(msg){
+  const r=await Z.gh(TOK,DATEN,P,{method:'PUT',body:JSON.stringify({message:msg,content:u8(JSON.stringify(D,null,1)),sha:SHA})});
+  if(!r.ok)throw new Error('Speichern ging nicht ('+r.status+')');SHA=(await r.json()).content.sha;
+}
+async function tokenOk(t){const r=await fetch('https://api.github.com/repos/'+DATEN+'/contents/stammdaten',{cache:'no-store',headers:{Authorization:'Bearer '+t}});return r.ok}
+const fehler=(e,el)=>{$(el).innerHTML=e.status===403||e.status===404?RECHT:'<div class="msg err">'+esc(e.message)+'</div>'};
+const warte=(b,t)=>{b.disabled=true;b.dataset.t=b.textContent;b.textContent=t};
+
+function zeigen(info=''){
+  const v=$('view');
+  if(!TOK||C.code){v.innerHTML='<div class="card"><h2>Nur für Marc</h2><p>Diese Seite funktioniert nur auf deinem PC mit deinem eigenen Versand-Zugang.</p><p><a href="../">Zur Startseite</a></p></div>';return}
+  const t=D.tablet;
+  v.innerHTML=(info?'<div class="msg">'+info+'</div>':'')+
+  (NEU?'<div class="card"><h2>Neuer Code</h2><p class="muted">Gib diesen Code der Person. Sie tippt ihn auf dem Tablet in der App Rino ein.</p><div class="big">'+esc(NEU)+'</div></div>':'')+
+  '<div class="card"><h2>Tablet-Zugang</h2>'+(t?'<p>Eingerichtet (endet auf <b>…'+esc(t.slice(-4))+'</b>). Alle Codes schalten diesen Zugang frei.</p>'
+     :'<p>Einmalig: Erstelle auf GitHub einen Zugang <b>«Rino Tablets»</b> (nur <b>rino-daten</b>, <b>Contents: Read and write</b>, <b>No expiration</b>) und füge ihn hier ein: <a href="https://github.com/settings/personal-access-tokens/new" target="_blank">Zugang erstellen</a></p>')+
+   '<div class="row"><input id="tT" type="password" autocomplete="off" placeholder="github_pat_…"><button class="btn '+(t?'':'p')+'" id="bT">'+(t?'Zugang erneuern':'Speichern')+'</button></div>'+
+   (t?'<p class="muted">Erneuern nur nötig, wenn ein Tablet verloren ging: neuen Zugang erstellen, hier einfügen, danach den alten auf GitHub löschen. Alle Tablets übernehmen den neuen von selbst, niemand muss etwas eintippen.</p>':'')+'<div id="eT"></div></div>'+
+  '<div class="card"><h2>Mitarbeitende</h2>'+(D.leute.length?'<table><tr><th>Name</th><th>Code</th><th>Erstellt</th><th></th></tr>'+
+     D.leute.map((p,i)=>'<tr><td>'+esc(p.name)+'</td><td class="code">'+esc(p.code)+'</td><td class="muted">'+esc(p.erstellt||'')+'</td><td style="text-align:right"><button class="btn d" data-del="'+i+'">Entfernen</button></td></tr>').join('')+'</table>'
+     :'<p class="muted">Noch niemand angelegt.</p>')+
+   '<div class="row" style="margin-top:12px"><input id="nN" placeholder="Vor- und Nachname, z.B. Ahmed Yilmaz"><button class="btn p" id="bN"'+(t?'':' disabled')+'>Code erstellen</button></div>'+
+   (t?'':'<p class="muted">Zuerst oben den Tablet-Zugang einfügen.</p>')+
+   '<p class="muted">Entfernen sperrt das Tablet beim nächsten Öffnen der App. Bei einem verlorenen Tablet zusätzlich oben den Zugang erneuern.</p><div id="eN"></div></div>';
+
+  $('bT').onclick=async e=>{const b=e.target,nt=($('tT').value.match(/(github_pat_|ghp_)[A-Za-z0-9_]+/)||[''])[0];
+    if(!nt){$('eT').innerHTML='<div class="msg err">Bitte den ganzen Zugang einfügen (beginnt mit github_pat_).</div>';return}
+    warte(b,'Prüfe …');
+    try{ if(!await tokenOk(nt))throw new Error('Dieser Zugang funktioniert nicht für rino-daten. Prüfe «Only select repositories: rino-daten» und «Contents: Read and write».');
+      for(const p of D.leute)await Z.ablegen(TOK,p.code,{token:nt,name:p.name});
+      D.tablet=nt;await speichern('Tablet-Zugang '+(t?'erneuert':'eingerichtet'));
+      zeigen(t?'Neuer Zugang ist aktiv. Lösche jetzt den alten auf <a href="https://github.com/settings/personal-access-tokens" target="_blank">GitHub</a>.':'Tablet-Zugang gespeichert. Jetzt kannst du Codes erstellen.');
+    }catch(err){b.disabled=false;b.textContent=b.dataset.t;fehler(err,'eT')}};
+  $('bN').onclick=async e=>{const b=e.target,name=$('nN').value.trim();if(!name){$('nN').focus();return}
+    warte(b,'Erstelle …');
+    try{const code=Z.neuerCode();await Z.ablegen(TOK,code,{token:D.tablet,name});
+      D.leute.push({name,code,erstellt:new Date().toLocaleDateString('de-CH')});await speichern('Mitarbeiter-Code für '+name);NEU=code;zeigen();
+    }catch(err){b.disabled=false;b.textContent=b.dataset.t;fehler(err,'eN')}};
+  v.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{const p=D.leute[+b.dataset.del];
+    if(!confirm(p.name+' entfernen? Das Tablet kann danach nichts mehr senden.'))return;
+    warte(b,'…');try{await Z.loeschen(TOK,p.code);D.leute.splice(+b.dataset.del,1);await speichern('Mitarbeiter-Code entfernt: '+p.name);NEU='';zeigen(esc(p.name)+' ist entfernt.')}
+    catch(err){b.disabled=false;b.textContent=b.dataset.t;fehler(err,'eN')}});
+}
+(async()=>{if(!TOK||C.code)return zeigen();try{await laden();zeigen()}catch(e){$('view').innerHTML='<div class="card"><div class="msg err">'+esc(e.message)+'</div></div>'}})();
+</script>
+</body>
+</html>
