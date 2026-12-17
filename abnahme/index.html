@@ -100,7 +100,7 @@ dialog::backdrop{background:#1b2a1799}
 .db{padding:6px 18px 18px;display:grid;gap:12px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chips button{border:1.5px solid var(--line);background:#fff;border-radius:99px;min-height:40px;padding:0 14px;font-size:14.5px}
-.chips button:active{background:var(--pri2)}
+.chips button:active,.chips button.on{background:var(--pri2);border-color:var(--pri);color:var(--pri);font-weight:600}
 .thumbs{display:flex;gap:8px;flex-wrap:wrap}
 .thumbs div{position:relative}
 .thumbs img{width:84px;height:84px;object-fit:cover;border-radius:10px;display:block}
@@ -139,6 +139,7 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;f
     <button data-home="1"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M3 11l9-8 9 8"/><path d="M5 10v11h14V10"/></svg>Zur Startseite</button>
     <button data-m="pdf"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg>PDF ansehen</button>
     <button data-m="neu"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M12 5v14M5 12h14"/></svg>Neues Protokoll</button>
+    <button data-m="archiv"><svg viewBox="0 0 24 24" width="20" height="20"><rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9M10 13h4"/></svg>Archiv</button>
     <button data-m="verw"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 9h1M14 9h1M9 13h1M14 13h1M9 17h1M14 17h1"/></svg>Verwaltungen</button>
     <button data-m="set"><svg viewBox="0 0 24 24" width="20" height="20"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Einstellungen</button>
   </div>
@@ -163,6 +164,7 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;f
 <dialog id="dV"><div class="dh"><h3 id="vT">Verwaltung</h3></div><form class="db" id="vForm">
   <div><label class="f" for="v_name">Name *</label><input class="i" id="v_name" required></div>
   <div><label class="f" for="v_mail">E-Mail für Protokolle *</label><input class="i" id="v_mail" type="email" required></div>
+  <div><label class="f" for="v_lg">Liegenschaften (eine Adresse pro Zeile)</label><textarea class="i" id="v_lg" placeholder="Bözingenstrasse 21, 2502 Biel&#10;Rue de Soleure 58, 2504 Biel"></textarea></div>
   <div class="g"><div><label class="f" for="v_tel">Telefon</label><input class="i" id="v_tel" type="tel"></div><div><label class="f" for="v_ort">Adresse / Ort</label><input class="i" id="v_ort"></div></div>
   <div><label class="f">Logo</label><div class="row"><img id="v_prev" class="logo-prev" alt="" hidden><label class="btn ghost" style="cursor:pointer">Logo wählen<input type="file" id="v_logo" accept="image/*" hidden></label><button type="button" class="btn ghost" id="v_logoDel" hidden>Entfernen</button></div><p class="muted" style="margin:6px 0 0">Am besten ein PNG oder JPG mit weissem oder durchsichtigem Hintergrund.</p></div>
   <div class="row" style="justify-content:space-between"><button type="button" class="btn danger" id="vDel">Löschen</button><div class="row"><button type="button" class="btn ghost" id="vX">Abbrechen</button><button class="btn p" id="vOk">Speichern</button></div></div>
@@ -244,10 +246,10 @@ function go(v,id){view=v;roomId=id||null;render();scrollTo(0,0)}
 function render(){
   $('menu').classList.remove('open');
   document.querySelectorAll('[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===view||(view==='room'&&b.dataset.t==='rooms')));
-  $('bBack').hidden=!(view==='room'||view==='verw');
+  $('bBack').hidden=!(view==='room'||view==='verw'||view==='archiv');
   const v=curV();$('sub').textContent=[S.f.objekt,v?.name].filter(Boolean).join(' · ')||'Rino-Nettoyage Sàrl';
-  $('title').firstChild.textContent=view==='room'?roomName(ROOMS.find(r=>r.id===roomId)):view==='verw'?'Verwaltungen':'Wohnungsabnahme';
-  ({start:vStart,rooms:vRooms,room:vRoom,end:vEnd,verw:vVerw})[view]();
+  $('title').firstChild.textContent=view==='room'?roomName(ROOMS.find(r=>r.id===roomId)):view==='verw'?'Verwaltungen':view==='archiv'?'Archiv':'Wohnungsabnahme';
+  ({start:vStart,rooms:vRooms,room:vRoom,end:vEnd,verw:vVerw,archiv:vArchiv})[view]();
   tabNums();
 }
 function tabNums(){
@@ -271,7 +273,10 @@ function vStart(){
   <div class="card"><h2>Wohnung</h2>
     <div class="seg" style="margin-bottom:14px">${['Auszug','Einzug'].map(a=>`<button data-art="${a}" class="${S.f.art===a?'on':''}">${a}</button>`).join('')}</div>
     <div class="g">
-      ${fld('objekt','Mietobjekt, Adresse, Stockwerk *','text','z.B. Bözingenstrasse 21, 2. OG links')}
+      <div style="grid-column:1/-1">${v&&(v.lg||[]).length?`<label class="f">Liegenschaft von ${esc(v.name)} wählen</label><div class="chips" style="margin-bottom:10px">${v.lg.map(a=>`<button type="button" data-lg="${esc(a)}" class="${S.f.liegenschaft===a?'on':''}">${esc(a)}</button>`).join('')}</div>`:''}
+        <div class="g"><div><label class="f" for="f_liegenschaft">Liegenschaft (Strasse Nr., PLZ Ort) *</label><input class="i" id="f_liegenschaft" data-f="liegenschaft" placeholder="z.B. Bözingenstrasse 21, 2502 Biel" value="${esc(S.f.liegenschaft||'')}"></div>
+        ${fld('wohnung','Wohnung / Stockwerk','text','z.B. 2. OG links')}</div>
+        ${v&&S.f.liegenschaft&&!(v.lg||[]).includes(S.f.liegenschaft.trim())?`<button type="button" class="btn ghost" data-lgsave="1" style="margin-top:8px">+ Liegenschaft bei ${esc(v.name)} speichern</button>`:''}</div>
       ${fld('datum','Datum/Zeit der Abnahme','datetime-local')}
       ${fld('mieter','Ein-/ausziehende(r) MieterIn')}
       ${fld('mieterMail','E-Mail MieterIn (erhält das PDF)','email')}
@@ -380,15 +385,33 @@ function vVerw(){
 }
 let vEditId=null,vLogo='';
 function openV(id){vEditId=id||null;const v=V.list.find(x=>x.id===id)||{};$('vT').textContent=id?'Verwaltung bearbeiten':'Neue Verwaltung';
-  ['name','mail','tel','ort'].forEach(k=>$('v_'+k).value=v[{name:'name',mail:'email',tel:'tel',ort:'ort'}[k]]||'');vLogo=v.logo||'';vPrev();$('vDel').hidden=!id;$('dV').showModal()}
+  ['name','mail','tel','ort'].forEach(k=>$('v_'+k).value=v[{name:'name',mail:'email',tel:'tel',ort:'ort'}[k]]||'');$('v_lg').value=(v.lg||[]).join('\n');vLogo=v.logo||'';vPrev();$('vDel').hidden=!id;$('dV').showModal()}
 function vPrev(){$('v_prev').hidden=!vLogo;$('v_prev').src=vLogo||'';$('v_logoDel').hidden=!vLogo}
 $('v_logo').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const p=await shrink(f,600,f.type==='image/png'||f.type==='image/svg+xml'?'image/png':'image/jpeg',.85);vLogo=p.src;vPrev()}catch(_){toast('Bild konnte nicht gelesen werden')}e.target.value=''};
 $('v_logoDel').onclick=()=>{vLogo='';vPrev()};
 $('vX').onclick=()=>$('dV').close();
-$('vForm').onsubmit=async e=>{e.preventDefault();const v={id:vEditId||('v'+Date.now().toString(36)),name:$('v_name').value.trim(),email:$('v_mail').value.trim(),tel:$('v_tel').value.trim(),ort:$('v_ort').value.trim(),logo:vLogo};
+$('vForm').onsubmit=async e=>{e.preventDefault();const v={id:vEditId||('v'+Date.now().toString(36)),name:$('v_name').value.trim(),email:$('v_mail').value.trim(),tel:$('v_tel').value.trim(),ort:$('v_ort').value.trim(),logo:vLogo,lg:[...new Set($('v_lg').value.split('\n').map(x=>x.trim()).filter(Boolean))]};
   if(!v.name)return;$('dV').close();await vChange(list=>{const i=list.findIndex(x=>x.id===v.id);if(i>=0)list[i]=v;else list.push(v);return list});
   if(view==='start'){selectV(v.id)}else render()};
 $('vDel').onclick=async()=>{if(!await ask('Verwaltung löschen?','Sie verschwindet auf allen Geräten aus der Auswahl. Bestehende Protokolle bleiben unverändert.',['Abbrechen','Löschen']))return;const id=vEditId;$('dV').close();await vChange(list=>list.filter(x=>x.id!==id));if(S.f.verwId===id){S.f.verwId='';save()}render()};
+
+// ---------- Archiv ----------
+let ARCH=null,AF='',AQ='';
+function vArchiv(){
+  if(!tok()){$('view').innerHTML='<div class="card"><h2>Archiv</h2><p class="msg err">Für das Archiv braucht dieses Gerät den Versand-Zugang (Menü → Einstellungen).</p></div>';return}
+  if(!ARCH){$('view').innerHTML='<div class="card"><h2>Archiv</h2><p class="muted">Wird geladen …</p></div>';loadArch();return}
+  const q=AQ.toLowerCase(),vs=[...new Set(ARCH.map(e=>e.verwaltung||'Ohne Verwaltung'))].sort();
+  const list=ARCH.filter(e=>(!AF||(e.verwaltung||'Ohne Verwaltung')===AF)&&(!q||[e.verwaltung,e.liegenschaft,e.wohnung,e.mieter,e.art].join(' ').toLowerCase().includes(q)));
+  const g={};list.forEach(e=>{const k=(e.verwaltung||'Ohne Verwaltung')+'\u0000'+(e.liegenschaft||'–');(g[k]=g[k]||[]).push(e)});
+  $('view').innerHTML=`<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Archiv</h2><span class="muted">${ARCH.length} Protokolle</span></div>
+   <input class="i" id="aq" placeholder="Suchen: Adresse, Wohnung, MieterIn …" value="${esc(AQ)}" style="margin:12px 0">
+   <div class="chips"><button data-af="" class="${AF?'':'on'}">Alle</button>${vs.map(v=>`<button data-af="${esc(v)}" class="${AF===v?'on':''}">${esc(v)}</button>`).join('')}</div></div>
+   ${Object.keys(g).sort((a,b)=>a.localeCompare(b)).map(k=>{const [vn,lg]=k.split('\u0000'),vv=V.list.find(x=>x.name===vn);return `<div class="card"><div class="row" style="gap:12px;margin-bottom:6px">${vv?.logo?`<img src="${esc(vv.logo)}" alt="" style="height:30px;max-width:70px;object-fit:contain">`:''}<div><b style="font-size:18px">${esc(lg)}</b><div class="muted">${esc(vn)}</div></div></div>
+     ${g[k].map(e=>`<div class="vrow" style="flex-wrap:wrap"><div style="flex:1;min-width:200px"><b>${esc(e.wohnung||'Wohnung')}</b> <span class="pill ${e.art==='Einzug'?'ok':''}">${esc(e.art||'')}</span><div class="muted">${esc(fmtDT(e.datum))}${e.mieter?' · '+esc(e.mieter):''}${e.maengel!=null?` · ${e.maengel} ${e.maengel===1?'Mangel':'Mängel'}`:''}${e.gesendet?' · gesendet':''}</div></div>
+       <div class="row"><button class="btn ghost" data-apdf="${esc(e.pdf)}" style="min-height:44px">PDF</button><button class="btn ghost" data-anew="${esc(e.id)}" style="min-height:44px">Neues Protokoll</button></div></div>`).join('')}</div>`}).join('')||'<p class="muted">Keine Protokolle gefunden.</p>'}`;
+}
+async function loadArch(){try{const r=await gh('archiv/index.json',{headers:{Accept:'application/vnd.github.raw'}});ARCH=r.ok?await r.json():[];if(!r.ok&&r.status!==404)toast(ghErr(r))}catch(_){ARCH=[];toast('Archiv nicht erreichbar')}if(view==='archiv')vArchiv()}
+async function openArchPdf(path,btn){const t=btn.textContent;btn.textContent='Lädt …';try{const r=await gh(path,{headers:{Accept:'application/vnd.github.raw'}});if(!r.ok)throw new Error(ghErr(r));const b=new Blob([await r.arrayBuffer()],{type:'application/pdf'});const u=URL.createObjectURL(b);if(!window.open(u,'_blank'))blobDownload(b,path.split('/').pop())}catch(e){toast('PDF nicht geladen: '+e.message)}btn.textContent=t}
 
 // ---------- GitHub ----------
 const tok=()=>String(C.token||'').replace(/[^A-Za-z0-9_]/g,'');
@@ -487,23 +510,24 @@ async function send(){
     const now=new Date(),ym=`${now.getFullYear()}/${String(now.getMonth()+1).padStart(2,'0')}`,id=`${now.toLocaleDateString('sv')}_${now.toTimeString().slice(0,8).replace(/:/g,'')}_${S.id}`;
     const pdfPath=`archiv/abnahme/${ym}/${id}_${name}`;
     await ghPut(pdfPath,doc.output('datauristring').split(',')[1],`Protokoll ${S.f.objekt||''}`);
-    await ghPut(`versand/${id}.json`,b64utf8(JSON.stringify({app:'abnahme',erstellt:now.toISOString(),von:C.mitarbeiter||'',verwaltung:S.f.verwaltung||'',to:rc.to,cc:rc.cc,subject:subj,body:mailText(),pdf:pdfPath,filename:name},null,2)),`Versand ${S.f.objekt||''}`);
+    await ghPut(`versand/${id}.json`,b64utf8(JSON.stringify({app:'abnahme',erstellt:now.toISOString(),von:C.mitarbeiter||'',verwaltung:S.f.verwaltung||'',verwId:S.f.verwId||'',liegenschaft:(S.f.liegenschaft||S.f.objekt||'').trim(),wohnung:(S.f.wohnung||'').trim(),objekt:S.f.objekt||'',art:S.f.art,datum:S.f.datum,mieter:S.f.mieter||'',maengel:defects().length,to:rc.to,cc:rc.cc,subject:subj,body:mailText(),pdf:pdfPath,filename:name},null,2)),`Versand ${S.f.objekt||''}`);
     S.sent={at:now.toISOString(),to:rc.to,cc:rc.cc,job:id};save();
     ask('Wird versendet …','Archiviert. Die Mail geht in etwa 1 Minute raus, auch wenn du die App jetzt schliesst.\n'+rcp,done,'good');
     for(let i=0;i<36;i++){await new Promise(r=>setTimeout(r,5000));
-      try{let r=await gh(`versand/erledigt/${id}.json`);if(r.ok)return ask('Gesendet ✓','Das Protokoll wurde von info@rino-nettoyage.ch verschickt und archiviert.\n'+rcp,done,'good');
+      try{let r=await gh(`versand/erledigt/${id}.json`);if(r.ok){ARCH=null;}if(r.ok)return ask('Gesendet ✓','Das Protokoll wurde von info@rino-nettoyage.ch verschickt und archiviert.\n'+rcp,done,'good');
         r=await gh(`versand/fehler/${id}.json`);if(r.ok){let f='unbekannt';try{f=JSON.parse(unb64((await r.json()).content)).fehler}catch(_){}return ask('Mail nicht gesendet',`Das PDF ist archiviert, aber die Mail ging nicht raus (${f}).`,manual,'err')}}catch(_){}}
   }catch(err){ask('Versand fehlgeschlagen',`${err.message}. Prüfe Internet und Versand-Zugang oder sende manuell.`,manual,'err')}
 }
 
 // ---------- Events ----------
 document.addEventListener('input',e=>{const t=e.target,d=t.dataset;
-  if(d.f!==undefined){S.f[d.f]=t.type==='checkbox'?t.checked:t.value;if(d.f==='behSign'){save();return render()}if(d.f==='objekt'||d.f==='verwaltung')tabNums()}
+  if(d.f!==undefined){S.f[d.f]=t.type==='checkbox'?t.checked:t.value;if(d.f==='liegenschaft'||d.f==='wohnung'){S.f.objekt=[S.f.liegenschaft,S.f.wohnung].map(x=>(x||'').trim()).filter(Boolean).join(', ');$('sub').textContent=[S.f.objekt,curV()?.name].filter(Boolean).join(' · ')}if(d.f==='behSign'){save();return render()}if(d.f==='objekt'||d.f==='verwaltung')tabNums()}
   else if(d.z)S.z[d.z]=t.value;
   else if(d.rn){S.r['n_'+d.rn]=t.value;$('title').firstChild.textContent=roomName(ROOMS.find(r=>r.id===d.rn))}
   else if(d.il)it(d.il).label=t.value;
   else if(d.sn){const [g,k]=d.sn.split('_');(S['sig'+g][k]=S['sig'+g][k]||{}).name=t.value}
   else if(d.b!==undefined)S.beh[d.b][d.k]=t.value;
+  else if(t.id==='aq'){AQ=t.value;const p=t.selectionStart;vArchiv();const n=$('aq');n.focus();n.setSelectionRange(p,p);return}
   else if(t.id==='vq'){window._vq=t.value;const p=t.selectionStart;vStart();const n=$('vq');n.focus();n.setSelectionRange(p,p);return}
   else return;save()});
 document.addEventListener('change',e=>{const t=e.target,d=t.dataset;
@@ -526,11 +550,19 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button,a[d
   else if(d.bd!==undefined){S.beh[d.bd].durch=d.v;save();b.parentElement.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))}
   else if(d.art){S.f.art=d.art;save();render()}
   else if(d.vsel)selectV(d.vsel);
+  else if(d.lg!==undefined){S.f.liegenschaft=d.lg;S.f.objekt=[d.lg,S.f.wohnung].map(x=>(x||'').trim()).filter(Boolean).join(', ');save();render();$('f_wohnung')?.focus()}
+  else if(d.lgsave){const v=curV(),a=(S.f.liegenschaft||'').trim();if(v&&a)await vChange(list=>list.map(x=>x.id===v.id?{...x,lg:[...new Set([...(x.lg||[]),a])]}:x));render()}
+  else if(d.apdf){openArchPdf(d.apdf,b)}
+  else if(d.anew){const e=ARCH.find(x=>x.id===d.anew);if(!e)return;if(S.f.objekt&&!S.sent&&!await ask('Neues Protokoll?','Der aktuelle Entwurf wird ersetzt.',['Abbrechen','Neu beginnen']))return;
+    S=fresh();const v=V.list.find(x=>x.id===e.verwId)||V.list.find(x=>x.name===e.verwaltung);if(v){S.f.verwId=v.id;S.f.verwaltung=v.name;S.f.verwMail=v.email||'';S.f.verwTel=v.tel||'';S.f.verwLogo=v.logo||''}else S.f.verwaltung=e.verwaltung||'';
+    S.f.liegenschaft=e.liegenschaft||'';S.f.wohnung=e.wohnung||'';S.f.objekt=[S.f.liegenschaft,S.f.wohnung].filter(Boolean).join(', ');S.f.art=e.art==='Auszug'?'Einzug':'Auszug';save();go('start')}
+  else if(d.af!==undefined){AF=d.af;vArchiv()}
   else if(d.vnew)openV();
   else if(d.vedit)openV(d.vedit);
   else if(d.m){$('menu').classList.remove('open');
     if(d.m==='pdf')showPdf();
     else if(d.m==='verw')go('verw');
+    else if(d.m==='archiv')go('archiv');
     else if(d.m==='set'){['mitarbeiter','kopie','token'].forEach(k=>$('c_'+k).value=C[k]||'');$('dS').showModal()}
     else if(d.m==='neu'){if(await ask('Neues Protokoll?','Der aktuelle Entwurf wird gelöscht. Wurde er schon gesendet?',['Abbrechen','Neu beginnen'])){S=fresh();save();go('start')}}}
 });
@@ -542,7 +574,8 @@ $('sForm').onsubmit=e=>{e.preventDefault();['mitarbeiter','kopie','token'].forEa
 let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>document.querySelectorAll('canvas[data-sig]').forEach(initSig),200)});
 
 let RINO='';fetch('../lib/rino-logo.png').then(r=>r.blob()).then(b=>new Promise(res=>{const f=new FileReader();f.onload=()=>res(f.result);f.readAsDataURL(b)})).then(d=>RINO=d).catch(()=>{});
-go(S.f.objekt?'rooms':'start');vLoad();
+if(S.f.objekt&&!S.f.liegenschaft){S.f.liegenschaft=S.f.objekt;save()}
+go(location.hash==='#archiv'?'archiv':S.f.objekt?'rooms':'start');vLoad();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(()=>{});
 }
 </script>
