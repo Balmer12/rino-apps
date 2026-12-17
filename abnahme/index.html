@@ -273,8 +273,9 @@ function vStart(){
   <div class="card"><h2>Wohnung</h2>
     <div class="seg" style="margin-bottom:14px">${['Auszug','Einzug'].map(a=>`<button data-art="${a}" class="${S.f.art===a?'on':''}">${a}</button>`).join('')}</div>
     <div class="g">
-      <div style="grid-column:1/-1">${v&&(v.lg||[]).length?`<label class="f">Liegenschaft von ${esc(v.name)} wählen</label><div class="chips" style="margin-bottom:10px">${v.lg.map(a=>`<button type="button" data-lg="${esc(a)}" class="${S.f.liegenschaft===a?'on':''}">${esc(a)}</button>`).join('')}</div>`:''}
-        <div class="g"><div><label class="f" for="f_liegenschaft">Liegenschaft (Strasse Nr., PLZ Ort) *</label><input class="i" id="f_liegenschaft" data-f="liegenschaft" placeholder="z.B. Bözingenstrasse 21, 2502 Biel" value="${esc(S.f.liegenschaft||'')}"></div>
+      <div style="grid-column:1/-1">${lgOptions(v).length?`<label class="f">Liegenschaft${v?' von '+esc(v.name):''} antippen</label><div class="chips" style="margin-bottom:10px">${lgOptions(v).map(a=>`<button type="button" data-lg="${esc(a)}" class="${S.f.liegenschaft===a?'on':''}">${esc(a)}</button>`).join('')}</div>`:''}
+        <div class="g"><div><label class="f" for="f_liegenschaft">Liegenschaft (Strasse Nr., PLZ Ort) *</label><input class="i" id="f_liegenschaft" data-f="liegenschaft" list="lgList" autocomplete="off" placeholder="Antippen und Adresse auswählen oder neu eingeben" value="${esc(S.f.liegenschaft||'')}"></div>
+        <datalist id="lgList">${lgOptions(v).map(a=>`<option value="${esc(a)}">`).join('')}</datalist>
         ${fld('wohnung','Wohnung / Stockwerk','text','z.B. 2. OG links')}</div>
         ${v&&S.f.liegenschaft&&!(v.lg||[]).includes(S.f.liegenschaft.trim())?`<button type="button" class="btn ghost" data-lgsave="1" style="margin-top:8px">+ Liegenschaft bei ${esc(v.name)} speichern</button>`:''}</div>
       ${fld('datum','Datum/Zeit der Abnahme','datetime-local')}
@@ -396,6 +397,8 @@ $('vForm').onsubmit=async e=>{e.preventDefault();const v={id:vEditId||('v'+Date.
 $('vDel').onclick=async()=>{if(!await ask('Verwaltung löschen?','Sie verschwindet auf allen Geräten aus der Auswahl. Bestehende Protokolle bleiben unverändert.',['Abbrechen','Löschen']))return;const id=vEditId;$('dV').close();await vChange(list=>list.filter(x=>x.id!==id));if(S.f.verwId===id){S.f.verwId='';save()}render()};
 
 // ---------- Archiv ----------
+function lgOptions(v){const o=new Set();(v?V.list.filter(x=>x.id===v.id):V.list).forEach(x=>(x.lg||[]).forEach(a=>o.add(a)));(ARCH||[]).filter(e=>!v||e.verwId===v.id||e.verwaltung===v.name).forEach(e=>e.liegenschaft&&o.add(e.liegenschaft));return [...o].sort((a,b)=>a.localeCompare(b,'de'))}
+
 let ARCH=null,AF='',AQ='';
 function vArchiv(){
   if(!tok()){$('view').innerHTML='<div class="card"><h2>Archiv</h2><p class="msg err">Für das Archiv braucht dieses Gerät den Versand-Zugang (Menü → Einstellungen).</p></div>';return}
@@ -575,7 +578,7 @@ let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>documen
 
 let RINO='';fetch('../lib/rino-logo.png').then(r=>r.blob()).then(b=>new Promise(res=>{const f=new FileReader();f.onload=()=>res(f.result);f.readAsDataURL(b)})).then(d=>RINO=d).catch(()=>{});
 if(S.f.objekt&&!S.f.liegenschaft){S.f.liegenschaft=S.f.objekt;save()}
-go(location.hash==='#archiv'?'archiv':S.f.objekt?'rooms':'start');vLoad();
+go(location.hash==='#archiv'?'archiv':S.f.objekt?'rooms':'start');vLoad().then(()=>{if(!ARCH&&tok())loadArch().then(()=>{if(view==='start'&&!document.activeElement?.matches('input,textarea'))render()})});
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(()=>{});
 }
 </script>

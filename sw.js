@@ -1,5 +1,5 @@
 // Offline-Zwischenspeicher für alle Rino-Apps: Netz zuerst, sonst gespeicherte Version.
-const C = 'rino-apps-v5';
+const C = 'rino-apps-v6';
 const START = ['./', './lib/jspdf-4.2.1.umd.min.js', './lib/rino-logo.png', './abnahme/', './abnahme/manifest.webmanifest', './abnahme/icon-192.png', './abnahme/icon-512.png'];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(C).then(c => c.addAll(START)).catch(() => {})); });
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
