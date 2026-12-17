@@ -6,6 +6,7 @@ Web-Apps für Rino-Nettoyage Sàrl, veröffentlicht über GitHub Pages: https://
 |---|---|---|
 | Wohnungsabnahme | `abnahme/` | Mängelliste Ein-/Auszug, Unterschriften auf dem Tablet, PDF |
 | Schlüsselquittung | `schluessel/` | Schlüssel-Übergabe und -Rückgabe mit Unterschriften, PDF, Archiv mit offenen Schlüsseln |
+| Meldung | `meldung/` | Abweichungen im Objekt mit Fotos melden; Freigabe durch Vorgesetzte in der App (`#freigabe`), dann Versand an die Verwaltung |
 
 ## Wie der Versand funktioniert
 1. Die App erzeugt das PDF auf dem Gerät.
