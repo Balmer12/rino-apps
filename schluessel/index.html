@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Schlüsselquittung – Rino-Nettoyage</title>
+<meta name="theme-color" content="#ffffff">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Schlüssel">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@600;700&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f6f1;--card:#fff;--ink:#1b2a17;--mut:#5d6b58;--line:#e2e8dc;--pri:#4e8a27;--pri2:#edf5e6;--tq:#68ccd1;--ok:#4e8a27;--okbg:#edf5e6;--bad:#e35a00;--badbg:#fff1e7;--warn:#e35a00;--r:16px;--sh:0 1px 2px #0b2a330d,0 4px 14px #0b2a3312}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 "Source Sans 3","Source Sans Pro",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--tq);outline-offset:2px}
+.top{position:sticky;top:0;z-index:30;background:#fff;color:var(--ink);border-bottom:4px solid var(--pri);box-shadow:0 2px 10px #1b2a1712;padding:calc(env(safe-area-inset-top) + 10px) 14px 10px;display:flex;align-items:center;gap:10px}
+.top .lg{height:34px;width:auto;flex:none}
+.top h1{margin:0;font:600 17px/1.2 Lora,Georgia,serif;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top h1 small{display:block;font:400 13px "Source Sans 3",sans-serif;color:var(--mut)}
+.ib{background:var(--pri2);border:0;color:var(--pri);width:44px;height:44px;border-radius:12px;display:grid;place-items:center;flex:none}
+.ib[hidden]{display:none}
+.ib svg{width:22px;height:22px}
+svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+main{max-width:980px;margin:0 auto;padding:16px 14px 150px}
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);padding:16px;margin-bottom:14px}
+h2{font:700 21px/1.2 Lora,Georgia,serif;margin:4px 0 12px}
+h3{font-size:15px;margin:0 0 10px;font-weight:600;color:var(--mut)}
+label.f{display:block;font-size:13px;color:var(--mut);margin:0 0 4px}
+input.i,select.i,textarea.i{width:100%;min-height:48px;padding:11px 13px;border:1.5px solid var(--line);border-radius:12px;background:#fbfdfd;font-size:16px}
+input.i:focus,textarea.i:focus,select.i:focus{border-color:var(--pri);outline:0;background:#fff}
+textarea.i{min-height:88px;resize:vertical}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:12px}
+.seg{display:flex;background:var(--pri2);border-radius:14px;padding:4px;gap:4px}
+.seg button{flex:1;border:0;background:transparent;min-height:46px;border-radius:11px;font-weight:600;color:var(--pri)}
+.seg button.on{background:#fff;box-shadow:var(--sh)}
+.btn{border:0;min-height:50px;padding:0 18px;border-radius:14px;font-weight:600;background:var(--pri2);color:var(--pri);display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn.p{background:var(--pri);color:#fff}
+.btn.big{width:100%;min-height:58px;font-size:17px}
+.btn.ghost{background:transparent;border:1.5px solid var(--line);color:var(--ink)}
+.btn.danger{background:var(--badbg);color:var(--bad)}
+.btn svg{width:20px;height:20px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.muted{color:var(--mut);font-size:14px}
+/* Verwaltungen */
+.vw{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.vc{border:2px solid var(--line);background:#fff;border-radius:14px;min-height:96px;padding:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;font-size:14px;font-weight:600}
+.vc img{max-width:100%;max-height:42px;object-fit:contain}
+.vc .ph{width:42px;height:42px;border-radius:12px;background:var(--pri2);color:var(--pri);display:grid;place-items:center;font-weight:700}
+.vc.on{border-color:var(--pri);background:var(--pri2)}
+.vc.add{border-style:dashed;color:var(--pri);font-weight:600}
+.pill{display:inline-block;font-size:12.5px;font-weight:600;padding:2px 9px;border-radius:99px;background:var(--badbg);color:var(--bad)}
+.pill.ok{background:var(--okbg);color:var(--ok)}
+.chk{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font-size:14.5px}
+.chk input{width:20px;height:20px;accent-color:var(--pri)}
+/* Tabs */
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;background:#fff;box-shadow:0 -4px 20px #0b2a331a;display:flex;padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+.tabs button{flex:1;border:0;background:transparent;min-height:58px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12.5px;font-weight:600;color:var(--mut)}
+.tabs button svg{width:24px;height:24px}
+.tabs button.on{color:var(--pri);background:var(--pri2)}
+.tabs .n{font-size:11px;font-weight:500}
+
+/* Dialoge */
+dialog{border:0;padding:0;border-radius:22px 22px 0 0;width:100%;max-width:640px;margin:auto auto 0;max-height:92vh;background:#fff;color:var(--ink)}
+@media(min-width:700px){dialog{border-radius:22px;margin:auto}}
+dialog::backdrop{background:#1b2a1799}
+.dh{padding:18px 18px 6px;display:flex;align-items:flex-start;gap:10px}
+.dh h3{flex:1;font:700 19px/1.25 Lora,Georgia,serif;color:var(--ink);margin:0}
+.db{padding:6px 18px 18px;display:grid;gap:12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{border:1.5px solid var(--line);background:#fff;border-radius:99px;min-height:40px;padding:0 14px;font-size:14.5px}
+.chips button:active,.chips button.on{background:var(--pri2);border-color:var(--pri);color:var(--pri);font-weight:600}
+.thumbs{display:flex;gap:8px;flex-wrap:wrap}
+.thumbs div{position:relative}
+.thumbs img{width:84px;height:84px;object-fit:cover;border-radius:10px;display:block}
+.thumbs button{position:absolute;top:-6px;right:-6px;width:26px;height:26px;border-radius:50%;border:0;background:var(--bad);color:#fff;font-size:14px}
+.sig{width:100%;height:170px;border:2px dashed #c9d8dd;border-radius:14px;background:#fff;touch-action:none;display:block}
+.sigw{display:grid;gap:6px}
+.sigw .row{justify-content:space-between}
+.ok-t{color:var(--ok);font-weight:600}
+.msg{padding:12px 14px;border-radius:12px;background:var(--pri2)}
+.msg.err{background:var(--badbg);color:#8a1c20}.msg.good{background:var(--okbg);color:#0d5c3a}
+.sum{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center}
+.sum div{background:var(--bg);border-radius:12px;padding:10px 6px}
+.sum b{display:block;font-size:26px;line-height:1.1}
+.menu{position:absolute;right:12px;top:calc(100% + 6px);background:#fff;color:var(--ink);border-radius:14px;box-shadow:0 10px 30px #0b2a3333;padding:6px;min-width:230px;display:none}
+.menu.open{display:block}
+.menu button{display:flex;width:100%;border:0;background:transparent;min-height:46px;border-radius:10px;padding:0 12px;align-items:center;gap:10px;text-align:left}
+.menu button:hover{background:var(--bg)}
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#1b2a17;color:#fff;padding:12px 18px;border-radius:12px;z-index:60;font-size:15px;display:none;max-width:90vw}
+details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;color:var(--pri)}
+.beh{display:grid;gap:10px}
+.beh .card{margin:0;padding:12px;box-shadow:none;border:1.5px solid var(--line)}
+.vrow{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.vrow:first-child{border-top:0}
+.vrow img,.vrow .ph{width:70px;height:40px;object-fit:contain;flex:none}
+.vrow .ph{border-radius:10px;background:var(--pri2);color:var(--pri);display:grid;place-items:center;font-weight:700}
+.logo-prev{max-height:70px;max-width:240px;object-fit:contain;border:1px solid var(--line);border-radius:10px;padding:6px;background:#fff}
+/* Schlüssel */
+.step{display:flex;align-items:center;gap:4px;flex:none}
+.step button{width:40px;height:40px;border-radius:10px;border:1.5px solid var(--line);background:#fff;font-size:20px;font-weight:600}
+.step span{min-width:28px;text-align:center;font-weight:700}
+.toast{pointer-events:none}.sig{user-select:none;-webkit-user-select:none}
+.party{border:1.5px solid var(--line);border-radius:14px;padding:12px;display:grid;gap:10px}
+.party h3{margin:0;font:700 17px Lora,Georgia,serif;color:var(--ink)}
+.swap{display:flex;justify-content:center;margin:-4px 0}
+.keys{display:grid;gap:8px}
+.key{display:grid;grid-template-columns:1fr 130px auto 44px;gap:8px;align-items:center;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:8px}
+@media(max-width:560px){.key{grid-template-columns:1fr auto 44px}.key .nr{grid-column:1/2;grid-row:2}}
+.key input{min-height:44px}
+.xb{width:44px;height:44px;border-radius:12px;border:0;background:var(--badbg);color:var(--bad);font-size:20px}
+.tot{font-weight:700;font-size:18px}
+.foto img{max-width:100%;max-height:260px;border-radius:12px;display:block}
+.pill.tq{background:#e3f6f7;color:#1f7f85}
+</style>
+</head>
+<body>
+<header class="top">
+  <button class="ib" id="bBack" aria-label="Zurück" hidden><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
+  <a href="../" aria-label="Zur Startseite" style="display:flex"><img class="lg" src="../lib/rino-logo.png" alt="Rino Nettoyage"></a><h1 id="title">Schlüsselquittung<small id="sub">Rino-Nettoyage Sàrl</small></h1>
+  <button class="ib" id="bMenu" aria-label="Menü"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg></button>
+  <div class="menu" id="menu">
+    <button data-home="1"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M3 11l9-8 9 8"/><path d="M5 10v11h14V10"/></svg>Zur Startseite</button>
+    <button data-m="pdf"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg>PDF ansehen</button>
+    <button data-m="neu"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M12 5v14M5 12h14"/></svg>Neue Quittung</button>
+    <button data-m="archiv"><svg viewBox="0 0 24 24" width="20" height="20"><rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9M10 13h4"/></svg>Archiv</button>
+    <button data-m="verw"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 9h1M14 9h1M9 13h1M14 13h1M9 17h1M14 17h1"/></svg>Verwaltungen</button>
+    <button data-m="set"><svg viewBox="0 0 24 24" width="20" height="20"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>Einstellungen</button>
+  </div>
+</header>
+<main id="view"></main>
+<nav class="tabs" id="tabs">
+  <button data-home="1"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v11h14V10"/><path d="M10 21v-6h4v6"/></svg>Startseite<span class="n">Apps</span></button>
+  <button data-t="start"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/></svg>Angaben<span class="n" id="tn1"></span></button>
+  <button data-t="keys"><svg viewBox="0 0 24 24"><circle cx="8" cy="9" r="5"/><path d="M11.5 12.5L20 21M16 17l2-2M18.5 19.5l2-2"/></svg>Schlüssel<span class="n" id="tn2"></span></button>
+  <button data-t="end"><svg viewBox="0 0 24 24"><path d="M3 17c3-3 5 2 8-1s3-6 6-4 2 6 4 4"/><path d="M3 21h18"/></svg>Abschluss<span class="n" id="tn3"></span></button>
+</nav>
+<div class="toast" id="toast"></div>
+
+<dialog id="dV"><div class="dh"><h3 id="vT">Verwaltung</h3></div><form class="db" id="vForm">
+  <div><label class="f" for="v_name">Name *</label><input class="i" id="v_name" required></div>
+  <div><label class="f" for="v_mail">E-Mail für Protokolle *</label><input class="i" id="v_mail" type="email" required></div>
+  <div><label class="f" for="v_lg">Liegenschaften (eine Adresse pro Zeile)</label><textarea class="i" id="v_lg" placeholder="Bözingenstrasse 21, 2502 Biel&#10;Rue de Soleure 58, 2504 Biel"></textarea></div>
+  <div class="g"><div><label class="f" for="v_tel">Telefon</label><input class="i" id="v_tel" type="tel"></div><div><label class="f" for="v_ort">Adresse / Ort</label><input class="i" id="v_ort"></div></div>
+  <div><label class="f">Logo</label><div class="row"><img id="v_prev" class="logo-prev" alt="" hidden><label class="btn ghost" style="cursor:pointer">Logo wählen<input type="file" id="v_logo" accept="image/*" hidden></label><button type="button" class="btn ghost" id="v_logoDel" hidden>Entfernen</button></div><p class="muted" style="margin:6px 0 0">Am besten ein PNG oder JPG mit weissem oder durchsichtigem Hintergrund.</p></div>
+  <div class="row" style="justify-content:space-between"><button type="button" class="btn danger" id="vDel">Löschen</button><div class="row"><button type="button" class="btn ghost" id="vX">Abbrechen</button><button class="btn p" id="vOk">Speichern</button></div></div>
+</form></dialog>
+
+<dialog id="dS"><div class="dh"><h3>Einstellungen</h3></div><form class="db" id="sForm">
+  <div><label class="f" for="c_mitarbeiter">Mein Name (Mitarbeiter/in)</label><input class="i" id="c_mitarbeiter"></div>
+  <div><label class="f" for="c_kopie">Kopie für uns an</label><input class="i" id="c_kopie" type="email"></div>
+  <div><label class="f" for="c_token">Versand-Zugang (GitHub-Token)</label><input class="i" id="c_token" type="password" autocomplete="off" placeholder="github_pat_…"></div>
+  <p class="muted" style="margin:0">Diese Einstellungen gelten für alle Rino-Apps auf diesem Gerät. Ist der Versand-Zugang schon in der Wohnungsabnahme eingetragen, ist hier nichts zu tun.</p>
+  <div class="row" style="justify-content:flex-end"><button type="button" class="btn ghost" id="sX">Abbrechen</button><button class="btn p">Speichern</button></div>
+</form></dialog>
+
+<dialog id="dQ"><div class="dh"><h3 id="qT"></h3></div><div class="db"><div id="qB"></div><div class="row" id="qBtns" style="justify-content:flex-end"></div></div></dialog>
+
+<script src="../lib/jspdf-4.2.1.umd.min.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// Einstellungen und Verwaltungen teilt sich diese App mit der Wohnungsabnahme (gleiche Schlüssel im Gerätespeicher)
+const K='rino_key_v1',KC='rino_wap_cfg_v1',KV='rino_verw_v1',DATEN='Balmer12/rino-daten',VPATH='stammdaten/verwaltungen.json',APP='schluessel';
+const IC={send:'<svg viewBox="0 0 24 24"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></svg>',next:'<svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>',
+ swap:'<svg viewBox="0 0 24 24"><path d="M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4"/></svg>',cam:'<svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>'};
+
+const KEYCHIPS=['Wohnung','Haustür','Briefkasten','Keller','Estrich','Waschküche','Garage','Velo-Raum','Badge','Fernbedienung','Hauswartraum','Generalschlüssel'];
+const ROLLEN=['Verwaltung','Rino-Nettoyage','MieterIn','Hauswart','Handwerker','EigentümerIn'];
+const ARTEN=['Übergabe','Rückgabe'];
+
+// ---------- Französisch ----------
+const FR={'Wohnung':"Appartement",'Haustür':"Porte d'immeuble",'Briefkasten':'Boîte aux lettres','Keller':'Cave','Estrich':'Galetas','Waschküche':'Buanderie','Garage':'Garage','Velo-Raum':'Local à vélos','Badge':'Badge','Fernbedienung':'Télécommande','Hauswartraum':'Local de conciergerie','Generalschlüssel':'Passe-partout',
+ 'Verwaltung':'Gérance','Rino-Nettoyage':'Rino-Nettoyage','MieterIn':'Locataire','Hauswart':'Concierge','Handwerker':'Artisan','EigentümerIn':'Propriétaire','Übergabe':'Remise','Rückgabe':'Restitution'};
+const isFR=()=>S.f.lang==='fr';
+const T=s=>isFR()&&FR[s]?FR[s]:s;
+const TK=s=>isFR()?String(s||'').replace(/^(Wohnung|Haustür|Briefkasten|Keller|Estrich|Waschküche|Garage|Velo-Raum|Badge|Fernbedienung|Hauswartraum|Generalschlüssel)\b/,w=>FR[w]):s;
+
+// ---------- State ----------
+const nowLocal=()=>{const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,16)};
+const fresh=()=>({id:Date.now().toString(36),f:{art:'Übergabe',datum:nowLocal()},von:{rolle:'Verwaltung'},an:{rolle:'Rino-Nettoyage'},k:[],foto:null,sig:{},sent:null});
+let S,C,V={list:[],sha:null};
+try{S=JSON.parse(localStorage.getItem(K))}catch(e){} if(!S||!S.k)S=fresh();
+try{C=JSON.parse(localStorage.getItem(KC))}catch(e){} C=Object.assign({firma:'Rino-Nettoyage Sàrl',mitarbeiter:'',kopie:'info@rino-nettoyage.ch',token:''},C||{});
+try{V=JSON.parse(localStorage.getItem(KV))||V}catch(e){}
+let saveT;const save=()=>{clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){try{localStorage.setItem(K,JSON.stringify({...S,foto:null}));toast('Gerätespeicher voll: Foto ist nicht im Entwurf gesichert')}catch(_){}}},250)};
+const saveCfg=()=>{try{localStorage.setItem(KC,JSON.stringify(C))}catch(e){}};
+const saveV=()=>{try{localStorage.setItem(KV,JSON.stringify(V))}catch(e){}};
+let tt;function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(tt);tt=setTimeout(()=>e.style.display='none',2600)}
+
+// ---------- Helpers ----------
+const fmtDT=v=>{if(!v)return'';const d=new Date(v);return isNaN(d)?v:d.toLocaleString('de-CH',{dateStyle:'medium',timeStyle:'short'})};
+const fmtDTL=v=>{if(!v)return'';const d=new Date(v);return isNaN(d)?v:d.toLocaleString(isFR()?'fr-CH':'de-CH',{dateStyle:'medium',timeStyle:'short'})};
+const fmtD=v=>{if(!v)return'';const [y,m,d]=v.split('-');return d?`${d}.${m}.${y}`:v};
+const emails=s=>String(s||'').split(/[,;\s]+/).map(x=>x.trim()).filter(x=>/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x));
+const curV=()=>V.list.find(v=>v.id===S.f.verwId);
+const initials=s=>String(s||'?').split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0].toUpperCase()).join('');
+const logoHtml=v=>v?.logo?`<img src="${esc(v.logo)}" alt="">`:`<span class="ph">${esc(initials(v?.name))}</span>`;
+const keys=()=>S.k.filter(k=>(k.b||k.nr)&&(+k.n||0)>0);
+const total=()=>keys().reduce((a,k)=>a+(+k.n||0),0);
+const objekt=()=>[S.f.liegenschaft,S.f.wohnung].map(x=>(x||'').trim()).filter(Boolean).join(', ');
+const fileName=()=>{const d=(S.f.datum||'').slice(0,10)||new Date().toLocaleDateString('sv');const o=(objekt()||'Objekt').replace(/[^\wäöüÄÖÜ.-]+/g,'_').slice(0,40);return isFR()?`Quittance_cles_${T(S.f.art)}_${o}_${d}.pdf`:`Schluesselquittung_${S.f.art==='Rückgabe'?'Rueckgabe':'Uebergabe'}_${o}_${d}.pdf`};
+const partyName=p=>(p.name||'').trim()||(p.rolle==='Verwaltung'?S.f.verwaltung||'':p.rolle==='Rino-Nettoyage'?'Rino-Nettoyage Sàrl':'');
+function shrink(file,max=1280,type='image/jpeg',q=.72){return new Promise((res,rej)=>{const img=new Image(),u=URL.createObjectURL(file);img.onload=()=>{const s=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);const x=c.getContext('2d');if(type==='image/jpeg'){x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height)}x.drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);res({src:c.toDataURL(type,q),w:c.width,h:c.height})};img.onerror=rej;img.src=u})}
+function fillParty(p){ // Name und E-Mail nach Rolle vorschlagen, solange leer
+  if(p.rolle==='Verwaltung'){if(!p.name)p.name=S.f.verwaltung||'';if(!p.mail)p.mail=S.f.verwMail||''}
+  if(p.rolle==='Rino-Nettoyage'){if(!p.name)p.name=C.mitarbeiter?C.mitarbeiter+', Rino-Nettoyage Sàrl':'Rino-Nettoyage Sàrl';p.mail=p.mail||''}}
+
+// ---------- Navigation ----------
+let view='start';
+function go(v){view=v;render();scrollTo(0,0)}
+function render(){
+  $('menu').classList.remove('open');
+  document.querySelectorAll('[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===view));
+  $('bBack').hidden=!(view==='verw'||view==='archiv');
+  const v=curV();$('sub').textContent=[objekt(),v?.name].filter(Boolean).join(' · ')||'Rino-Nettoyage Sàrl';
+  $('title').firstChild.textContent=view==='verw'?'Verwaltungen':view==='archiv'?'Schlüssel-Archiv':'Schlüsselquittung';
+  ({start:vStart,keys:vKeys,end:vEnd,verw:vVerw,archiv:vArchiv})[view]();
+  tabNums();
+}
+function tabNums(){
+  $('tn1').textContent=S.f.liegenschaft&&S.f.verwaltung?'✓':'';
+  const t=total();$('tn2').textContent=t?t+' Stk.':'';
+  $('tn3').textContent=S.sig.von?.img&&S.sig.an?.img?'✓':'';
+}
+const fld=(k,l,t='text',ph='')=>`<div><label class="f" for="f_${k}">${l}</label><input class="i" id="f_${k}" data-f="${k}" type="${t}" placeholder="${esc(ph)}" value="${esc(S.f[k]??'')}"></div>`;
+
+// ---------- Ansicht: Angaben ----------
+function partyHtml(w,title){const p=S[w];return `<div class="party"><h3>${title}</h3>
+  <div class="chips">${ROLLEN.map(r=>`<button type="button" data-rolle="${w}" data-v="${esc(r)}" class="${p.rolle===r?'on':''}">${esc(r)}</button>`).join('')}</div>
+  <div class="g"><div><label class="f" for="p_${w}_name">Name${p.rolle==='Verwaltung'||p.rolle==='Rino-Nettoyage'?' (Person, Firma)':''}</label><input class="i" id="p_${w}_name" data-p="${w}" data-k="name" value="${esc(p.name||'')}" placeholder="Vorname Name"></div>
+  <div><label class="f" for="p_${w}_mail">E-Mail (erhält eine Kopie, freiwillig)</label><input class="i" id="p_${w}_mail" type="email" data-p="${w}" data-k="mail" value="${esc(p.mail||'')}"></div></div></div>`}
+function vStart(){
+  const v=curV(),q=(window._vq||'').toLowerCase(),list=V.list.filter(x=>!q||x.name.toLowerCase().includes(q)).sort((a,b)=>a.name.localeCompare(b.name));
+  fillParty(S.von);fillParty(S.an);
+  $('view').innerHTML=`
+  <div class="card"><h2>Für welche Verwaltung?</h2>
+    ${V.list.length>6?`<input class="i" id="vq" placeholder="Verwaltung suchen …" value="${esc(window._vq||'')}" style="margin-bottom:10px">`:''}
+    <div class="vw">${list.map(x=>`<button class="vc ${x.id===S.f.verwId?'on':''}" data-vsel="${esc(x.id)}">${logoHtml(x)}<span>${esc(x.name)}</span></button>`).join('')}
+      <button class="vc add" data-vnew="1"><svg viewBox="0 0 24 24" width="26" height="26"><path d="M12 5v14M5 12h14"/></svg>Neue Verwaltung</button></div>
+    ${!V.list.length?'<p class="muted">Noch keine Verwaltungen gespeichert. Lege sie einmal an, dann reicht künftig ein Tipp.</p>':''}
+    ${v?(S.f.verwMail||v.email?`<p class="muted" style="margin:10px 0 0">Quittung geht an <b>${esc(S.f.verwMail||v.email)}</b></p>`:`<p class="msg err" style="margin:10px 0 0">Bei ${esc(v.name)} ist noch keine E-Mail hinterlegt. <button type="button" class="btn ghost" data-vedit="${esc(v.id)}" style="min-height:40px;margin-left:6px">E-Mail ergänzen</button></p>`):''}
+  </div>
+  <div class="card"><h2>Was passiert?</h2>
+    <div class="seg" style="margin-bottom:14px">${ARTEN.map(a=>`<button data-art="${a}" class="${S.f.art===a?'on':''}">${a==='Übergabe'?'Schlüssel abgeben':'Schlüssel zurückgeben'}</button>`).join('')}</div>
+    <div class="g">
+      <div style="grid-column:1/-1">${lgOptions(v).length?`<label class="f">Liegenschaft${v?' von '+esc(v.name):''} antippen</label><div class="chips" style="margin-bottom:10px">${lgOptions(v).map(a=>`<button type="button" data-lg="${esc(a)}" class="${S.f.liegenschaft===a?'on':''}">${esc(a)}</button>`).join('')}</div>`:''}
+        <div class="g"><div><label class="f" for="f_liegenschaft">Liegenschaft (Strasse Nr., PLZ Ort) *</label><input class="i" id="f_liegenschaft" data-f="liegenschaft" list="lgList" autocomplete="off" placeholder="Adresse auswählen oder neu eingeben" value="${esc(S.f.liegenschaft||'')}"></div>
+        <datalist id="lgList">${lgOptions(v).map(a=>`<option value="${esc(a)}">`).join('')}</datalist>
+        ${fld('wohnung','Wohnung / Stockwerk','text','z.B. 2. OG links')}</div>
+        ${v&&S.f.liegenschaft&&!(v.lg||[]).includes(S.f.liegenschaft.trim())?`<button type="button" class="btn ghost" data-lgsave="1" style="margin-top:8px">+ Liegenschaft bei ${esc(v.name)} speichern</button>`:''}</div>
+      ${fld('datum','Datum/Zeit','datetime-local')}
+      ${fld('zweck','Grund (freiwillig)','text','z.B. Endreinigung, Umzug, Reparatur')}
+    </div>
+  </div>
+  <div class="card"><h2>Wer gibt, wer erhält?</h2>
+    ${partyHtml('von','Abgegeben von')}
+    <div class="swap"><button class="btn ghost" data-swap="1" style="min-height:44px">${IC.swap} Tauschen</button></div>
+    ${partyHtml('an','Erhalten von')}
+  </div>
+  <button class="btn p big" data-go="keys">Weiter zu den Schlüsseln ${IC.next}</button>`;
+}
+function selectV(id){const v=V.list.find(x=>x.id===id);if(!v)return;const old=S.f.verwaltung,oldM=S.f.verwMail;S.f.verwId=v.id;S.f.verwaltung=v.name;S.f.verwMail=v.email||'';S.f.verwTel=v.tel||'';S.f.verwLogo=v.logo||'';
+  ['von','an'].forEach(w=>{const p=S[w];if(p.rolle==='Verwaltung'){if(!p.name||p.name===old)p.name=v.name;if(!p.mail||p.mail===oldM)p.mail=v.email||''}});save();render()}
+
+// ---------- Ansicht: Schlüssel ----------
+function vKeys(){
+  $('view').innerHTML=`<div class="card"><h2>Welche Schlüssel?</h2><p class="muted" style="margin-top:0">Antippen fügt eine Zeile hinzu. Nummer eintragen (steht meist auf dem Schlüssel) und Anzahl einstellen.</p>
+    <div class="chips" style="margin-bottom:14px">${KEYCHIPS.map(c=>`<button type="button" data-kadd="${esc(c)}">+ ${esc(c)}</button>`).join('')}</div>
+    <div class="keys">${S.k.map((k,i)=>`<div class="key"><input class="i" data-ki="${i}" data-k="b" value="${esc(k.b||'')}" placeholder="Bezeichnung" aria-label="Bezeichnung"><input class="i nr" data-ki="${i}" data-k="nr" value="${esc(k.nr||'')}" placeholder="Nr." aria-label="Schlüsselnummer">
+      <div class="step"><button data-kn="${i}" data-d="-1" aria-label="weniger">−</button><span>${+k.n||0}</span><button data-kn="${i}" data-d="1" aria-label="mehr">+</button></div><button class="xb" data-kdel="${i}" aria-label="Zeile entfernen">×</button></div>`).join('')}</div>
+    <div class="row" style="justify-content:space-between;margin-top:12px"><button class="btn ghost" data-kadd="">+ Andere Zeile</button><span class="tot">Total: ${total()} Stück</span></div></div>
+  <div class="card foto"><h2>Foto vom Schlüsselbund</h2><p class="muted" style="margin-top:0">Freiwillig, kommt aufs PDF.</p>
+    ${S.foto?`<img src="${S.foto.src}" alt="Schlüsselbund"><div class="row" style="margin-top:10px">`:'<div class="row">'}<label class="btn ghost" style="cursor:pointer">${IC.cam}${S.foto?'Anderes Foto':'Foto machen'}<input type="file" id="kFoto" accept="image/*" capture="environment" hidden></label>${S.foto?'<button class="btn danger" data-fdel="1">Foto entfernen</button>':''}</div></div>
+  <button class="btn p big" data-go="end">Weiter zum Abschluss ${IC.next}</button>`;
+  $('kFoto').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{S.foto=await shrink(f,1100)}catch(_){toast('Foto konnte nicht gelesen werden')}save();render()};
+}
+function refreshKey(i){const r=document.querySelectorAll('.key')[i];if(r)r.querySelector('.step span').textContent=+S.k[i].n||0;const t=document.querySelector('.tot');if(t)t.textContent=`Total: ${total()} Stück`;tabNums()}
+
+// ---------- Ansicht: Abschluss ----------
+function vEnd(){
+  if(!S.f.ort){const m=(S.f.liegenschaft||'').match(/\b\d{4}\s+([A-Za-zÀ-ÿ.\- ]+?)(?:,|$)/);S.f.ort=(m?m[1].trim()+', ':'')+new Date().toLocaleDateString('de-CH')}
+  const ks=keys();
+  $('view').innerHTML=`
+  <div class="card"><h2>Übersicht</h2>
+    <p style="margin:0 0 8px"><span class="pill ${S.f.art==='Rückgabe'?'ok':'tq'}">${esc(S.f.art)}</span> ${esc(objekt()||'Liegenschaft fehlt')}</p>
+    <p class="muted" style="margin:0 0 8px">${esc(partyName(S.von)||'?')} → ${esc(partyName(S.an)||'?')}</p>
+    ${ks.length?`<div>${ks.map(k=>`<div class="vrow"><b style="flex:1">${esc(k.b||'Schlüssel')}${k.nr?` <span class="muted">Nr. ${esc(k.nr)}</span>`:''}</b><span>${+k.n} Stk.</span></div>`).join('')}<div class="vrow"><b style="flex:1">Total</b><b>${total()} Stk.</b></div></div>`:'<p class="msg err">Noch keine Schlüssel erfasst.</p>'}</div>
+  <div class="card"><h2>Bemerkungen</h2><textarea class="i" data-f="bemerkungen" placeholder="z.B. Schlüssel im Briefkasten deponiert, Zustand, Badge defekt">${esc(S.f.bemerkungen||'')}</textarea>
+    ${S.f.art==='Übergabe'?`<div class="g" style="margin-top:10px">${fld('rueckBis','Rückgabe spätestens am','date')}</div>`:''}</div>
+  <div class="card"><h2>Unterschriften</h2><p class="muted" style="margin-top:0">${S.f.art==='Übergabe'?'Mit der Unterschrift wird bestätigt, dass die aufgeführten Schlüssel vollständig übergeben wurden.':'Mit der Unterschrift wird bestätigt, dass die aufgeführten Schlüssel vollständig zurückgegeben wurden.'}</p>
+   <div style="margin-bottom:12px">${fld('ort','Ort/Datum')}</div>
+   <div class="g" style="grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))">${sigHtml('von','Abgegeben von',partyName(S.von))}${sigHtml('an','Erhalten von',partyName(S.an))}</div></div>
+  <div class="card"><h2>Sprache für PDF und E-Mail</h2><div class="seg">${[['de','Deutsch'],['fr','Français']].map(([k,l])=>`<button data-lang="${k}" class="${(S.f.lang||'de')===k?'on':''}">${l}</button>`).join('')}</div>
+   <div style="margin-top:12px">${fld('weitereMail','Weitere Empfänger (E-Mail, mit Komma)')}</div></div>
+  <button class="btn p big" id="bSend">${IC.send} Abschliessen &amp; senden</button>
+  <button class="btn ghost big" data-m="pdf" style="margin-top:10px">PDF ansehen</button>`;
+  requestAnimationFrame(()=>document.querySelectorAll('canvas[data-sig]').forEach(initSig));
+  $('bSend').onclick=send;
+}
+const sigHtml=(k,l,name)=>{const o=S.sig[k]||{};return `<div class="sigw"><label class="f">${esc(l)}: <b>${esc(name||'–')}</b></label><canvas class="sig" data-sig="${k}"></canvas><div class="row"><span class="muted">${o.img?'<span class="ok-t">unterschrieben</span>':'Mit Finger oder Stift unterschreiben'}</span><button type="button" class="btn ghost" data-sigclr="${k}" style="min-height:40px">Löschen</button></div></div>`};
+function initSig(c){
+  const k=c.dataset.sig,r=c.getBoundingClientRect(),d=devicePixelRatio||1;if(!r.width)return;
+  c.width=r.width*d;c.height=r.height*d;const x=c.getContext('2d');x.scale(d,d);x.lineWidth=2.4;x.lineCap='round';x.lineJoin='round';x.strokeStyle='#1b2a17';
+  const src=S.sig[k]?.img;if(src){const im=new Image();im.onload=()=>x.drawImage(im,0,0,r.width,r.height);im.src=src}
+  let dn=false,lx,ly;const pt=e=>{const b=c.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};
+  c.onpointerdown=e=>{dn=true;c.setPointerCapture(e.pointerId);[lx,ly]=pt(e);x.beginPath();x.arc(lx,ly,1.1,0,7);x.fillStyle='#1b2a17';x.fill()};
+  c.onpointermove=e=>{if(!dn)return;const [nx,ny]=pt(e);x.beginPath();x.moveTo(lx,ly);x.lineTo(nx,ny);x.stroke();lx=nx;ly=ny};
+  c.onpointerup=c.onpointercancel=()=>{if(!dn)return;dn=false;const o=S.sig[k]=S.sig[k]||{};o.img=c.toDataURL('image/png');o.at=new Date().toISOString();save();tabNums();const s=c.parentElement.querySelector('.muted');if(s)s.innerHTML='<span class="ok-t">unterschrieben</span>'};
+}
+
+// ---------- Ansicht: Verwaltungen ----------
+function vVerw(){
+  const l=[...V.list].sort((a,b)=>a.name.localeCompare(b.name));
+  $('view').innerHTML=`<div class="card"><div class="row" style="justify-content:space-between;margin-bottom:6px"><h2 style="margin:0">Verwaltungen</h2><button class="btn p" data-vnew="1">+ Neu</button></div>
+   ${C.token?'':'<p class="msg err">Ohne Versand-Zugang werden Verwaltungen nur auf diesem Gerät gespeichert.</p>'}
+   ${l.length?l.map(v=>`<div class="vrow">${logoHtml(v)}<div style="flex:1"><b>${esc(v.name)}</b><div class="muted">${esc(v.email||'')}${v.tel?' · '+esc(v.tel):''}</div></div><button class="btn ghost" data-vedit="${esc(v.id)}">Bearbeiten</button></div>`).join(''):'<p class="muted">Noch keine Verwaltungen.</p>'}</div>`;
+}
+let vEditId=null,vLogo='';
+function openV(id){vEditId=id||null;const v=V.list.find(x=>x.id===id)||{};$('vT').textContent=id?'Verwaltung bearbeiten':'Neue Verwaltung';
+  ['name','mail','tel','ort'].forEach(k=>$('v_'+k).value=v[{name:'name',mail:'email',tel:'tel',ort:'ort'}[k]]||'');$('v_lg').value=(v.lg||[]).join('\n');vLogo=v.logo||'';vPrev();$('vDel').hidden=!id;$('dV').showModal()}
+function vPrev(){$('v_prev').hidden=!vLogo;$('v_prev').src=vLogo||'';$('v_logoDel').hidden=!vLogo}
+$('v_logo').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const p=await shrink(f,600,f.type==='image/png'||f.type==='image/svg+xml'?'image/png':'image/jpeg',.85);vLogo=p.src;vPrev()}catch(_){toast('Bild konnte nicht gelesen werden')}e.target.value=''};
+$('v_logoDel').onclick=()=>{vLogo='';vPrev()};
+$('vX').onclick=()=>$('dV').close();
+$('vForm').onsubmit=async e=>{e.preventDefault();const v={id:vEditId||('v'+Date.now().toString(36)),name:$('v_name').value.trim(),email:$('v_mail').value.trim(),tel:$('v_tel').value.trim(),ort:$('v_ort').value.trim(),logo:vLogo,lg:[...new Set($('v_lg').value.split('\n').map(x=>x.trim()).filter(Boolean))]};
+  if(!v.name)return;$('dV').close();await vChange(list=>{const i=list.findIndex(x=>x.id===v.id);if(i>=0)list[i]=v;else list.push(v);return list});
+  if(view==='start'){selectV(v.id)}else render()};
+$('vDel').onclick=async()=>{if(!await ask('Verwaltung löschen?','Sie verschwindet auf allen Geräten aus der Auswahl. Bestehende Quittungen bleiben unverändert.',['Abbrechen','Löschen']))return;const id=vEditId;$('dV').close();await vChange(list=>list.filter(x=>x.id!==id));if(S.f.verwId===id){S.f.verwId='';save()}render()};
+
+// ---------- Archiv ----------
+function lgOptions(v){const o=new Set();(v?V.list.filter(x=>x.id===v.id):V.list).forEach(x=>(x.lg||[]).forEach(a=>o.add(a)));(ALL||[]).filter(e=>!v||e.verwId===v.id||e.verwaltung===v.name).forEach(e=>e.liegenschaft&&o.add(e.liegenschaft));return [...o].sort((a,b)=>a.localeCompare(b,'de'))}
+let ALL=null,ARCH=null,AF='',AQ='',AOPEN=false;
+const wkey=e=>[e.verwaltung,e.liegenschaft,e.wohnung].map(x=>String(x||'').trim().toLowerCase()).join('|');
+// Eine Übergabe gilt als offen, bis für dieselbe Wohnung eine spätere Rückgabe archiviert ist
+const isOpen=e=>e.art==='Übergabe'&&!ARCH.some(x=>x.art==='Rückgabe'&&wkey(x)===wkey(e)&&String(x.datum)>=String(e.datum));
+function vArchiv(){
+  if(!tok()){$('view').innerHTML='<div class="card"><h2>Archiv</h2><p class="msg err">Für das Archiv braucht dieses Gerät den Versand-Zugang (Menü → Einstellungen).</p></div>';return}
+  if(!ARCH){$('view').innerHTML='<div class="card"><h2>Archiv</h2><p class="muted">Wird geladen …</p></div>';loadArch();return}
+  const q=AQ.toLowerCase(),vs=[...new Set(ARCH.map(e=>e.verwaltung||'Ohne Verwaltung'))].sort(),nOpen=ARCH.filter(isOpen).length;
+  const list=ARCH.filter(e=>(!AF||(e.verwaltung||'Ohne Verwaltung')===AF)&&(!AOPEN||isOpen(e))&&(!q||[e.verwaltung,e.liegenschaft,e.wohnung,e.abgeber,e.empfaenger,(e.schluessel||[]).map(k=>k.b+' '+k.nr).join(' ')].join(' ').toLowerCase().includes(q)));
+  const g={};list.forEach(e=>{const k=(e.verwaltung||'Ohne Verwaltung')+'\u0000'+(e.liegenschaft||'–');(g[k]=g[k]||[]).push(e)});
+  $('view').innerHTML=`<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Schlüssel-Archiv</h2><span class="muted">${ARCH.length} Quittungen</span></div>
+   <input class="i" id="aq" placeholder="Suchen: Adresse, Name, Schlüsselnummer …" value="${esc(AQ)}" style="margin:12px 0">
+   <div class="chips"><button data-aopen="1" class="${AOPEN?'on':''}">Noch nicht zurück (${nOpen})</button><button data-af="" class="${AF?'':'on'}">Alle Verwaltungen</button>${vs.map(v=>`<button data-af="${esc(v)}" class="${AF===v?'on':''}">${esc(v)}</button>`).join('')}</div></div>
+   ${Object.keys(g).sort((a,b)=>a.localeCompare(b)).map(k=>{const [vn,lg]=k.split('\u0000'),vv=V.list.find(x=>x.name===vn);return `<div class="card"><div class="row" style="gap:12px;margin-bottom:6px">${vv?.logo?`<img src="${esc(vv.logo)}" alt="" style="height:30px;max-width:70px;object-fit:contain">`:''}<div><b style="font-size:18px">${esc(lg)}</b><div class="muted">${esc(vn)}</div></div></div>
+     ${g[k].map(e=>{const n=(e.schluessel||[]).reduce((a,x)=>a+(+x.n||0),0),op=isOpen(e);return `<div class="vrow" style="flex-wrap:wrap"><div style="flex:1;min-width:200px"><b>${esc(e.wohnung||'Wohnung')}</b> <span class="pill ${e.art==='Rückgabe'?'ok':'tq'}">${esc(e.art||'')}</span>${op?' <span class="pill">noch nicht zurück</span>':''}<div class="muted">${esc(fmtDT(e.datum))} · ${esc(e.abgeber||'?')} → ${esc(e.empfaenger||'?')}${n?` · ${n} Schlüssel`:''}${e.gesendet?' · gesendet':''}</div></div>
+       <div class="row"><button class="btn ghost" data-apdf="${esc(e.pdf)}" style="min-height:44px">PDF</button>${e.art==='Übergabe'?`<button class="btn ${op?'p':'ghost'}" data-aret="${esc(e.id)}" style="min-height:44px">Rückgabe erfassen</button>`:''}</div></div>`}).join('')}</div>`}).join('')||'<p class="muted">Keine Quittungen gefunden.</p>'}`;
+}
+async function loadArch(){try{const r=await gh('archiv/index.json',{headers:{Accept:'application/vnd.github.raw'}});ALL=r.ok?await r.json():[];if(!r.ok&&r.status!==404)toast(ghErr(r))}catch(_){ALL=[];toast('Archiv nicht erreichbar')}ARCH=ALL.filter(e=>e.app===APP);if(view==='archiv')vArchiv()}
+async function openArchPdf(path,btn){const t=btn.textContent;btn.textContent='Lädt …';try{const r=await gh(path,{headers:{Accept:'application/vnd.github.raw'}});if(!r.ok)throw new Error(ghErr(r));const b=new Blob([await r.arrayBuffer()],{type:'application/pdf'});const u=URL.createObjectURL(b);if(!window.open(u,'_blank'))blobDownload(b,path.split('/').pop())}catch(e){toast('PDF nicht geladen: '+e.message)}btn.textContent=t}
+
+// ---------- GitHub ----------
+const tok=()=>String(C.token||'').replace(/[^A-Za-z0-9_]/g,'');
+const b64utf8=s=>{const b=new TextEncoder().encode(s);let r='';for(let i=0;i<b.length;i+=8192)r+=String.fromCharCode(...b.subarray(i,i+8192));return btoa(r)};
+const unb64=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g,'')),c=>c.charCodeAt(0)));
+async function gh(path,opt={}){return fetch(`https://api.github.com/repos/${DATEN}/contents/${path.split('/').map(encodeURIComponent).join('/')}`,{...opt,cache:'no-store',headers:{Authorization:'Bearer '+tok(),Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28',...(opt.headers||{})}})}
+const ghErr=r=>r.status===401?'Versand-Zugang ungültig oder abgelaufen':r.status===403||r.status===404?'Versand-Zugang hat keine Berechtigung':'GitHub '+r.status;
+async function ghPut(path,content,message,sha){const r=await gh(path,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({message,content,...(sha?{sha}:{})})});if(!r.ok){const e=new Error(ghErr(r));e.status=r.status;throw e}return r.json()}
+async function vLoad(){if(!tok())return;try{const r=await gh(VPATH);if(r.status===404){V.sha=null;return}if(!r.ok)return;const j=await r.json();
+  if(j.content){V.list=JSON.parse(unb64(j.content));V.sha=j.sha}else{const r2=await fetch(j.download_url||j.git_url);V.list=await r2.json();V.sha=j.sha}saveV();
+  const v=curV();if(v&&v.logo&&S.f.verwLogo!==v.logo){S.f.verwLogo=v.logo;save()}if(view==='start'||view==='verw')render()}catch(_){}}
+async function vChange(fn){
+  V.list=fn([...V.list]);saveV();render();
+  if(!tok()){toast('Nur auf diesem Gerät gespeichert');return}
+  for(let i=0;i<3;i++){try{
+    const r=await gh(VPATH);let base=[],sha=null;if(r.ok){const j=await r.json();sha=j.sha;try{base=JSON.parse(unb64(j.content||''))}catch(_){}}
+    const list=fn(base);const res=await ghPut(VPATH,b64utf8(JSON.stringify(list,null,1)),'Verwaltungen aktualisiert',sha);
+    V.list=list;V.sha=res.content.sha;saveV();toast('Für alle Geräte gespeichert');return}catch(e){if(e.status!==409&&e.status!==422){toast('Nicht synchronisiert: '+e.message);return}}}
+}
+
+// ---------- PDF ----------
+function buildPdf(){
+  const {jsPDF}=window.jspdf;const t=(de,fr)=>isFR()?fr:de;const doc=new jsPDF({unit:'mm',format:'a4'});
+  const W=210,M=16,CW=W-2*M;let y=M;
+  const ink=[27,42,23],mut=[93,107,88],grn=[78,138,39];
+  const need=h=>{if(y+h>284-6){doc.addPage();y=M}};
+  const txt=(s,x,yy,o={})=>{doc.setFont('helvetica',o.b?'bold':'normal');doc.setFontSize(o.s||10);doc.setTextColor(...(o.c||ink));doc.text(String(s),x,yy,o.a?{align:o.a}:undefined)};
+  const wrap=(s,w,sz=10)=>{doc.setFontSize(sz);return doc.splitTextToSize(String(s||''),w)};
+  const h2=s=>{need(12);y+=3;doc.setFillColor(237,245,230);doc.rect(M,y-4.8,CW,7.5,'F');txt(s,M+2,y,{b:1,s:11});y+=7};
+  let lh=0;if(S.f.verwLogo){try{const p=doc.getImageProperties(S.f.verwLogo);const mw=52,mh=20,sc=Math.min(mw/p.width,mh/p.height);const w=p.width*sc,h=p.height*sc;doc.addImage(S.f.verwLogo,p.fileType||'PNG',W-M-w,y-2,w,h);lh=h}catch(_){}}
+  let ty=y;if(RINO){try{doc.addImage(RINO,'PNG',M,y-2,46,46*73/387);ty=y+11}catch(_){}}
+  txt(t('Schlüsselquittung','Quittance de clés'),M,ty+5,{b:1,s:18});
+  txt(S.f.art==='Rückgabe'?t('Rückgabe von Schlüsseln','Restitution de clés'):t('Übergabe von Schlüsseln','Remise de clés'),M,ty+11,{s:11,c:mut});y=Math.max(ty+19,y+lh+4);
+  const kv=[[t('Verwaltung','Gérance'),[S.f.verwaltung,[S.f.verwTel,S.f.verwMail].filter(Boolean).join(', ')].filter(Boolean).join(' · ')],[t('Liegenschaft','Immeuble'),S.f.liegenschaft],[t('Wohnung / Stockwerk','Appartement / étage'),S.f.wohnung],[t('Datum/Zeit','Date/heure'),fmtDTL(S.f.datum)],[t('Grund','Motif'),S.f.zweck],
+    [t('Abgegeben von','Remis par'),[partyName(S.von),S.von.rolle?'('+T(S.von.rolle)+')':''].filter(Boolean).join(' ')],[t('Erhalten von','Reçu par'),[partyName(S.an),S.an.rolle?'('+T(S.an.rolle)+')':''].filter(Boolean).join(' ')]];
+  kv.forEach(([k,v])=>{if(!v)return;const l=wrap(v,CW-48);need(l.length*4.8+1);txt(k,M,y,{c:mut});doc.setFont('helvetica','normal');doc.setTextColor(...ink);doc.text(l,M+48,y);y+=l.length*4.8+1});
+  h2(t('Schlüssel','Clés'));
+  txt(t('Bezeichnung','Désignation'),M+2,y,{b:1,s:9,c:mut});txt(t('Schlüssel-Nr.','N° de clé'),M+100,y,{b:1,s:9,c:mut});txt(t('Anzahl','Nombre'),W-M-2,y,{b:1,s:9,c:mut,a:'right'});y+=2;doc.setDrawColor(...grn);doc.setLineWidth(.3);doc.line(M,y,W-M,y);y+=5;
+  const ks=keys();(ks.length?ks:[{b:'–',nr:'',n:''}]).forEach(k=>{const l=wrap(TK(k.b)||'–',94);need(l.length*5+2);doc.setFont('helvetica','normal');doc.setFontSize(10.5);doc.setTextColor(...ink);doc.text(l,M+2,y);txt(k.nr||'–',M+100,y,{s:10.5});txt(String(k.n),W-M-2,y,{s:10.5,b:1,a:'right'});y+=l.length*5;doc.setDrawColor(226,232,220);doc.line(M,y-2.6,W-M,y-2.6);y+=2});
+  txt('Total',M+2,y,{b:1,s:11});txt(t(`${total()} Stück`,`${total()} pièce${total()===1?'':'s'}`),W-M-2,y,{b:1,s:11,a:'right'});y+=7;
+  if(S.f.art==='Übergabe'&&S.f.rueckBis){txt(t('Rückgabe spätestens am: ','Restitution au plus tard le : ')+fmtD(S.f.rueckBis),M,y,{b:1});y+=6}
+  if(S.f.bemerkungen){h2(t('Bemerkungen','Remarques'));const l=wrap(S.f.bemerkungen,CW);need(l.length*4.6);doc.setFont('helvetica','normal');doc.setTextColor(...ink);doc.text(l,M,y);y+=l.length*4.6+2}
+  h2(t('Bestätigung','Confirmation'));
+  {const intro=S.f.art==='Übergabe'?t('Die Unterzeichnenden bestätigen die vollständige Übergabe der oben aufgeführten Schlüssel. Der/die Empfänger/in verwahrt die Schlüssel sorgfältig, gibt sie nicht an Dritte weiter und meldet einen Verlust sofort. Bei Verlust können die Kosten für Ersatzschlüssel und Schliesszylinder verrechnet werden.',"Les soussignés confirment la remise complète des clés mentionnées ci-dessus. Le/la destinataire conserve les clés avec soin, ne les remet pas à des tiers et signale immédiatement toute perte. En cas de perte, les frais de clés de remplacement et de cylindres peuvent être facturés."):t('Die Unterzeichnenden bestätigen die vollständige Rückgabe der oben aufgeführten Schlüssel.','Les soussignés confirment la restitution complète des clés mentionnées ci-dessus.');
+   const l=wrap(intro,CW,9.5);need(l.length*4.4+50);doc.setFont('helvetica','normal');doc.setTextColor(...ink);doc.text(l,M,y);y+=l.length*4.4+3}
+  txt(t('Ort/Datum: ','Lieu/date : ')+(S.f.ort||''),M,y);y+=4;
+  {const w=CW/2,h=(w-8)*0.36;[['von',t('Abgegeben von','Remis par')],['an',t('Erhalten von','Reçu par')]].forEach(([k,l],i)=>{const o=S.sig[k]||{},x=M+i*w;if(o.img)try{doc.addImage(o.img,'PNG',x,y,w-8,h)}catch(_){}doc.setDrawColor(...mut);doc.line(x,y+h+1,x+w-8,y+h+1);txt(l,x,y+h+5.5,{s:8,c:mut});txt(partyName(S[k]),x,y+h+10,{s:9.5});if(o.at)txt(t('signiert ','signé le ')+new Date(o.at).toLocaleString(isFR()?'fr-CH':'de-CH'),x,y+h+14,{s:7,c:mut})});y+=h+20}
+  if(S.foto){const fw=90,fh=Math.min(fw*S.foto.h/S.foto.w,90);need(fh+12);h2(t('Foto Schlüsselbund','Photo du trousseau'));try{doc.addImage(S.foto.src,'JPEG',M,y,fh*S.foto.w/S.foto.h,fh)}catch(_){}y+=fh+4}
+  const pc=doc.getNumberOfPages();for(let i=1;i<=pc;i++){doc.setPage(i);doc.setDrawColor(...grn);doc.setLineWidth(.4);doc.line(M,286.5,W-M,286.5);txt('Rino Nettoyage Sàrl · Freiestrasse 19 · 2502 Biel/Bienne · 032 852 06 06 · info@rino-nettoyage.ch',M,290,{s:7,c:mut});txt(`${objekt()} · ${T(S.f.art)} ${fmtDTL(S.f.datum)}`,M,293.5,{s:7,c:mut});txt(`${t('Seite','Page')} ${i}/${pc}`,W-M,293.5,{s:7,c:mut,a:'right'})}
+  return doc;
+}
+
+// ---------- Senden ----------
+function recipients(){const to=[...new Set([...emails(S.f.verwMail),...emails(S.von.mail),...emails(S.an.mail),...emails(S.f.weitereMail)].map(x=>x.toLowerCase()))];return{to,cc:emails(C.kopie).filter(x=>!to.includes(x.toLowerCase()))}}
+const subject=()=>isFR()?`Quittance de clés ${T(S.f.art)} – ${objekt()}`:`Schlüsselquittung ${S.f.art} – ${objekt()}`;
+function mailText(){const ls=keys().map(k=>`- ${+k.n} × ${TK(k.b)||'Schlüssel'}${k.nr?' (Nr. '+k.nr+')':''}`).join('\n');
+  if(isFR())return `Bonjour\n\nVous trouverez en annexe la quittance de clés signée (${T(S.f.art)}) pour ${objekt()||"l'objet"} du ${fmtDTL(S.f.datum)}.\nRemis par : ${partyName(S.von)}\nReçu par : ${partyName(S.an)}\n\n${ls}\nTotal : ${total()}\n\nMeilleures salutations\n${C.mitarbeiter?C.mitarbeiter+'\n':''}${C.firma}\ninfo@rino-nettoyage.ch`;
+  return `Guten Tag\n\nIm Anhang erhalten Sie die unterzeichnete Schlüsselquittung (${S.f.art}) für ${objekt()||'das Objekt'} vom ${fmtDT(S.f.datum)}.\nAbgegeben von: ${partyName(S.von)}\nErhalten von: ${partyName(S.an)}\n\n${ls}\nTotal: ${total()} Stück\n\nFreundliche Grüsse\n${C.mitarbeiter?C.mitarbeiter+'\n':''}${C.firma}\ninfo@rino-nettoyage.ch`}
+function blobDownload(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
+function ask(title,body,btns,kind){return new Promise(res=>{$('qT').textContent=title;$('qB').innerHTML=body?`<div class="msg ${kind||''}" style="white-space:pre-line">${esc(body)}</div>`:'';const bb=$('qBtns');bb.innerHTML='';
+  btns.forEach((b,i)=>{const [l,fn]=Array.isArray(b)?b:[b];const e=document.createElement('button');e.type='button';e.className='btn '+(i===btns.length-1?'p':'ghost');e.textContent=l;e.onclick=()=>{if(fn){fn()}else{$('dQ').close();res(i===btns.length-1)}};bb.appendChild(e)});if(!$('dQ').open)$('dQ').showModal()})}
+function showPdf(){try{const b=buildPdf().output('blob');const u=URL.createObjectURL(b);if(!window.open(u,'_blank'))blobDownload(b,fileName())}catch(err){ask('PDF-Fehler',err.message,['OK'],'err')}}
+const newDraft=()=>{S=fresh();save();go('start')};
+async function send(){
+  const miss=[];if(!S.f.liegenschaft)miss.push('Liegenschaft');if(!keys().length)miss.push('mindestens ein Schlüssel');if(!partyName(S.von))miss.push('Name «Abgegeben von»');if(!partyName(S.an))miss.push('Name «Erhalten von»');
+  if(!S.sig.von?.img)miss.push('Unterschrift «Abgegeben von»');if(!S.sig.an?.img)miss.push('Unterschrift «Erhalten von»');
+  const rc=recipients();if(!rc.to.length)miss.push('E-Mail der Verwaltung oder einer Person');
+  if(miss.length)return ask('Noch nicht vollständig','Es fehlt: '+miss.join(', ')+'.',['OK'],'err');
+  let doc;try{doc=buildPdf()}catch(err){return ask('PDF-Fehler',err.message,['OK'],'err')}
+  const blob=doc.output('blob'),name=fileName(),subj=subject(),rcp=`An: ${rc.to.join(', ')}${rc.cc.length?'\nKopie: '+rc.cc.join(', '):''}`;
+  const manual=[['PDF herunterladen',()=>blobDownload(blob,name)],['Mail-App öffnen',()=>{blobDownload(blob,name);location.href=`mailto:${rc.to.join(',')}?cc=${encodeURIComponent(rc.cc.join(','))}&subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(mailText())}`}],['Schliessen',()=>$('dQ').close()]];
+  const done=[['PDF herunterladen',()=>blobDownload(blob,name)],['Schliessen',()=>$('dQ').close()],['Neue Quittung',()=>{$('dQ').close();newDraft()}]];
+  if(!tok())return ask('PDF ist bereit','Automatischer Versand ist auf diesem Gerät noch nicht eingerichtet (Menü → Einstellungen). Sende das PDF über die Mail-App.\n'+rcp,manual);
+  ask('Wird gesendet …','Die Quittung wird archiviert …\n'+rcp,[]);
+  try{
+    const now=new Date(),ym=`${now.getFullYear()}/${String(now.getMonth()+1).padStart(2,'0')}`,id=`${now.toLocaleDateString('sv')}_${now.toTimeString().slice(0,8).replace(/:/g,'')}_${S.id}`;
+    const pdfPath=`archiv/${APP}/${ym}/${id}_${name}`;
+    await ghPut(pdfPath,doc.output('datauristring').split(',')[1],`Schlüsselquittung ${objekt()}`);
+    await ghPut(`versand/${id}.json`,b64utf8(JSON.stringify({app:APP,erstellt:now.toISOString(),von:C.mitarbeiter||'',verwaltung:S.f.verwaltung||'',verwId:S.f.verwId||'',liegenschaft:(S.f.liegenschaft||'').trim(),wohnung:(S.f.wohnung||'').trim(),objekt:objekt(),art:S.f.art,sprache:isFR()?'fr':'de',datum:S.f.datum,
+      abgeber:partyName(S.von),abgeberRolle:S.von.rolle||'',empfaenger:partyName(S.an),empfaengerRolle:S.an.rolle||'',schluessel:keys().map(k=>({b:k.b||'',nr:k.nr||'',n:+k.n})),rueckBis:S.f.art==='Übergabe'?S.f.rueckBis||'':'',zweck:S.f.zweck||'',
+      to:rc.to,cc:rc.cc,subject:subj,body:mailText(),pdf:pdfPath,filename:name},null,2)),`Versand Schlüsselquittung ${objekt()}`);
+    S.sent={at:now.toISOString(),to:rc.to,cc:rc.cc,job:id};save();
+    ask('Wird versendet …','Archiviert. Die Mail geht in etwa 1 Minute raus, auch wenn du die App jetzt schliesst.\n'+rcp,done,'good');
+    for(let i=0;i<36;i++){await new Promise(r=>setTimeout(r,5000));
+      try{let r=await gh(`versand/erledigt/${id}.json`);if(r.ok){ARCH=null;return ask('Gesendet ✓','Die Quittung wurde von info@rino-nettoyage.ch verschickt und archiviert.\n'+rcp,done,'good')}
+        r=await gh(`versand/fehler/${id}.json`);if(r.ok){let f='unbekannt';try{f=JSON.parse(unb64((await r.json()).content)).fehler}catch(_){}return ask('Mail nicht gesendet',`Das PDF ist archiviert, aber die Mail ging nicht raus (${f}).`,manual,'err')}}catch(_){}}
+  }catch(err){ask('Versand fehlgeschlagen',`${err.message}. Prüfe Internet und Versand-Zugang oder sende manuell.`,manual,'err')}
+}
+
+// ---------- Events ----------
+document.addEventListener('input',e=>{const t=e.target,d=t.dataset;
+  if(d.f!==undefined){S.f[d.f]=t.value;if(d.f==='liegenschaft'||d.f==='wohnung'){$('sub').textContent=[objekt(),curV()?.name].filter(Boolean).join(' · ');tabNums()}}
+  else if(d.p){S[d.p][d.k]=t.value}
+  else if(d.ki!==undefined){S.k[d.ki][d.k]=t.value;if(!(+S.k[d.ki].n))S.k[d.ki].n=1,refreshKey(+d.ki)}
+  else if(t.id==='aq'){AQ=t.value;const p=t.selectionStart;vArchiv();const n=$('aq');n.focus();n.setSelectionRange(p,p);return}
+  else if(t.id==='vq'){window._vq=t.value;const p=t.selectionStart;vStart();const n=$('vq');n.focus();n.setSelectionRange(p,p);return}
+  else return;save()});
+document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.home){save();location.href='../';return}
+  if(d.t)go(d.t);
+  else if(d.go)go(d.go);
+  else if(d.art){if(S.f.art!==d.art){S.f.art=d.art;[S.von,S.an]=[S.an,S.von];S.sig={}}save();render()}
+  else if(d.swap){[S.von,S.an]=[S.an,S.von];S.sig={};save();render()}
+  else if(d.rolle){const p=S[d.rolle];if(p.rolle!==d.v){p.rolle=d.v;p.name='';p.mail='';fillParty(p)}save();render()}
+  else if(d.kadd!==undefined){const ex=d.kadd&&S.k.find(k=>k.b===d.kadd&&!k.nr);if(ex){ex.n=(+ex.n||0)+1}else S.k.push({b:d.kadd,nr:'',n:1});save();render();if(!d.kadd){const l=document.querySelectorAll('.key input[data-k="b"]');l[l.length-1]?.focus()}}
+  else if(d.kn!==undefined){const k=S.k[d.kn];k.n=Math.max(0,(+k.n||0)+(+d.d));save();refreshKey(+d.kn)}
+  else if(d.kdel!==undefined){S.k.splice(+d.kdel,1);save();render()}
+  else if(d.fdel){S.foto=null;save();render()}
+  else if(d.sigclr){delete S.sig[d.sigclr];save();render()}
+  else if(d.lang){S.f.lang=d.lang;save();render()}
+  else if(d.vsel)selectV(d.vsel);
+  else if(d.lg!==undefined){S.f.liegenschaft=d.lg;save();render();$('f_wohnung')?.focus()}
+  else if(d.lgsave){const v=curV(),a=(S.f.liegenschaft||'').trim();if(v&&a)await vChange(list=>list.map(x=>x.id===v.id?{...x,lg:[...new Set([...(x.lg||[]),a])]}:x));render()}
+  else if(d.apdf){openArchPdf(d.apdf,b)}
+  else if(d.aret){const e=ARCH.find(x=>x.id===d.aret);if(!e)return;if(S.f.liegenschaft&&!S.sent&&!await ask('Rückgabe erfassen?','Der aktuelle Entwurf wird ersetzt.',['Abbrechen','Weiter']))return;
+    S=fresh();const v=V.list.find(x=>x.id===e.verwId)||V.list.find(x=>x.name===e.verwaltung);if(v){S.f.verwId=v.id;S.f.verwaltung=v.name;S.f.verwMail=v.email||'';S.f.verwTel=v.tel||'';S.f.verwLogo=v.logo||''}else S.f.verwaltung=e.verwaltung||'';
+    S.f.liegenschaft=e.liegenschaft||'';S.f.wohnung=e.wohnung||'';S.f.art='Rückgabe';S.f.zweck=e.zweck||'';
+    S.von={rolle:e.empfaengerRolle||'',name:e.empfaenger||''};S.an={rolle:e.abgeberRolle||'',name:e.abgeber||''};
+    S.k=(e.schluessel||[]).map(k=>({b:k.b||'',nr:k.nr||'',n:+k.n||1}));save();go('keys');toast('Schlüssel von der Übergabe übernommen: bitte nachzählen')}
+  else if(d.aopen){AOPEN=!AOPEN;vArchiv()}
+  else if(d.af!==undefined){AF=d.af;vArchiv()}
+  else if(d.vnew)openV();
+  else if(d.vedit)openV(d.vedit);
+  else if(d.m){$('menu').classList.remove('open');
+    if(d.m==='pdf')showPdf();
+    else if(d.m==='verw')go('verw');
+    else if(d.m==='archiv')go('archiv');
+    else if(d.m==='set'){['mitarbeiter','kopie','token'].forEach(k=>$('c_'+k).value=C[k]||'');$('dS').showModal()}
+    else if(d.m==='neu'){if(S.sent||!S.f.liegenschaft||await ask('Neue Quittung?','Der aktuelle Entwurf wird gelöscht.',['Abbrechen','Neu beginnen']))newDraft()}}
+});
+$('bMenu').onclick=e=>{e.stopPropagation();$('menu').classList.toggle('open')};
+document.addEventListener('click',e=>{if(!e.target.closest('#menu,#bMenu'))$('menu').classList.remove('open')},true);
+$('bBack').onclick=()=>go('start');
+$('sX').onclick=()=>$('dS').close();
+$('sForm').onsubmit=e=>{e.preventDefault();['mitarbeiter','kopie','token'].forEach(k=>C[k]=$('c_'+k).value.trim());C.token=(C.token.match(/(github_pat_|ghp_)[A-Za-z0-9_]+/)||[C.token.replace(/[^A-Za-z0-9_]/g,'')])[0];saveCfg();$('dS').close();vLoad();toast('Gespeichert')};
+let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>document.querySelectorAll('canvas[data-sig]').forEach(initSig),200)});
+
+let RINO='';fetch('../lib/rino-logo.png').then(r=>r.blob()).then(b=>new Promise(res=>{const f=new FileReader();f.onload=()=>res(f.result);f.readAsDataURL(b)})).then(d=>RINO=d).catch(()=>{});
+if(S.sent&&location.hash!=='#archiv'){S=fresh();save()} // gesendete Quittung nicht wieder öffnen
+go(location.hash==='#archiv'?'archiv':S.f.liegenschaft?'keys':'start');vLoad().then(()=>{if(!ARCH&&tok())loadArch().then(()=>{if(view==='start'&&!document.activeElement?.matches('input,textarea'))render()})});
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(()=>{});
+}
+</script>
+</body>
+</html>
