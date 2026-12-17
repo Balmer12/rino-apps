@@ -264,7 +264,7 @@ function auto(ix,mst,fg,vf){
 function alle(){
   const st=T.status||{};
   const L=[...T.items.map(i=>({...i,quelle:'eigene'})),...(M.items||[]),...AUTO].map(i=>{const s=st[i.id]||{};const x={...i,prio:s.prio||i.prio||'mittel',faellig:s.faellig??i.faellig??'',s:s.s||'',am:s.am||''};
-    x.ueber=!!(x.faellig&&x.faellig<today());x.p=x.ueber?'hoch':x.prio;return x});
+    if(i.weg&&!x.s){x.s='erledigt';x.am=i.weg;x.weg=1}if(x.s==='offen')x.s='';x.ueber=!!(x.faellig&&x.faellig<today());x.p=x.ueber?'hoch':x.prio;return x});
   return L;
 }
 const offen=()=>alle().filter(i=>!i.s);
@@ -283,16 +283,16 @@ async function saveT(fn,msg){
 }
 const setS=(id,o,msg)=>saveT(t=>{const s={...(t.status[id]||{}),...o};Object.keys(s).forEach(k=>s[k]===undefined&&delete s[k]);if(Object.keys(s).length)t.status[id]=s;else delete t.status[id]},msg);
 const erledigt=id=>setS(id,{s:'erledigt',am:new Date().toISOString(),von:C.mitarbeiter||undefined},'To-do erledigt');
-const zurueck=id=>setS(id,{s:undefined,am:undefined,von:undefined},'To-do wieder offen');
+const zurueck=id=>setS(id,{s:(M.items||[]).some(x=>x.id===id&&x.weg)?'offen':undefined,am:undefined,von:undefined},'To-do wieder offen');
 
 // ---------- Ansichten ----------
 function go(v){view=v;render();scrollTo(0,0)}
 function itemHtml(i){
   const done=!!i.s,ck=i.link&&!done&&i.quelle!=='eigene'&&i.quelle!=='mail'?`<button class="ck go" data-open="${esc(i.id)}" aria-label="Öffnen">${IC.go}</button>`:`<button class="ck ${done?'on':''}" data-ck="${esc(i.id)}" aria-label="${done?'Wieder öffnen':'Erledigt'}">${IC.ok}</button>`;
   const meta=[`<span class="pill ${i.quelle==='mail'?'mail':'gr'}">${QL[i.quelle]||i.quelle}</span>`];
-  if(i.quelle==='mail')meta.push(esc(i.verwaltung||i.vonName||i.von));else if(i.verwaltung)meta.push(esc(i.verwaltung));
+  if(i.quelle==='mail')meta.push('<span>'+esc(i.verwaltung||i.vonName||i.von)+'</span>');else if(i.verwaltung)meta.push('<span>'+esc(i.verwaltung)+'</span>');
   if(i.faellig)meta.push(`<span class="pill ${i.ueber||i.faellig===today()?'due':'gr'}">${i.ueber?'überfällig ':'bis '}${esc(fmtD(i.faellig))}</span>`);
-  if(done)meta.push('erledigt '+esc(rel(i.am)));else if(i.datum||i.erstellt)meta.push(esc(rel(i.datum||i.erstellt)));
+  if(done)meta.push('<span>'+(i.weg?'im Postfach gelöscht/verschoben ':'erledigt ')+esc(rel(i.am))+'</span>');else if(i.datum||i.erstellt)meta.push('<span>'+esc(rel(i.datum||i.erstellt))+'</span>');
   return `<div class="it ${done?'done':''}" data-i="${esc(i.id)}"><span class="dot ${i.p}"></span><div class="tx"><b>${esc(i.titel)}</b>${i.kurz||i.notiz?`<div class="kz">${esc(i.kurz||i.notiz)}</div>`:''}<div class="mt">${meta.join('')}</div></div>${ck}</div>`;
 }
 function statusCard(){
