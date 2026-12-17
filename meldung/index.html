@@ -141,6 +141,7 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;f
   <button data-home="1"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v11h14V10"/><path d="M10 21v-6h4v6"/></svg>Startseite<span class="n">Apps</span></button>
   <button data-t="start"><svg viewBox="0 0 24 24"><path d="M12 3l10 18H2z"/><path d="M12 10v4M12 17.5v.5"/></svg>Melden<span class="n" id="tn1"></span></button>
   <button data-t="freigabe"><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>Freigaben<span class="n" id="tn2"></span></button>
+  <button data-t="offen"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Offen<span class="n" id="tn4"></span></button>
   <button data-t="archiv"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9M10 13h4"/></svg>Archiv<span class="n" id="tn3"></span></button>
 </nav>
 <div class="toast" id="toast"></div>
@@ -224,21 +225,22 @@ function shrink(file,max=1280,type='image/jpeg',q=.72){return new Promise((res,r
 
 // ---------- Navigation ----------
 // view: start | freigabe | pruefen | archiv | verw ; P = Meldung, die gerade geprüft wird
-let view='start',P=null,N=null; // N = Erledigt-Bericht, der gerade erfasst wird
+let view='start',P=null,N=null,BACK='archiv'; // N = Erledigt-Bericht, der gerade erfasst wird
 function go(v){view=v;render();scrollTo(0,0)}
 function render(){
   $('menu').classList.remove('open');
-  document.querySelectorAll('[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===view||(view==='pruefen'&&b.dataset.t==='freigabe')||(view==='nachher'&&b.dataset.t==='archiv')));
+  document.querySelectorAll('[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===view||(view==='pruefen'&&b.dataset.t==='freigabe')||(view==='nachher'&&b.dataset.t===BACK)));
   $('bBack').hidden=!(view==='verw'||view==='pruefen'||view==='nachher');
   const v=curV();$('sub').textContent=view==='start'?[S.f.liegenschaft,v?.name].filter(Boolean).join(' · ')||'Rino-Nettoyage Sàrl':'Rino-Nettoyage Sàrl';
-  $('title').firstChild.textContent={verw:'Verwaltungen',archiv:'Meldungen-Archiv',freigabe:'Freigaben',pruefen:'Meldung prüfen',nachher:'Erledigt melden'}[view]||'Meldung';
-  ({start:vStart,verw:vVerw,archiv:vArchiv,freigabe:vFreigabe,pruefen:()=>P?.typ==='erledigt'?vPruefE():vPruefen(),nachher:vNachher})[view]();
+  $('title').firstChild.textContent={verw:'Verwaltungen',archiv:'Meldungen-Archiv',freigabe:'Freigaben',pruefen:'Meldung prüfen',nachher:'Erledigt melden',offen:'Offene Meldungen'}[view]||'Meldung';
+  ({start:vStart,verw:vVerw,archiv:vArchiv,freigabe:vFreigabe,pruefen:()=>P?.typ==='erledigt'?vPruefE():vPruefen(),nachher:vNachher,offen:vOffen})[view]();
   tabNums();
 }
 function tabNums(){
   $('tn1').textContent=S.f.kategorie&&S.f.liegenschaft?'✓':'';
   $('tn2').innerHTML=FG&&FG.length?`<span class="badge">${FG.length}</span>`:'';
-  const alt=ARCH?ARCH.filter(e=>isAlt(e)).length:0;$('tn3').innerHTML=alt?`<span class="badge">${alt}</span>`:ARCH?ARCH.length||'':'';
+  $('tn3').textContent=ARCH?ARCH.length||'':'';
+  if(ARCH){const o=ARCH.filter(e=>!isDone(e)).length,alt=ARCH.filter(isAlt).length;$('tn4').innerHTML=alt?`<span class="badge">${alt}</span> von ${o}`:o?o+' offen':''}else $('tn4').textContent='';
 }
 
 // ---------- gemeinsame Formularteile (Erfassen und Prüfen) ----------
@@ -532,12 +534,25 @@ async function erinnern(id){
   try{const n=(ST[id]?.erinnert||[]).length+1,now=new Date().toISOString();
     await ghPut(`versand/${id}_erinnerung_${n}.json`,b64utf8(JSON.stringify({app:'meldung-erinnerung',archiv:false,erstellt:now,to,cc,subject:r.subj||subj,body:r.body||body,pdf:e.pdf,filename:(e.pdf||'').split('/').pop().replace(/^[\d-]+_\d+_[a-z0-9]+_/,'')},null,2)),`Erinnerung ${e.liegenschaft}`);
     await stChange(o=>{const x=o[id]||{};x.erinnert=[...(x.erinnert||[]),now];o[id]=x;return o});
-    vArchiv();ask('Erinnerung unterwegs ✓',`Die Erinnerung geht in etwa 1 Minute an ${to.join(', ')}.`,['OK'],'good')}catch(err){ask('Fehler',err.message,['OK'],'err')}
+    render();ask('Erinnerung unterwegs ✓',`Die Erinnerung geht in etwa 1 Minute an ${to.join(', ')}.`,['OK'],'good')}catch(err){ask('Fehler',err.message,['OK'],'err')}
 }
 
+// ---------- Offene Meldungen (was noch erledigt werden muss) ----------
+function vOffen(){
+  if(!tok()){$('view').innerHTML='<div class="card"><h2>Offene Meldungen</h2><p class="msg err">Dieses Gerät braucht den Versand-Zugang (Menü → Einstellungen).</p></div>';return}
+  if(!ARCH){$('view').innerHTML='<div class="card"><h2>Offene Meldungen</h2><p class="muted">Wird geladen …</p></div>';loadArch().then(()=>view==='offen'&&render());return}
+  const l=ARCH.filter(e=>!isDone(e)).sort((a,b)=>String(a.gesendet||a.datum).localeCompare(String(b.gesendet||b.datum))),alt=l.filter(isAlt).length;
+  const row=e=>`<div class="card" style="border-left:5px solid ${isAlt(e)?'var(--bad)':'var(--tq)'}"><div class="row" style="justify-content:space-between;align-items:flex-start;gap:8px"><div style="flex:1;min-width:0"><b style="font-size:18px">${esc(e.kategorie||e.art||'Meldung')}</b>${e.dringend?' <span class="pill">dringend</span>':''}
+     <div>${esc(e.liegenschaft||'')}${e.bereich?' · '+esc(e.bereich):''}</div><div class="muted">${esc(e.verwaltung||'')} · gemeldet ${esc(fmtDay(e.gesendet||e.datum))} von ${esc(e.melder||e.von||'?')}</div></div>${statusPill(e)}</div>
+     ${statusInfo(e)}
+     <div class="row" style="margin-top:10px"><button class="btn p" data-ndone="${esc(e.id)}" style="min-height:44px">Erledigt melden</button>${C.chef?`<button class="btn ${isAlt(e)?'danger':'ghost'}" data-erin="${esc(e.id)}" style="min-height:44px">Erinnern</button>`:''}<button class="btn ghost" data-apdf="${esc(e.pdf)}" style="min-height:44px">PDF</button></div></div>`;
+  $('view').innerHTML=`<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Was noch erledigt werden muss</h2><span class="muted">${l.length} offen</span></div>
+    <p class="muted" style="margin:8px 0 0">Die ältesten zuerst. Orange = seit über ${ALT_TAGE} Tagen ohne Rückmeldung${C.chef?', am besten erinnern':''}.</p>${alt?`<p class="msg err" style="margin:10px 0 0">${alt} Meldung${alt===1?'':'en'} seit über ${ALT_TAGE} Tagen offen.</p>`:''}</div>
+    ${l.length?l.map(row).join(''):'<div class="card"><p class="msg good" style="margin:0">Alles erledigt. 👍</p></div>'}`;
+}
 // ---------- Erledigt-Bericht (Vorher/Nachher) ----------
 async function loadVorher(E){try{const r=await gh(`meldungen/daten/${E.ref}.json`,{headers:{Accept:'application/vnd.github.raw'}});E.vorher=r.ok?((await r.json()).fotos||[]):[]}catch(_){E.vorher=[]}}
-function openNachher(id){const e=ARCH.find(x=>x.id===id);if(!e)return;const v=V.list.find(x=>x.id===e.verwId)||V.list.find(x=>x.name===e.verwaltung);
+function openNachher(id){BACK=view==='offen'?'offen':'archiv';const e=ARCH.find(x=>x.id===id);if(!e)return;const v=V.list.find(x=>x.id===e.verwId)||V.list.find(x=>x.name===e.verwaltung);
   N={id:`${id}_erledigt`,typ:'erledigt',ref:id,melder:C.mitarbeiter||'',e:{liegenschaft:e.liegenschaft,verwaltung:e.verwaltung,verwId:e.verwId||'',verwLogo:v?.logo||'',kategorie:e.kategorie||e.art,bereich:e.bereich||'',gesendet:e.gesendet||e.datum,to:e.to||[],pdf:e.pdf},f:{lang:e.sprache||'de',mail:true,am:nowLocal(),notiz:''},fotos:[],vorher:null};
   go('nachher');loadVorher(N).then(()=>view==='nachher'&&render())}
 function vorherHtml(E){return E.vorher===null?'<p class="muted">Fotos werden geladen …</p>':E.vorher.length?`<div class="fotos">${E.vorher.map((f,i)=>`<div><img src="${f.src}" alt="Vorher ${i+1}"></div>`).join('')}</div>`:'<p class="muted">Keine Vorher-Fotos gespeichert.</p>'}
@@ -587,7 +602,7 @@ function subjectE(E){const fr=E.f.lang==='fr';return fr?`Réglé : Signalement $
 function mailTextE(E){const fr=E.f.lang==='fr',ort=trOrt(E.e.bereich,fr);
   if(fr)return `Bonjour\n\nNous vous informons que notre signalement du ${fmtDay(E.e.gesendet)} a été traité.\n\nImmeuble : ${E.e.liegenschaft}\nType : ${Tr(E.e.kategorie,true)}\n${ort?'Emplacement : '+ort+'\n':''}Réglé le : ${fmtDT(E.f.am,true)}\n${E.f.notiz?'\n'+E.f.notiz+'\n':''}\nVous trouverez les photos avant et après dans le PDF ci-joint.\n\nMeilleures salutations\n${sigTxt()}`;
   return `Guten Tag\n\nGerne teilen wir Ihnen mit, dass unsere Meldung vom ${fmtDay(E.e.gesendet)} erledigt ist.\n\nLiegenschaft: ${E.e.liegenschaft}\nArt: ${E.e.kategorie}\n${ort?'Ort: '+ort+'\n':''}Erledigt am: ${fmtDT(E.f.am)}\n${E.f.notiz?'\n'+E.f.notiz+'\n':''}\nIm angehängten PDF finden Sie die Fotos vorher und nachher.\n\nFreundliche Grüsse\n${sigTxt()}`}
-async function nachherNurMarkieren(){const E=N;if(!E)return;if(!await stChange(o=>{o[E.ref]={...(o[E.ref]||{}),s:'erledigt',am:E.f.am||nowLocal(),von:E.melder,notiz:E.f.notiz||''};return o}))return;N=null;toast('Als erledigt markiert');go('archiv')}
+async function nachherNurMarkieren(){const E=N;if(!E)return;if(!await stChange(o=>{o[E.ref]={...(o[E.ref]||{}),s:'erledigt',am:E.f.am||nowLocal(),von:E.melder,notiz:E.f.notiz||''};return o}))return;N=null;toast('Als erledigt markiert');go(BACK)}
 async function nachherSenden(E){
   if(!E)return;if(!E.fotos.length&&!E.f.notiz)return ask('Noch nicht vollständig','Bitte ein Nachher-Foto machen oder kurz beschreiben, was gemacht wurde.',['OK'],'err');
   if(!C.mitarbeiter){openSet();return toast('Bitte zuerst deinen Namen eintragen')}
@@ -596,7 +611,7 @@ async function nachherSenden(E){
   if(C.chef)return erledigtFertig(E,true);
   ask('Wird gesendet …','Der Bericht wird zur Freigabe abgelegt …',[]);
   try{const {vorher,...rest}=E;await ghPut(`freigabe/${E.id}.json`,b64utf8(JSON.stringify({...rest,erstellt:new Date().toISOString()})),`Erledigt-Bericht zur Freigabe: ${E.e.liegenschaft}`);
-    N=null;FG=null;ask('Zur Freigabe gesendet ✓','Der Erledigt-Bericht liegt jetzt unter «Freigaben». Nach der Freigabe geht er an die Verwaltung.',[['OK',()=>{$('dQ').close();go('archiv')}]],'good')}catch(err){ask('Senden fehlgeschlagen',err.message,['OK'],'err')}
+    N=null;FG=null;ask('Zur Freigabe gesendet ✓','Der Erledigt-Bericht liegt jetzt unter «Freigaben». Nach der Freigabe geht er an die Verwaltung.',[['OK',()=>{$('dQ').close();go(BACK)}]],'good')}catch(err){ask('Senden fehlgeschlagen',err.message,['OK'],'err')}
 }
 async function erledigtFertig(E,direkt){
   if(!E)return;if(E.vorher===null)return toast('Vorher-Fotos werden noch geladen …');
@@ -615,7 +630,7 @@ async function erledigtFertig(E,direkt){
   await stChange(o=>{o[E.ref]={...(o[E.ref]||{}),...st};return o});
   if(E._path){const {fotos,vorher,_sha,_path,...rest}=E;try{await ghPut(`freigabe/erledigt/${E.id}.json`,b64utf8(JSON.stringify({...rest,status:'freigegeben',pdf:st.pdf||''},null,1)),'Erledigt-Bericht freigegeben')}catch(_){}try{await ghDel(_path,_sha,'Erledigt-Bericht freigegeben')}catch(_){}FG=(FG||[]).filter(x=>x.id!==E.id);P=null}
   else N=null;
-  ask(E.f.mail?'Wird versendet ✓':'Gespeichert ✓',E.f.mail?'Der Erledigt-Bericht geht in etwa 1 Minute an die Verwaltung. Die Meldung ist im Archiv als erledigt markiert.':'Die Meldung ist im Archiv als erledigt markiert.',[['Schliessen',()=>{$('dQ').close();go(E._path?'freigabe':'archiv')}]],'good');
+  ask(E.f.mail?'Wird versendet ✓':'Gespeichert ✓',E.f.mail?'Der Erledigt-Bericht geht in etwa 1 Minute an die Verwaltung. Die Meldung ist im Archiv als erledigt markiert.':'Die Meldung ist im Archiv als erledigt markiert.',[['Schliessen',()=>{$('dQ').close();go(E._path?'freigabe':BACK)}]],'good');
 }
 
 // ---------- Meine Meldungen (pro Gerät) ----------
@@ -655,7 +670,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
     if(d[pre+'vor']){const v=vorschlag(D);if(v){D.f.beschreibung=D.f.beschreibung?D.f.beschreibung.trim()+'\n\n'+v:v;persist(pre);render();$(pre+'f_beschreibung')?.focus()}return}
     if(d[pre+'lang']){swapVor(D,d[pre+'lang']);D.f.lang=d[pre+'lang'];persist(pre);render();return}
     if(d[pre+'lg']!==undefined){D.f.liegenschaft=d[pre+'lg'];persist(pre);render();return}}
-  if(d.t){if(d.t==='freigabe'||d.t==='archiv'){if(d.t==='freigabe')FG=null;else ARCH=null}go(d.t)}
+  if(d.t){if(d.t==='freigabe')FG=null;else if(d.t==='archiv'||d.t==='offen')ARCH=null;go(d.t)}
   else if(d.vsel)selectV(d.vsel);
   else if(d.pvsel)pSelectV(d.pvsel);
   else if(d.lgsave){const v=curV(),a=(S.f.liegenschaft||'').trim();if(v&&a)await vChange(list=>list.map(x=>x.id===v.id?{...x,lg:[...new Set([...(x.lg||[]),a])]}:x));render()}
@@ -667,7 +682,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
   else if(d.as!==undefined){AS=d.as;vArchiv()}
   else if(d.ndone)openNachher(d.ndone);
   else if(d.erin)erinnern(d.erin);
-  else if(d.reopen){if(await ask('Wieder öffnen?','Die Meldung gilt danach wieder als offen.',['Abbrechen','Wieder öffnen'])){await stChange(o=>{delete o[d.reopen];return o});vArchiv()}}
+  else if(d.reopen){if(await ask('Wieder öffnen?','Die Meldung gilt danach wieder als offen.',['Abbrechen','Wieder öffnen'])){await stChange(o=>{delete o[d.reopen];return o});render()}}
   else if(d.nsend)nachherSenden(N);
   else if(d.nonly)nachherNurMarkieren();
   else if(d.peok)erledigtFertig(P);
@@ -685,14 +700,14 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
 function openSet(){['mitarbeiter','kopie','freigabeMail','token'].forEach(k=>$('c_'+k).value=C[k]||'');$('c_chef').checked=!!C.chef;$('dS').showModal()}
 $('bMenu').onclick=e=>{e.stopPropagation();$('menu').classList.toggle('open')};
 document.addEventListener('click',e=>{if(!e.target.closest('#menu,#bMenu'))$('menu').classList.remove('open')},true);
-$('bBack').onclick=()=>go(view==='pruefen'?'freigabe':view==='nachher'?'archiv':'start');
+$('bBack').onclick=()=>go(view==='pruefen'?'freigabe':view==='nachher'?BACK:'start');
 $('sX').onclick=()=>$('dS').close();
 $('sForm').onsubmit=e=>{e.preventDefault();['mitarbeiter','kopie','freigabeMail','token'].forEach(k=>C[k]=$('c_'+k).value.trim());C.chef=$('c_chef').checked;C.token=(C.token.match(/(github_pat_|ghp_)[A-Za-z0-9_]+/)||[C.token.replace(/[^A-Za-z0-9_]/g,'')])[0];saveCfg();$('dS').close();vLoad();FG=null;ARCH=null;render();toast('Gespeichert')};
 
 let RINO='';fetch('../lib/rino-logo.png').then(r=>r.blob()).then(b=>new Promise(res=>{const f=new FileReader();f.onload=()=>res(f.result);f.readAsDataURL(b)})).then(d=>RINO=d).catch(()=>{});
 if(S.sent){S=fresh();save()} // gesendete Meldung nicht wieder öffnen
 function route(){const h=location.hash.slice(1);if($('dQ').open)$('dQ').close();
-  if(h.startsWith('freigabe/'))openPruef(decodeURIComponent(h.slice(9)));else if(h==='freigabe'){FG=null;go('freigabe')}else if(h==='archiv'){ARCH=null;go('archiv')}else go('start')}
+  if(h.startsWith('freigabe/'))openPruef(decodeURIComponent(h.slice(9)));else if(h==='freigabe'){FG=null;go('freigabe')}else if(h==='archiv'||h==='offen'){ARCH=null;go(h)}else go('start')}
 addEventListener('hashchange',route);route();
 vLoad().then(()=>{if(tok()){loadMine();loadArch().then(()=>{if(view==='start'&&!document.activeElement?.matches('input,textarea'))render()});if(!FG)loadFG().then(()=>tabNums())}});
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(()=>{});
