@@ -224,21 +224,21 @@ function shrink(file,max=1280,type='image/jpeg',q=.72){return new Promise((res,r
 
 // ---------- Navigation ----------
 // view: start | freigabe | pruefen | archiv | verw ; P = Meldung, die gerade geprüft wird
-let view='start',P=null;
+let view='start',P=null,N=null; // N = Erledigt-Bericht, der gerade erfasst wird
 function go(v){view=v;render();scrollTo(0,0)}
 function render(){
   $('menu').classList.remove('open');
-  document.querySelectorAll('[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===view||(view==='pruefen'&&b.dataset.t==='freigabe')));
-  $('bBack').hidden=!(view==='verw'||view==='pruefen');
+  document.querySelectorAll('[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===view||(view==='pruefen'&&b.dataset.t==='freigabe')||(view==='nachher'&&b.dataset.t==='archiv')));
+  $('bBack').hidden=!(view==='verw'||view==='pruefen'||view==='nachher');
   const v=curV();$('sub').textContent=view==='start'?[S.f.liegenschaft,v?.name].filter(Boolean).join(' · ')||'Rino-Nettoyage Sàrl':'Rino-Nettoyage Sàrl';
-  $('title').firstChild.textContent={verw:'Verwaltungen',archiv:'Meldungen-Archiv',freigabe:'Freigaben',pruefen:'Meldung prüfen'}[view]||'Meldung';
-  ({start:vStart,verw:vVerw,archiv:vArchiv,freigabe:vFreigabe,pruefen:vPruefen})[view]();
+  $('title').firstChild.textContent={verw:'Verwaltungen',archiv:'Meldungen-Archiv',freigabe:'Freigaben',pruefen:'Meldung prüfen',nachher:'Erledigt melden'}[view]||'Meldung';
+  ({start:vStart,verw:vVerw,archiv:vArchiv,freigabe:vFreigabe,pruefen:()=>P?.typ==='erledigt'?vPruefE():vPruefen(),nachher:vNachher})[view]();
   tabNums();
 }
 function tabNums(){
   $('tn1').textContent=S.f.kategorie&&S.f.liegenschaft?'✓':'';
   $('tn2').innerHTML=FG&&FG.length?`<span class="badge">${FG.length}</span>`:'';
-  $('tn3').textContent=ARCH?ARCH.length||'':'';
+  const alt=ARCH?ARCH.filter(e=>isAlt(e)).length:0;$('tn3').innerHTML=alt?`<span class="badge">${alt}</span>`:ARCH?ARCH.length||'':'';
 }
 
 // ---------- gemeinsame Formularteile (Erfassen und Prüfen) ----------
@@ -262,7 +262,7 @@ function lgHtml(D,v,pre){const o=lgOptions(v);return `${o.length?`<label class="
 // ---------- Ansicht: Melden ----------
 function vStart(){
   const v=curV(),q=(window._vq||'').toLowerCase(),list=V.list.filter(x=>!q||x.name.toLowerCase().includes(q)).sort((a,b)=>a.name.localeCompare(b.name));
-  $('view').innerHTML=`
+  $('view').innerHTML=`${mineHtml()}
   <div class="card"><h2>Für welche Verwaltung?</h2>
     ${V.list.length>6?`<input class="i" id="vq" placeholder="Verwaltung suchen …" value="${esc(window._vq||'')}" style="margin-bottom:10px">`:''}
     <div class="vw">${list.map(x=>`<button class="vc ${x.id===S.f.verwId?'on':''}" data-vsel="${esc(x.id)}">${logoHtml(x)}<span>${esc(x.name)}</span></button>`).join('')}
@@ -297,7 +297,7 @@ function vFreigabe(){
   if(!FG){$('view').innerHTML='<div class="card"><h2>Freigaben</h2><p class="muted">Wird geladen …</p></div>';loadFG().then(()=>view==='freigabe'&&render());return}
   $('view').innerHTML=`<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Warten auf Freigabe</h2><button class="btn ghost" data-reload="1" style="min-height:44px">Aktualisieren</button></div>
    <p class="muted">Prüfen, Text bei Bedarf verbessern, dann freigeben. Erst dann geht die Meldung an die Verwaltung.</p>
-   ${FG.length?FG.map(d=>`<div class="fg">${d.fotos?.[0]?`<img src="${d.fotos[0].src}" alt="">`:''}<div style="flex:1"><b>${esc(d.f.kategorie||'Meldung')}</b>${d.f.dringend?' <span class="pill">dringend</span>':''}<div>${esc(d.f.liegenschaft||'')}${d.f.bereich?' · '+esc(d.f.bereich):''}</div><div class="muted">${esc(d.f.verwaltung||'ohne Verwaltung')} · ${esc(d.melder||'?')} · ${esc(fmtDT(d.erstellt))}</div></div><button class="btn p" data-pruef="${esc(d.id)}">Prüfen</button></div>`).join(''):'<p class="msg good">Keine offenen Meldungen. 👍</p>'}</div>`;
+   ${FG.length?FG.map(d=>d.typ==='erledigt'?`<div class="fg">${d.fotos?.[0]?`<img src="${d.fotos[0].src}" alt="">`:''}<div style="flex:1"><b>Erledigt: ${esc(d.e.kategorie||'Meldung')}</b> <span class="pill ok">Erledigt-Bericht</span><div>${esc(d.e.liegenschaft||'')}</div><div class="muted">${esc(d.e.verwaltung||'')} · ${esc(d.melder||'?')} · ${esc(fmtDT(d.erstellt))}</div></div><button class="btn p" data-pruef="${esc(d.id)}">Prüfen</button></div>`:`<div class="fg">${d.fotos?.[0]?`<img src="${d.fotos[0].src}" alt="">`:''}<div style="flex:1"><b>${esc(d.f.kategorie||'Meldung')}</b>${d.f.dringend?' <span class="pill">dringend</span>':''}<div>${esc(d.f.liegenschaft||'')}${d.f.bereich?' · '+esc(d.f.bereich):''}</div><div class="muted">${esc(d.f.verwaltung||'ohne Verwaltung')} · ${esc(d.melder||'?')} · ${esc(fmtDT(d.erstellt))}</div></div><button class="btn p" data-pruef="${esc(d.id)}">Prüfen</button></div>`).join(''):'<p class="msg good">Keine offenen Meldungen. 👍</p>'}</div>`;
 }
 function vPruefen(){
   if(!P){go('freigabe');return}
@@ -321,21 +321,25 @@ function vPruefen(){
 
 // ---------- Archiv ----------
 function lgOptions(v){const o=new Set();(v?V.list.filter(x=>x.id===v.id):V.list).forEach(x=>(x.lg||[]).forEach(a=>o.add(a)));(ALL||[]).filter(e=>!v||e.verwId===v.id||e.verwaltung===v.name).forEach(e=>e.liegenschaft&&o.add(e.liegenschaft));return [...o].sort((a,b)=>a.localeCompare(b,'de'))}
-let ALL=null,ARCH=null,AF='',AQ='';
+let ALL=null,ARCH=null,AF='',AQ='',AS='';
 function vArchiv(){
   if(!tok()){$('view').innerHTML='<div class="card"><h2>Archiv</h2><p class="msg err">Für das Archiv braucht dieses Gerät den Versand-Zugang (Menü → Einstellungen).</p></div>';return}
   if(!ARCH){$('view').innerHTML='<div class="card"><h2>Archiv</h2><p class="muted">Wird geladen …</p></div>';loadArch();return}
   const q=AQ.toLowerCase(),vs=[...new Set(ARCH.map(e=>e.verwaltung||'Ohne Verwaltung'))].sort();
-  const list=ARCH.filter(e=>(!AF||(e.verwaltung||'Ohne Verwaltung')===AF)&&(!q||[e.verwaltung,e.liegenschaft,e.kategorie,e.bereich,e.melder,e.beschreibung].join(' ').toLowerCase().includes(q)));
+  const nOff=ARCH.filter(e=>!isDone(e)).length,nAlt=ARCH.filter(isAlt).length,nDone=ARCH.length-nOff;
+  const list=ARCH.filter(e=>(!AS||(AS==='offen'&&!isDone(e))||(AS==='alt'&&isAlt(e))||(AS==='erledigt'&&isDone(e)))&&(!AF||(e.verwaltung||'Ohne Verwaltung')===AF)&&(!q||[e.verwaltung,e.liegenschaft,e.kategorie,e.bereich,e.melder,e.beschreibung].join(' ').toLowerCase().includes(q)));
   const g={};list.forEach(e=>{const k=(e.verwaltung||'Ohne Verwaltung')+'\u0000'+(e.liegenschaft||'–');(g[k]=g[k]||[]).push(e)});
   $('view').innerHTML=`<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Gesendete Meldungen</h2><span class="muted">${ARCH.length} Meldungen</span></div>
    <input class="i" id="aq" placeholder="Suchen: Adresse, Kategorie, Name …" value="${esc(AQ)}" style="margin:12px 0">
+   <div class="chips" style="margin-bottom:10px"><button data-as="" class="${AS?'':'on'}">Alle</button><button data-as="offen" class="${AS==='offen'?'on':''}">Offen (${nOff})</button><button data-as="alt" class="${AS==='alt'?'on':''}">Über ${ALT_TAGE} Tage offen (${nAlt})</button><button data-as="erledigt" class="${AS==='erledigt'?'on':''}">Erledigt (${nDone})</button></div>
    <div class="chips"><button data-af="" class="${AF?'':'on'}">Alle Verwaltungen</button>${vs.map(v=>`<button data-af="${esc(v)}" class="${AF===v?'on':''}">${esc(v)}</button>`).join('')}</div></div>
    ${Object.keys(g).sort((a,b)=>a.localeCompare(b)).map(k=>{const [vn,lg]=k.split('\u0000'),vv=V.list.find(x=>x.name===vn);return `<div class="card"><div class="row" style="gap:12px;margin-bottom:6px">${vv?.logo?`<img src="${esc(vv.logo)}" alt="" style="height:30px;max-width:70px;object-fit:contain">`:''}<div><b style="font-size:18px">${esc(lg)}</b><div class="muted">${esc(vn)}</div></div></div>
-     ${g[k].map(e=>`<div class="vrow" style="flex-wrap:wrap"><div style="flex:1;min-width:200px"><b>${esc(e.kategorie||e.art||'Meldung')}</b>${e.dringend?' <span class="pill">dringend</span>':''}${e.bereich?` <span class="pill tq">${esc(e.bereich)}</span>`:''}<div class="muted">${esc(fmtDT(e.datum))} · ${esc(e.melder||e.von||'?')}${e.freigabeVon?' · freigegeben von '+esc(e.freigabeVon):''}</div>${e.beschreibung?`<div class="muted" style="margin-top:2px">${esc(e.beschreibung.slice(0,140))}${e.beschreibung.length>140?' …':''}</div>`:''}</div>
-       <button class="btn ghost" data-apdf="${esc(e.pdf)}" style="min-height:44px">PDF</button></div>`).join('')}</div>`}).join('')||'<p class="muted">Noch keine Meldungen gesendet.</p>'}`;
+     ${g[k].map(e=>`<div class="vrow" style="flex-wrap:wrap"><div style="flex:1;min-width:200px"><b>${esc(e.kategorie||e.art||'Meldung')}</b> ${statusPill(e)}${e.dringend?' <span class="pill">dringend</span>':''}${e.bereich?` <span class="pill tq">${esc(e.bereich)}</span>`:''}<div class="muted">${esc(fmtDT(e.datum))} · ${esc(e.melder||e.von||'?')}${e.freigabeVon?' · freigegeben von '+esc(e.freigabeVon):''}</div>${e.beschreibung?`<div class="muted" style="margin-top:2px">${esc(e.beschreibung.slice(0,140))}${e.beschreibung.length>140?' …':''}</div>`:''}</div>
+       ${statusInfo(e)}</div>
+       <div class="row"><button class="btn ghost" data-apdf="${esc(e.pdf)}" style="min-height:44px">PDF</button>${ST[e.id]?.pdf?`<button class="btn ghost" data-apdf="${esc(ST[e.id].pdf)}" style="min-height:44px">Bericht</button>`:''}
+       ${isDone(e)?`<button class="btn ghost" data-reopen="${esc(e.id)}" style="min-height:44px">Wieder öffnen</button>`:`<button class="btn ${isAlt(e)?'ghost':'p'}" data-ndone="${esc(e.id)}" style="min-height:44px">Erledigt melden</button>${C.chef?`<button class="btn ${isAlt(e)?'p':'ghost'}" data-erin="${esc(e.id)}" style="min-height:44px">Erinnern</button>`:''}`}</div></div>`).join('')}</div>`}).join('')||'<p class="muted">Keine Meldungen gefunden.</p>'}`;
 }
-async function loadArch(){try{const r=await gh('archiv/index.json',{headers:{Accept:'application/vnd.github.raw'}});ALL=r.ok?await r.json():[];if(!r.ok&&r.status!==404)toast(ghErr(r))}catch(_){ALL=[];toast('Archiv nicht erreichbar')}ARCH=ALL.filter(e=>e.app===APP);if(view==='archiv')vArchiv();else tabNums()}
+async function loadArch(){try{const r=await gh('archiv/index.json',{headers:{Accept:'application/vnd.github.raw'}});ALL=r.ok?await r.json():[];if(!r.ok&&r.status!==404)toast(ghErr(r))}catch(_){ALL=[];toast('Archiv nicht erreichbar')}ARCH=ALL.filter(e=>e.app===APP);await loadST();if(view==='archiv')vArchiv();else tabNums()}
 async function openArchPdf(path,btn){const t=btn.textContent;btn.textContent='Lädt …';try{const r=await gh(path,{headers:{Accept:'application/vnd.github.raw'}});if(!r.ok)throw new Error(ghErr(r));const b=new Blob([await r.arrayBuffer()],{type:'application/pdf'});const u=URL.createObjectURL(b);if(!window.open(u,'_blank'))blobDownload(b,path.split('/').pop())}catch(e){toast('PDF nicht geladen: '+e.message)}btn.textContent=t}
 
 // ---------- Verwaltungen ----------
@@ -437,7 +441,7 @@ async function submit(){
     await ghPut(pdfPath,buildPdf(D,true).output('datauristring').split(',')[1],`Meldung Entwurf ${D.f.liegenschaft}`);
     await ghPut(`freigabe/${id}.json`,b64utf8(JSON.stringify(D)),`Meldung zur Freigabe: ${D.f.liegenschaft}`);
     if(to.length)await ghPut(`versand/${id}_freigabe.json`,b64utf8(JSON.stringify({app:'meldung-freigabe',archiv:false,erstellt:D.erstellt,to,cc:[],subject:`Freigabe nötig: ${D.f.dringend?'DRINGEND – ':''}${D.f.kategorie} – ${D.f.liegenschaft}`,body:freigabeText(D,id),pdf:pdfPath,filename:fileName(D)},null,2)),`Freigabe-Anfrage ${D.f.liegenschaft}`);
-    S.sent={at:new Date().toISOString(),job:id,freigabe:true};save();FG=null;
+    S.sent={at:new Date().toISOString(),job:id,freigabe:true};save();FG=null;addMine({id,f:D.f});
     ask('Zur Freigabe gesendet ✓',`Die Meldung liegt jetzt in der App unter «Freigaben». Sobald sie freigegeben ist, geht sie automatisch an die Verwaltung.${to.length?'\nHinweis-Mail an: '+to.join(', '):''}`,[['Schliessen',()=>$('dQ').close()],['Neue Meldung',()=>{$('dQ').close();newDraft()}]],'good');
   }catch(err){ask('Senden fehlgeschlagen',`${err.message}. Prüfe Internet und Versand-Zugang. Der Entwurf bleibt gespeichert.`,['OK'],'err')}
 }
@@ -456,6 +460,7 @@ async function approve(D,direkt){
   try{
     const {ym,ts}=stamp(),id=D.id||`${ts}_${S.id}`,pdfPath=`archiv/${APP}/${ym}/${id}_${name}`;
     await ghPut(pdfPath,doc.output('datauristring').split(',')[1],`Meldung ${D.f.liegenschaft}`);
+    try{const {_sha,_path,...keep}=D;await ghPut(`meldungen/daten/${id}.json`,b64utf8(JSON.stringify({...keep,id})),`Meldung Daten ${D.f.liegenschaft}`)}catch(_){} // Vorher-Fotos für den Erledigt-Bericht
     await ghPut(`versand/${id}.json`,b64utf8(JSON.stringify({app:APP,erstellt:D.erstellt,von:D.melder||'',melder:D.melder||'',freigabeVon:D.freigabe.von||'',verwaltung:D.f.verwaltung||'',verwId:D.f.verwId||'',liegenschaft:D.f.liegenschaft||'',
       art:D.f.kategorie,kategorie:D.f.kategorie,bereich:ortTxt(D.f),dringend:!!D.f.dringend,beschreibung:String(D.f.beschreibung||'').slice(0,500),sprache:D.f.lang==='fr'?'fr':'de',datum:D.f.datum,
       to,cc,subject:subject(D),body:mailText(D),pdf:pdfPath,filename:name},null,2)),`Versand Meldung ${D.f.liegenschaft}`);
@@ -464,7 +469,7 @@ async function approve(D,direkt){
       try{await ghPut(`freigabe/erledigt/${id}.json`,b64utf8(JSON.stringify({...rest,status:'freigegeben',pdf:pdfPath},null,1)),'Meldung freigegeben')}catch(_){}
       try{await ghDel(_path,_sha,'Meldung freigegeben')}catch(_){}
       FG=(FG||[]).filter(x=>x.id!==D.id);P=null;
-    }else{S.sent={at:new Date().toISOString(),job:id};save()}
+    }else{S.sent={at:new Date().toISOString(),job:id};save();addMine({id,f:D.f,status:'gesendet'})}
     ARCH=null;
     const done=[['PDF herunterladen',()=>blobDownload(blob,name)],['Schliessen',()=>{$('dQ').close();if(view==='pruefen')go('freigabe')}],D._path?['Nächste Freigabe',()=>{$('dQ').close();go('freigabe')}]:['Neue Meldung',()=>{$('dQ').close();newDraft()}]];
     ask('Wird versendet …','Archiviert. Die Mail geht in etwa 1 Minute raus, auch wenn du die App jetzt schliesst.\n'+rcp,done,'good');
@@ -475,7 +480,7 @@ async function approve(D,direkt){
 }
 async function reject(){
   const D=P;if(!D)return;
-  $('qT').textContent='Meldung ablehnen?';$('qB').innerHTML='<label class="f" for="rGrund">Grund (freiwillig, nur intern)</label><textarea class="i" id="rGrund" placeholder="z.B. schon erledigt, nicht unser Objekt"></textarea>';
+  $('qT').textContent=D.typ==='erledigt'?'Erledigt-Bericht ablehnen?':'Meldung ablehnen?';$('qB').innerHTML='<label class="f" for="rGrund">Grund (freiwillig, nur intern)</label><textarea class="i" id="rGrund" placeholder="z.B. schon erledigt, nicht unser Objekt"></textarea>';
   const ok=await new Promise(res=>{const bb=$('qBtns');bb.innerHTML='';[['Abbrechen',false],['Ablehnen',true]].forEach(([l,v],i)=>{const e=document.createElement('button');e.type='button';e.className='btn '+(i?'danger':'ghost');e.textContent=l;e.onclick=()=>{res(v?($('rGrund').value||' '):null);$('dQ').close()};bb.appendChild(e)});$('dQ').showModal()});
   if(ok===null)return;
   try{const {fotos,_sha,_path,...rest}=D;await ghPut(`freigabe/abgelehnt/${D.id}.json`,b64utf8(JSON.stringify({...rest,fotos,status:'abgelehnt',grund:ok.trim(),von:C.mitarbeiter||'',am:new Date().toISOString()},null,1)),'Meldung abgelehnt');await ghDel(_path,_sha,'Meldung abgelehnt');
@@ -487,21 +492,163 @@ function pSelectV(id){const v=V.list.find(x=>x.id===id);if(!v||!P)return;P.f.ver
 async function openPruef(id){if(!FG)await loadFG();const d=(FG||[]).find(x=>x.id===id);if(!d){toast('Diese Meldung ist schon erledigt');go('freigabe');return}
   P=JSON.parse(JSON.stringify(d));const v=V.list.find(x=>x.id===P.f.verwId);if(v){P.f.verwLogo=v.logo||P.f.verwLogo||'';if(!P.f.verwMail)P.f.verwMail=v.email||''}go('pruefen')}
 
+// ---------- Status (offen / erledigt) und Erinnerungen ----------
+// meldungen/status.json: { <meldungs-id>: {s:'erledigt', am, von, notiz, pdf, erinnert:[iso,…]} }
+const STPATH='meldungen/status.json',ALT_TAGE=7;
+let ST={};
+async function loadST(){if(!tok())return;try{const r=await gh(STPATH,{headers:{Accept:'application/vnd.github.raw'}});ST=r.ok?await r.json():{}}catch(_){}}
+async function stChange(fn){
+  ST=fn({...ST});
+  for(let i=0;i<3;i++){try{
+    const r=await gh(STPATH);let base={},sha=null;if(r.ok){const j=await r.json();sha=j.sha;try{base=JSON.parse(unb64(j.content||''))}catch(_){}}
+    const o=fn(base);await ghPut(STPATH,b64utf8(JSON.stringify(o,null,1)),'Meldungen: Status',sha);ST=o;return true}catch(e){if(e.status!==409&&e.status!==422){toast('Status nicht gespeichert: '+e.message);return false}}}
+  return false}
+const isDone=e=>ST[e.id]?.s==='erledigt';
+const lastTouch=e=>{const l=[e.gesendet||e.datum,...(ST[e.id]?.erinnert||[])].filter(Boolean).sort();return l[l.length-1]};
+const daysOpen=e=>Math.floor((Date.now()-new Date(lastTouch(e)))/864e5);
+const isAlt=e=>!isDone(e)&&daysOpen(e)>=ALT_TAGE;
+const fmtDay=v=>{const d=new Date(v);return isNaN(d)?'':d.toLocaleDateString('de-CH')};
+function statusPill(e){if(isDone(e))return '<span class="pill ok">erledigt</span>';if(isAlt(e)){const d=Math.floor((Date.now()-new Date(e.gesendet||e.datum))/864e5);return `<span class="pill">seit ${d} Tagen offen</span>`}return '<span class="pill tq">offen</span>'}
+function statusInfo(e){const st=ST[e.id]||{},l=[];
+  if(st.s==='erledigt')l.push(`Erledigt ${fmtDay(st.am)}${st.von?' von '+st.von:''}${st.notiz?': '+st.notiz:''}${st.pdf?' · Bericht an Verwaltung gesendet':''}`);
+  if(st.erinnert?.length)l.push('Erinnert: '+st.erinnert.map(fmtDay).join(', '));
+  return l.map(x=>`<div class="muted" style="margin-top:2px;color:${st.s==='erledigt'?'var(--ok)':'var(--mut)'}">${esc(x)}</div>`).join('')}
+const trOrt=(s,fr)=>{if(!fr||!s)return s||'';const [a,...r]=String(s).split(', ');return [Tr(a,true),...r].join(', ')};
+const sigTxt=()=>`${C.mitarbeiter?C.mitarbeiter+'\n':''}${C.firma}\n032 852 06 06 · info@rino-nettoyage.ch`;
+function formAsk(title,html,okLabel){return new Promise(res=>{$('qT').textContent=title;$('qB').innerHTML=html;const bb=$('qBtns');bb.innerHTML='';
+  [['Abbrechen',false],[okLabel,true]].forEach(([l,v],i)=>{const b=document.createElement('button');b.type='button';b.className='btn '+(i?'p':'ghost');b.textContent=l;b.onclick=()=>{const r=v?{subj:$('qSubj')?.value,body:$('qBody')?.value}:null;$('dQ').close();res(r)};bb.appendChild(b)});$('dQ').showModal()})}
+
+async function erinnern(id){
+  const e=ARCH.find(x=>x.id===id);if(!e)return;const fr=e.sprache==='fr',to=(e.to||[]).filter(Boolean);
+  if(!to.length)return ask('Keine Empfänger','Für diese Meldung ist keine E-Mail-Adresse gespeichert.',['OK'],'err');
+  const kat=Tr(e.kategorie,fr),ort=trOrt(e.bereich,fr),dat=fmtDay(e.gesendet||e.datum);
+  const subj=fr?`Rappel : Signalement ${e.liegenschaft} : ${kat}`:`Erinnerung: Meldung ${e.liegenschaft}: ${kat}`;
+  const body=fr?`Bonjour\n\nLe ${dat}, nous vous avons envoyé le signalement suivant :\n\nImmeuble : ${e.liegenschaft}\nType : ${kat}\n${ort?'Emplacement : '+ort+'\n':''}\nLors de notre dernier passage, ce point n'était pas encore réglé. Nous vous prions d'organiser la suite. Sur demande, nous nous chargeons volontiers de l'élimination ou de la remise en état, contre facturation.\n\nVous trouverez le signalement initial avec photos en annexe.\n\nMeilleures salutations\n${sigTxt()}`
+    :`Guten Tag\n\nAm ${dat} haben wir Ihnen folgende Meldung geschickt:\n\nLiegenschaft: ${e.liegenschaft}\nArt: ${kat}\n${ort?'Ort: '+ort+'\n':''}\nBei unserem letzten Einsatz war dies noch nicht erledigt. Wir bitten Sie, das weitere Vorgehen zu veranlassen. Gerne übernehmen wir auf Wunsch die Entsorgung bzw. Behebung gegen Verrechnung.\n\nDie ursprüngliche Meldung mit Fotos finden Sie im Anhang.\n\nFreundliche Grüsse\n${sigTxt()}`;
+  const cc=emails(C.kopie).filter(x=>!to.map(t=>t.toLowerCase()).includes(x.toLowerCase()));
+  const r=await formAsk('Erinnerung an die Verwaltung',`<p class="muted" style="margin:0 0 8px">An: <b>${esc(to.join(', '))}</b>${cc.length?' · Kopie: '+esc(cc.join(', ')):''}<br>Die ursprüngliche Meldung (PDF mit Fotos) kommt in den Anhang.</p>
+    <label class="f" for="qSubj">Betreff</label><input class="i" id="qSubj" value="${esc(subj)}" style="margin-bottom:10px"><label class="f" for="qBody">Text (kannst du anpassen)</label><textarea class="i" id="qBody" style="min-height:260px">${esc(body)}</textarea>`,'Erinnerung senden');
+  if(!r)return;
+  try{const n=(ST[id]?.erinnert||[]).length+1,now=new Date().toISOString();
+    await ghPut(`versand/${id}_erinnerung_${n}.json`,b64utf8(JSON.stringify({app:'meldung-erinnerung',archiv:false,erstellt:now,to,cc,subject:r.subj||subj,body:r.body||body,pdf:e.pdf,filename:(e.pdf||'').split('/').pop().replace(/^[\d-]+_\d+_[a-z0-9]+_/,'')},null,2)),`Erinnerung ${e.liegenschaft}`);
+    await stChange(o=>{const x=o[id]||{};x.erinnert=[...(x.erinnert||[]),now];o[id]=x;return o});
+    vArchiv();ask('Erinnerung unterwegs ✓',`Die Erinnerung geht in etwa 1 Minute an ${to.join(', ')}.`,['OK'],'good')}catch(err){ask('Fehler',err.message,['OK'],'err')}
+}
+
+// ---------- Erledigt-Bericht (Vorher/Nachher) ----------
+async function loadVorher(E){try{const r=await gh(`meldungen/daten/${E.ref}.json`,{headers:{Accept:'application/vnd.github.raw'}});E.vorher=r.ok?((await r.json()).fotos||[]):[]}catch(_){E.vorher=[]}}
+function openNachher(id){const e=ARCH.find(x=>x.id===id);if(!e)return;const v=V.list.find(x=>x.id===e.verwId)||V.list.find(x=>x.name===e.verwaltung);
+  N={id:`${id}_erledigt`,typ:'erledigt',ref:id,melder:C.mitarbeiter||'',e:{liegenschaft:e.liegenschaft,verwaltung:e.verwaltung,verwId:e.verwId||'',verwLogo:v?.logo||'',kategorie:e.kategorie||e.art,bereich:e.bereich||'',gesendet:e.gesendet||e.datum,to:e.to||[],pdf:e.pdf},f:{lang:e.sprache||'de',mail:true,am:nowLocal(),notiz:''},fotos:[],vorher:null};
+  go('nachher');loadVorher(N).then(()=>view==='nachher'&&render())}
+function vorherHtml(E){return E.vorher===null?'<p class="muted">Fotos werden geladen …</p>':E.vorher.length?`<div class="fotos">${E.vorher.map((f,i)=>`<div><img src="${f.src}" alt="Vorher ${i+1}"></div>`).join('')}</div>`:'<p class="muted">Keine Vorher-Fotos gespeichert.</p>'}
+function erledigtFields(E,pre){return `
+  <div class="card"><h2>Nachher-Fotos</h2><p class="muted" style="margin-top:0">Am besten aus dem gleichen Blickwinkel wie vorher.</p>${fotosHtml(E,pre)}</div>
+  <div class="card"><h2>Was wurde gemacht?</h2><textarea class="i" id="${pre}f_notiz" data-${pre}f="notiz" placeholder="z.B. Sessel durch Rino entsorgt / Verwaltung hat entsorgen lassen">${esc(E.f.notiz||'')}</textarea>
+   <div class="g" style="margin-top:12px"><div><label class="f" for="${pre}f_am">Erledigt am</label><input class="i" id="${pre}f_am" type="datetime-local" data-${pre}f="am" value="${esc(E.f.am||'')}"></div></div>
+   <label class="chk" style="margin-top:12px;min-height:52px"><input type="checkbox" data-${pre}chk="mail" ${E.f.mail?'checked':''}> Verwaltung per Mail informieren (PDF mit Fotos vorher und nachher)</label>
+   <h3 style="margin:14px 0 8px">Sprache für PDF und E-Mail</h3><div class="seg">${[['de','Deutsch'],['fr','Français']].map(([k,l])=>`<button type="button" data-${pre}lang="${k}" class="${(E.f.lang||'de')===k?'on':''}">${l}</button>`).join('')}</div></div>`}
+function erledigtHead(E,extra=''){return `<div class="card"><h2>Erledigt: ${esc(E.e.kategorie||'Meldung')}</h2><p style="margin:0">${esc(E.e.liegenschaft||'')}${E.e.bereich?' · '+esc(E.e.bereich):''}</p><p class="muted" style="margin:4px 0 12px">${esc(E.e.verwaltung||'')} · gemeldet ${esc(fmtDay(E.e.gesendet))}${extra}</p><h3>Vorher</h3>${vorherHtml(E)}</div>`}
+function vNachher(){if(!N){go('archiv');return}
+  $('view').innerHTML=`${erledigtHead(N)}${erledigtFields(N,'n')}
+  <button class="btn p big" data-nsend="1">${IC.ok} ${!N.f.mail?'Als erledigt speichern':C.chef?'Erledigt melden &amp; an Verwaltung senden':'Zur Freigabe senden'}</button>
+  <div class="row" style="margin-top:10px"><button class="btn ghost" data-epdf="1" style="flex:1">PDF ansehen</button>${N.f.mail?'<button class="btn ghost" data-nonly="1" style="flex:1">Nur als erledigt markieren (ohne Mail)</button>':''}</div>
+  ${N.f.mail&&!C.chef?'<p class="muted" style="text-align:center">Der Bericht geht zuerst zur Freigabe, danach an die Verwaltung.</p>':''}`}
+function vPruefE(){if(P.vorher===undefined){P.vorher=null;loadVorher(P).then(()=>view==='pruefen'&&render())}
+  $('view').innerHTML=`${erledigtHead(P,` · Bericht von <b>${esc(P.melder||'?')}</b>`)}${erledigtFields(P,'p')}
+  <button class="btn p big" data-peok="1">${IC.ok} ${P.f.mail?'Freigeben &amp; an Verwaltung senden':'Als erledigt speichern'}</button>
+  <div class="row" style="margin-top:10px"><button class="btn ghost" data-epdf="1" style="flex:1">PDF ansehen</button><button class="btn danger" data-peno="1" style="flex:1">Ablehnen</button></div>`}
+const fileNameE=E=>{const fr=E.f.lang==='fr',d=(E.f.am||'').slice(0,10)||new Date().toLocaleDateString('sv');const o=(E.e.liegenschaft||'Objekt').replace(/[^\wäöüÄÖÜ.-]+/g,'_').slice(0,40);return `${fr?'Rapport_intervention':'Erledigt'}_${o}_${d}.pdf`};
+function buildPdfE(E){
+  const {jsPDF}=window.jspdf,fr=E.f.lang==='fr',t=(de,f)=>fr?f:de;const doc=new jsPDF({unit:'mm',format:'a4'});
+  const W=210,M=16,CW=W-2*M;let y=M;const ink=[27,42,23],mut=[93,107,88],grn=[78,138,39];
+  const need=h=>{if(y+h>278){doc.addPage();y=M}};
+  const txt=(s,x,yy,o={})=>{doc.setFont('helvetica',o.b?'bold':'normal');doc.setFontSize(o.s||10);doc.setTextColor(...(o.c||ink));doc.text(String(s),x,yy,o.a?{align:o.a}:undefined)};
+  const wrap=(s,w,sz=10)=>{doc.setFontSize(sz);return doc.splitTextToSize(String(s||''),w)};
+  const h2=s=>{need(12);y+=3;doc.setFillColor(237,245,230);doc.rect(M,y-4.8,CW,7.5,'F');txt(s,M+2,y,{b:1,s:11});y+=7};
+  const grid=fs=>{const gap=6,cw=(CW-gap)/2,maxH=90;let col=0,rowH=0;fs.forEach(f=>{let w=cw,h=w*f.h/f.w;if(h>maxH){h=maxH;w=h*f.w/f.h}if(col===0)need(h+2);try{doc.addImage(f.src,'JPEG',M+col*(cw+gap)+(cw-w)/2,y,w,h)}catch(_){}rowH=Math.max(rowH,h);col++;if(col===2){col=0;y+=rowH+gap;rowH=0}});if(col)y+=rowH+gap};
+  let lh=0;if(E.e.verwLogo){try{const p=doc.getImageProperties(E.e.verwLogo);const sc=Math.min(52/p.width,20/p.height);doc.addImage(E.e.verwLogo,p.fileType||'PNG',W-M-p.width*sc,y-2,p.width*sc,p.height*sc);lh=p.height*sc}catch(_){}}
+  let ty=y;if(RINO){try{doc.addImage(RINO,'PNG',M,y-2,46,46*73/387);ty=y+11}catch(_){}}
+  txt(t('Erledigt-Bericht',"Rapport d'intervention"),M,ty+5,{b:1,s:18});txt(Tr(E.e.kategorie||'',fr),M,ty+11,{s:11,c:mut});y=Math.max(ty+19,y+lh+4);
+  [[t('Verwaltung','Gérance'),E.e.verwaltung],[t('Liegenschaft','Immeuble'),E.e.liegenschaft],[t('Ort im Objekt','Emplacement'),trOrt(E.e.bereich,fr)],[t('Art','Type'),Tr(E.e.kategorie,fr)],
+   [t('Gemeldet am','Signalé le'),fmtDT(E.e.gesendet,fr)],[t('Erledigt am','Réglé le'),fmtDT(E.f.am,fr)],[t('Erledigt von','Réglé par'),[E.melder,'Rino-Nettoyage Sàrl'].filter(Boolean).join(', ')]]
+   .forEach(([k,v])=>{if(!v)return;const l=wrap(v,CW-48);need(l.length*4.8+1);txt(k,M,y,{c:mut});doc.setFont('helvetica','normal');doc.setTextColor(...ink);doc.text(l,M+48,y);y+=l.length*4.8+1});
+  if(E.f.notiz){h2(t('Ausgeführt','Travaux effectués'));wrap(E.f.notiz,CW,10.5).forEach(s=>{need(5);doc.setFont('helvetica','normal');doc.setFontSize(10.5);doc.setTextColor(...ink);doc.text(s,M,y);y+=5});y+=1}
+  if(E.vorher?.length&&E.fotos?.length){ // nebeneinander: links vorher, rechts nachher
+    h2(t('Fotos vorher und nachher','Photos avant et après'));const gap=6,cw=(CW-gap)/2,maxH=95,n=Math.max(E.vorher.length,E.fotos.length);
+    for(let i=0;i<n;i++){const pair=[E.vorher[i],E.fotos[i]],hs=pair.map(f=>f?Math.min(cw*f.h/f.w,maxH):0),rowH=Math.max(...hs);need(rowH+8);
+      [t('Vorher','Avant'),t('Nachher','Après')].forEach((l,c)=>{if(!pair[c])return;txt(l,M+c*(cw+gap),y+3,{b:1,s:9,c:c?grn:[227,90,0]})});y+=5;
+      pair.forEach((f,c)=>{if(!f)return;const h=hs[c],w=h*f.w/f.h;try{doc.addImage(f.src,'JPEG',M+c*(cw+gap)+(cw-w)/2,y,w,h)}catch(_){}});y+=rowH+gap}}
+  else{if(E.vorher?.length){h2(t('Vorher','Avant'));grid(E.vorher)}
+  if(E.fotos?.length){h2(t('Nachher','Après'));grid(E.fotos)}}
+  const pc=doc.getNumberOfPages();for(let i=1;i<=pc;i++){doc.setPage(i);doc.setDrawColor(...grn);doc.setLineWidth(.4);doc.line(M,286.5,W-M,286.5);txt('Rino Nettoyage Sàrl · Freiestrasse 19 · 2502 Biel/Bienne · 032 852 06 06 · info@rino-nettoyage.ch',M,290,{s:7,c:mut});txt(`${E.e.liegenschaft||''} · ${Tr(E.e.kategorie||'',fr)}`,M,293.5,{s:7,c:mut});txt(`${t('Seite','Page')} ${i}/${pc}`,W-M,293.5,{s:7,c:mut,a:'right'})}
+  return doc}
+function showPdfE(E){try{const b=buildPdfE(E).output('blob');const u=URL.createObjectURL(b);if(!window.open(u,'_blank'))blobDownload(b,fileNameE(E))}catch(err){ask('PDF-Fehler',err.message,['OK'],'err')}}
+function subjectE(E){const fr=E.f.lang==='fr';return fr?`Réglé : Signalement ${E.e.liegenschaft} : ${Tr(E.e.kategorie,true)}`:`Erledigt: Meldung ${E.e.liegenschaft}: ${E.e.kategorie}`}
+function mailTextE(E){const fr=E.f.lang==='fr',ort=trOrt(E.e.bereich,fr);
+  if(fr)return `Bonjour\n\nNous vous informons que notre signalement du ${fmtDay(E.e.gesendet)} a été traité.\n\nImmeuble : ${E.e.liegenschaft}\nType : ${Tr(E.e.kategorie,true)}\n${ort?'Emplacement : '+ort+'\n':''}Réglé le : ${fmtDT(E.f.am,true)}\n${E.f.notiz?'\n'+E.f.notiz+'\n':''}\nVous trouverez les photos avant et après dans le PDF ci-joint.\n\nMeilleures salutations\n${sigTxt()}`;
+  return `Guten Tag\n\nGerne teilen wir Ihnen mit, dass unsere Meldung vom ${fmtDay(E.e.gesendet)} erledigt ist.\n\nLiegenschaft: ${E.e.liegenschaft}\nArt: ${E.e.kategorie}\n${ort?'Ort: '+ort+'\n':''}Erledigt am: ${fmtDT(E.f.am)}\n${E.f.notiz?'\n'+E.f.notiz+'\n':''}\nIm angehängten PDF finden Sie die Fotos vorher und nachher.\n\nFreundliche Grüsse\n${sigTxt()}`}
+async function nachherNurMarkieren(){const E=N;if(!E)return;if(!await stChange(o=>{o[E.ref]={...(o[E.ref]||{}),s:'erledigt',am:E.f.am||nowLocal(),von:E.melder,notiz:E.f.notiz||''};return o}))return;N=null;toast('Als erledigt markiert');go('archiv')}
+async function nachherSenden(E){
+  if(!E)return;if(!E.fotos.length&&!E.f.notiz)return ask('Noch nicht vollständig','Bitte ein Nachher-Foto machen oder kurz beschreiben, was gemacht wurde.',['OK'],'err');
+  if(!C.mitarbeiter){openSet();return toast('Bitte zuerst deinen Namen eintragen')}
+  if(!tok())return ask('Versand-Zugang fehlt','Bitte unter Menü → Einstellungen den Versand-Zugang eintragen.',['OK'],'err');
+  if(!E.f.mail)return nachherNurMarkieren();
+  if(C.chef)return erledigtFertig(E,true);
+  ask('Wird gesendet …','Der Bericht wird zur Freigabe abgelegt …',[]);
+  try{const {vorher,...rest}=E;await ghPut(`freigabe/${E.id}.json`,b64utf8(JSON.stringify({...rest,erstellt:new Date().toISOString()})),`Erledigt-Bericht zur Freigabe: ${E.e.liegenschaft}`);
+    N=null;FG=null;ask('Zur Freigabe gesendet ✓','Der Erledigt-Bericht liegt jetzt unter «Freigaben». Nach der Freigabe geht er an die Verwaltung.',[['OK',()=>{$('dQ').close();go('archiv')}]],'good')}catch(err){ask('Senden fehlgeschlagen',err.message,['OK'],'err')}
+}
+async function erledigtFertig(E,direkt){
+  if(!E)return;if(E.vorher===null)return toast('Vorher-Fotos werden noch geladen …');
+  const at=new Date().toISOString(),st={s:'erledigt',am:E.f.am||nowLocal(),von:E.melder||C.mitarbeiter||'',notiz:E.f.notiz||'',bestaetigt:C.mitarbeiter||''};
+  if(E.f.mail){
+    const to=(E.e.to||[]).filter(Boolean),cc=emails(C.kopie).filter(x=>!to.map(t=>t.toLowerCase()).includes(x.toLowerCase()));
+    if(!to.length)return ask('Keine Empfänger','Für diese Meldung ist keine E-Mail-Adresse der Verwaltung gespeichert.',['OK'],'err');
+    const rcp=`An: ${to.join(', ')}${cc.length?'\nKopie: '+cc.join(', '):''}`;
+    if(!direkt&&!await ask('Freigeben und senden?','Der Erledigt-Bericht geht jetzt an die Verwaltung.\n'+rcp,['Abbrechen','Freigeben & senden']))return;
+    ask('Wird gesendet …','Der Bericht wird archiviert …\n'+rcp,[]);
+    try{const doc=buildPdfE(E),{ym}=stamp(),name=fileNameE(E),pdf=`archiv/${APP}/${ym}/${E.ref}_${name}`;
+      await ghPut(pdf,doc.output('datauristring').split(',')[1],`Erledigt-Bericht ${E.e.liegenschaft}`);
+      await ghPut(`versand/${E.ref}_erledigt.json`,b64utf8(JSON.stringify({app:'meldung-erledigt',archiv:false,erstellt:at,to,cc,subject:subjectE(E),body:mailTextE(E),pdf,filename:name},null,2)),`Versand Erledigt-Bericht ${E.e.liegenschaft}`);
+      st.pdf=pdf}catch(err){return ask('Versand fehlgeschlagen',err.message,['OK'],'err')}
+  }
+  await stChange(o=>{o[E.ref]={...(o[E.ref]||{}),...st};return o});
+  if(E._path){const {fotos,vorher,_sha,_path,...rest}=E;try{await ghPut(`freigabe/erledigt/${E.id}.json`,b64utf8(JSON.stringify({...rest,status:'freigegeben',pdf:st.pdf||''},null,1)),'Erledigt-Bericht freigegeben')}catch(_){}try{await ghDel(_path,_sha,'Erledigt-Bericht freigegeben')}catch(_){}FG=(FG||[]).filter(x=>x.id!==E.id);P=null}
+  else N=null;
+  ask(E.f.mail?'Wird versendet ✓':'Gespeichert ✓',E.f.mail?'Der Erledigt-Bericht geht in etwa 1 Minute an die Verwaltung. Die Meldung ist im Archiv als erledigt markiert.':'Die Meldung ist im Archiv als erledigt markiert.',[['Schliessen',()=>{$('dQ').close();go(E._path?'freigabe':'archiv')}]],'good');
+}
+
+// ---------- Meine Meldungen (pro Gerät) ----------
+const KM='rino_mel_mine';let MINE=[],MS={},MINEOPEN=false;
+try{MINE=JSON.parse(localStorage.getItem(KM))||[]}catch(_){}
+function addMine({id,f,status}){MINE=[{id,at:new Date().toISOString(),lg:f.liegenschaft||'',kat:f.kategorie||'',direkt:status==='gesendet'},...MINE.filter(x=>x.id!==id)].slice(0,30);try{localStorage.setItem(KM,JSON.stringify(MINE))}catch(_){}MS[id]={s:status||'wartet'}}
+async function loadMine(){if(!MINE.length||!tok())return;
+  const names=async p=>{try{const r=await gh(p);return r.ok?new Set((await r.json()).map(x=>x.name.replace(/\.json$/,''))):new Set()}catch(_){return new Set()}};
+  const [offen,ok,no]=await Promise.all([names('freigabe'),names('freigabe/erledigt'),names('freigabe/abgelehnt'),loadST()]);
+  for(const m of MINE.slice(0,10)){let s=m.direkt?'gesendet':'unbekannt',grund='';
+    if(offen.has(m.id))s='wartet';else if(ok.has(m.id))s='gesendet';else if(no.has(m.id)){s='abgelehnt';try{const r=await gh(`freigabe/abgelehnt/${m.id}.json`,{headers:{Accept:'application/vnd.github.raw'}});if(r.ok)grund=((await r.json()).grund||'').trim()}catch(_){}}
+    if(ST[m.id]?.s==='erledigt')s='erledigt';MS[m.id]={s,grund}}
+  if(view==='start'&&!document.activeElement?.matches('input,textarea'))render()}
+function mineHtml(){if(!MINE.length)return '';const P_={wartet:['tq','wartet auf Freigabe'],gesendet:['ok','an Verwaltung gesendet'],abgelehnt:['','abgelehnt'],erledigt:['ok','erledigt ✓'],unbekannt:['tq','…']};
+  const l=MINEOPEN?MINE.slice(0,10):MINE.slice(0,3);
+  return `<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Meine Meldungen</h2>${MINE.length>3?`<button class="btn ghost" data-mine="1" style="min-height:40px">${MINEOPEN?'Weniger':'Alle anzeigen'}</button>`:''}</div>
+   ${l.map(m=>{const st=MS[m.id]||{s:'unbekannt'},[c,t]=P_[st.s]||P_.unbekannt;return `<div class="vrow" style="flex-wrap:wrap"><div style="flex:1;min-width:180px"><b>${esc(m.kat)}</b> <span class="pill ${c}">${t}</span><div class="muted">${esc(m.lg)} · ${esc(fmtDay(m.at))}</div>${st.grund?`<div class="muted" style="color:var(--bad)">Grund: ${esc(st.grund)}</div>`:''}</div></div>`}).join('')}</div>`}
+
 // ---------- Events ----------
 // Entwurf (S) und Prüfen (P) teilen dieselben Bausteine; Präfix 'p' an den data-Attributen unterscheidet sie
-const tgt=pre=>pre?P:S;
+const tgt=pre=>pre==='p'?P:pre==='n'?N:S;
 const persist=pre=>{if(!pre)save()};
 document.addEventListener('input',e=>{const t=e.target,d=t.dataset;
-  for(const pre of ['','p']){const f=d[pre+'f'];if(f!==undefined){const D=tgt(pre);if(!D)return;D.f[f]=t.value;persist(pre);if(!pre&&f==='liegenschaft'){$('sub').textContent=[S.f.liegenschaft,curV()?.name].filter(Boolean).join(' · ');tabNums()}return}}
+  for(const pre of ['','p','n']){const f=d[pre+'f'];if(f!==undefined){const D=tgt(pre);if(!D)return;D.f[f]=t.value;persist(pre);if(!pre&&f==='liegenschaft'){$('sub').textContent=[S.f.liegenschaft,curV()?.name].filter(Boolean).join(' · ');tabNums()}return}}
   if(t.id==='aq'){AQ=t.value;const p=t.selectionStart;vArchiv();const n=$('aq');n.focus();n.setSelectionRange(p,p)}
   else if(t.id==='vq'){window._vq=t.value;const p=t.selectionStart;vStart();const n=$('vq');n.focus();n.setSelectionRange(p,p)}});
 document.addEventListener('change',async e=>{const t=e.target,d=t.dataset;
-  for(const pre of ['','p']){
+  for(const pre of ['','p','n']){
     if(d[pre+'fadd']){const D=tgt(pre);if(!D)return;await addFotos(D,t.files);persist(pre);render();return}
-    if(d[pre+'chk']){const D=tgt(pre);D.f[d[pre+'chk']]=t.checked;persist(pre);t.closest('.dring')?.classList.toggle('on',t.checked);return}}});
+    if(d[pre+'chk']){const D=tgt(pre);D.f[d[pre+'chk']]=t.checked;persist(pre);t.closest('.dring')?.classList.toggle('on',t.checked);if(d[pre+'chk']==='mail')render();return}}});
 document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.home){save();location.href='../';return}
-  for(const pre of ['','p']){const D=tgt(pre);if(!D)continue;
+  for(const pre of ['','p','n']){const D=tgt(pre);if(!D)continue;
     if(d[pre+'kat']){D.f.kategorie=d[pre+'kat'];if(D.f.kategorie==='Unerlaubte Deponie'&&!D.f.bereich)D.f.bereich='Containerplatz';persist(pre);render();return}
     if(d[pre+'ber']){D.f.bereich=D.f.bereich===d[pre+'ber']?'':d[pre+'ber'];persist(pre);render();return}
     if(d[pre+'fdel']!==undefined){D.fotos.splice(+d[pre+'fdel'],1);persist(pre);render();return}
@@ -517,6 +664,16 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
   else if(d.ppdf){if(P)showPdf({...P,freigabe:{von:C.mitarbeiter,at:new Date().toISOString()}})}
   else if(d.apdf){openArchPdf(d.apdf,b)}
   else if(d.af!==undefined){AF=d.af;vArchiv()}
+  else if(d.as!==undefined){AS=d.as;vArchiv()}
+  else if(d.ndone)openNachher(d.ndone);
+  else if(d.erin)erinnern(d.erin);
+  else if(d.reopen){if(await ask('Wieder öffnen?','Die Meldung gilt danach wieder als offen.',['Abbrechen','Wieder öffnen'])){await stChange(o=>{delete o[d.reopen];return o});vArchiv()}}
+  else if(d.nsend)nachherSenden(N);
+  else if(d.nonly)nachherNurMarkieren();
+  else if(d.peok)erledigtFertig(P);
+  else if(d.peno)reject();
+  else if(d.epdf){const E=view==='nachher'?N:P;if(E)showPdfE(E)}
+  else if(d.mine){MINEOPEN=!MINEOPEN;render()}
   else if(d.vnew)openV();
   else if(d.vedit)openV(d.vedit);
   else if(d.m){$('menu').classList.remove('open');
@@ -528,7 +685,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
 function openSet(){['mitarbeiter','kopie','freigabeMail','token'].forEach(k=>$('c_'+k).value=C[k]||'');$('c_chef').checked=!!C.chef;$('dS').showModal()}
 $('bMenu').onclick=e=>{e.stopPropagation();$('menu').classList.toggle('open')};
 document.addEventListener('click',e=>{if(!e.target.closest('#menu,#bMenu'))$('menu').classList.remove('open')},true);
-$('bBack').onclick=()=>go(view==='pruefen'?'freigabe':'start');
+$('bBack').onclick=()=>go(view==='pruefen'?'freigabe':view==='nachher'?'archiv':'start');
 $('sX').onclick=()=>$('dS').close();
 $('sForm').onsubmit=e=>{e.preventDefault();['mitarbeiter','kopie','freigabeMail','token'].forEach(k=>C[k]=$('c_'+k).value.trim());C.chef=$('c_chef').checked;C.token=(C.token.match(/(github_pat_|ghp_)[A-Za-z0-9_]+/)||[C.token.replace(/[^A-Za-z0-9_]/g,'')])[0];saveCfg();$('dS').close();vLoad();FG=null;ARCH=null;render();toast('Gespeichert')};
 
@@ -537,7 +694,7 @@ if(S.sent){S=fresh();save()} // gesendete Meldung nicht wieder öffnen
 function route(){const h=location.hash.slice(1);if($('dQ').open)$('dQ').close();
   if(h.startsWith('freigabe/'))openPruef(decodeURIComponent(h.slice(9)));else if(h==='freigabe'){FG=null;go('freigabe')}else if(h==='archiv'){ARCH=null;go('archiv')}else go('start')}
 addEventListener('hashchange',route);route();
-vLoad().then(()=>{if(tok()){loadArch().then(()=>{if(view==='start'&&!document.activeElement?.matches('input,textarea'))render()});if(!FG)loadFG().then(()=>tabNums())}});
+vLoad().then(()=>{if(tok()){loadMine();loadArch().then(()=>{if(view==='start'&&!document.activeElement?.matches('input,textarea'))render()});if(!FG)loadFG().then(()=>tabNums())}});
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(()=>{});
 }
 </script>
