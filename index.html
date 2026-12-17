@@ -15,7 +15,14 @@ header{background:#fff;border-bottom:4px solid #4e8a27;padding:22px 20px}
 header img{height:44px;display:block;margin-bottom:12px}
 h1{margin:0;font:700 28px/1.15 Lora,Georgia,serif}
 header p{margin:6px 0 0;color:#5d6b58}
-main{max-width:900px;margin:0 auto;padding:20px;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
+main{max-width:900px;margin:0 auto;padding:8px 20px 30px}
+section{margin-top:18px}
+a.app>div{min-width:0}
+@media(min-width:700px){.grid a.app{flex-direction:column;align-items:flex-start;min-height:150px}}
+section h2{font:700 21px/1.2 Lora,Georgia,serif;margin:0}
+.sub{margin:2px 0 10px;color:var(--mut);font-size:14.5px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(195px,1fr));gap:12px}
+.hw{max-width:860px;margin:0 auto}
 a.app{display:flex;gap:14px;align-items:center;padding:18px;background:var(--card);border:1px solid var(--line);border-radius:14px;color:inherit;text-decoration:none;min-height:96px}
 a.app:focus-visible{outline:3px solid #68ccd1}
 a.app img{width:56px;height:56px;border-radius:12px}
@@ -25,17 +32,25 @@ a.app span{color:var(--mut);font-size:14px}
 </style>
 </head>
 <body>
-<header><img src="lib/rino-logo.png" alt="Rino Nettoyage"><h1>Unsere Apps</h1><p>Protokolle ausfüllen, unterschreiben lassen, automatisch versenden.</p></header>
+<header><div class="hw"><img src="lib/rino-logo.png" alt="Rino Nettoyage"><h1>Unsere Apps</h1><p>Protokolle ausfüllen, unterschreiben lassen, automatisch versenden.</p></div></header>
 <main>
-  <a class="app" href="abnahme/"><img src="abnahme/icon-192.png" alt=""><div><b>Wohnungsabnahme</b><span>Mängelliste Ein- und Auszug</span><span id="draft" style="display:block;color:#e35a00;font-weight:600"></span></div></a>
-  <a class="app" href="abnahme/#archiv"><div style="width:56px;height:56px;border-radius:12px;background:#edf5e6;display:grid;place-items:center;flex:none"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#4e8a27" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9M10 13h4"/></svg></div><div><b>Archiv Abnahmen</b><span>Alle Protokolle nach Verwaltung und Liegenschaft</span></div></a>
-  <a class="app" href="schluessel/"><img src="schluessel/icon-192.png" alt=""><div><b>Schlüsselquittung</b><span>Schlüssel abgeben und zurücknehmen</span><span id="draftK" style="display:block;color:#e35a00;font-weight:600"></span></div></a>
-  <a class="app" href="schluessel/#archiv"><div style="width:56px;height:56px;border-radius:12px;background:#e3f6f7;display:grid;place-items:center;flex:none"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#1f7f85" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="9" r="5"/><path d="M11.5 12.5L20 21M16 17l2-2M18.5 19.5l2-2"/></svg></div><div><b>Schlüssel-Archiv</b><span>Wer hat welche Schlüssel?</span></div></a>
-  <a class="app" href="meldung/"><img src="meldung/icon-192.png" alt=""><div><b>Meldung</b><span>Abweichung im Objekt melden, mit Foto</span><span id="draftM" style="display:block;color:#e35a00;font-weight:600"></span></div></a>
-  <a class="app" href="meldung/#offen"><div style="width:56px;height:56px;border-radius:12px;background:#fff1e7;display:grid;place-items:center;flex:none"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#e35a00" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><div><b>Offene Meldungen</b><span>Was noch erledigt werden muss</span><span id="offN" style="display:block;color:#e35a00;font-weight:600"></span></div></a>
-  <a class="app" href="meldung/#archiv"><div style="width:56px;height:56px;border-radius:12px;background:#fff1e7;display:grid;place-items:center;flex:none"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#e35a00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9M10 13h4"/></svg></div><div><b>Archiv Meldungen</b><span>Alle Meldungen, auch erledigte</span></div></a>
-  <a class="app" href="meldung/#freigabe"><div style="width:56px;height:56px;border-radius:12px;background:#fff1e7;display:grid;place-items:center;flex:none"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#e35a00" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></div><div><b>Freigaben</b><span>Meldungen prüfen und an die Verwaltung senden</span><span id="fgN" style="display:block;color:#e35a00;font-weight:600"></span></div></a>
+  <section><h2>Meldungen</h2><p class="sub">Abweichungen im Objekt melden, freigeben und nachverfolgen</p><div class="grid">
+  <a class="app" href="meldung/"><img src="meldung/icon-192.png" alt=""><div><b>Neue Meldung</b><span>Mit Foto, z.B. Sperrgut beim Container</span><span id="draftM" style="display:block;color:#e35a00;font-weight:600"></span></div></a>
+  <a class="app" href="meldung/#offen"><div style="width:56px;height:56px;border-radius:12px;background:#fff1e7;display:grid;place-items:center;flex:none"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#e35a00" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><div><b>Offen</b><span>Was noch erledigt werden muss</span><span id="offN" style="display:block;color:#e35a00;font-weight:600"></span></div></a>
+  <a class="app" href="meldung/#freigabe"><div style="width:56px;height:56px;border-radius:12px;background:#fff1e7;display:grid;place-items:center;flex:none"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#e35a00" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></div><div><b>Freigaben</b><span>Prüfen und an die Verwaltung senden</span><span id="fgN" style="display:block;color:#e35a00;font-weight:600"></span></div></a>
+  <a class="app" href="meldung/#archiv"><div style="width:56px;height:56px;border-radius:12px;background:#fff1e7;display:grid;place-items:center;flex:none"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#e35a00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9M10 13h4"/></svg></div><div><b>Archiv</b><span>Alle Meldungen, auch erledigte</span></div></a>
+  </div></section>
+  <section><h2>Wohnungsabnahme</h2><p class="sub">Ein- und Auszug mit Mängelliste</p><div class="grid">
+  <a class="app" href="abnahme/"><img src="abnahme/icon-192.png" alt=""><div><b>Neues Protokoll</b><span>Mängelliste Ein- und Auszug</span><span id="draft" style="display:block;color:#e35a00;font-weight:600"></span></div></a>
+  <a class="app" href="abnahme/#archiv"><div style="width:56px;height:56px;border-radius:12px;background:#edf5e6;display:grid;place-items:center;flex:none"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#4e8a27" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9M10 13h4"/></svg></div><div><b>Archiv</b><span>Alle Protokolle nach Verwaltung und Liegenschaft</span></div></a>
+  </div></section>
+  <section><h2>Schlüssel</h2><p class="sub">Schlüssel abgeben, zurücknehmen und den Überblick behalten</p><div class="grid">
+  <a class="app" href="schluessel/"><img src="schluessel/icon-192.png" alt=""><div><b>Neue Quittung</b><span>Schlüssel abgeben oder zurücknehmen</span><span id="draftK" style="display:block;color:#e35a00;font-weight:600"></span></div></a>
+  <a class="app" href="schluessel/#archiv"><div style="width:56px;height:56px;border-radius:12px;background:#e3f6f7;display:grid;place-items:center;flex:none"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#1f7f85" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="9" r="5"/><path d="M11.5 12.5L20 21M16 17l2-2M18.5 19.5l2-2"/></svg></div><div><b>Archiv</b><span>Wer hat welche Schlüssel?</span></div></a>
+  </div></section>
+  <section><h2>Demnächst</h2><p class="sub"></p><div class="grid">
   <div class="app bald" style="display:flex;padding:18px;border:1px dashed var(--line);border-radius:14px;min-height:96px;align-items:center"><div><b>Tätigkeitsprotokoll</b><span style="display:block;color:var(--mut);font-size:14px">folgt</span></div></div>
+  </div></section>
 </main>
 <script>try{const d=JSON.parse(localStorage.getItem('rino_wap_v1'));if(d&&d.f&&d.f.objekt&&!d.sent)document.getElementById('draft').textContent='In Arbeit: '+d.f.objekt}catch(e){}
 try{const d=JSON.parse(localStorage.getItem('rino_key_v1'));if(d&&d.f&&d.f.liegenschaft&&!d.sent)document.getElementById('draftK').textContent='In Arbeit: '+d.f.liegenschaft}catch(e){}
