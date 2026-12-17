@@ -212,6 +212,17 @@ const ZAEHLER=[['el1','Elektr. I'],['el2','Elektr. II'],['gas','Gas'],['wasser',
 const SIG=[['verm','VermieterIn, VerwalterIn'],['mieter','Mieter/Mieterin'],['experte','Experte/Expertin'],['firma','Rino-Nettoyage (Abnahme)']];
 
 
+// ---------- Französisch ----------
+const FR={'Backofen':'Four','Blech':'Plaque','Grill':'Gril','Rost':'Grille','Backofenzubehör':'Accessoires du four','Bad/Dusche/WC':'Bain/douche/WC','Badetuchstange':'Porte-linge','Balkon/Sitzplatz':'Balcon/terrasse','Balkon':'Balcon','Gurten':'Sangles','Sonnenstoren':'Stores solaires','Bastelraum':'Local de bricolage','Batterie':'Robinetterie','Beleuchtung':'Éclairage','Separates WC':'WC séparé','Korridor':'Corridor','Küche':'Cuisine','Boden':'Sol','Brause/Schlauch':'Douchette/flexible','Brief-/Milchkasten':'Boîte aux lettres/à lait','Decke':'Plafond','Diverses':'Divers','Dunstabzugshaube':'Hotte de ventilation','Eingangstüre':"Porte d'entrée",'Elektr./Schalter/Stecker':'Électr./interrupteurs/prises','Estrich':'Galetas','Fenster DV/IV':'Fenêtres DV/IV','Fenster':'Fenêtres','Fenstertüren':'Portes-fenêtres','Garage/Abstellplatz':'Garage/place de parc','Geschirrspüler':'Lave-vaisselle','Glashalter/Glas':'Porte-verre/verre','Gurten/Kurbel':'Sangles/manivelle','Gurten/Kurbeln':'Sangles/manivelles','Haustür':"Porte d'immeuble",'Heizkörper/-ventil':'Radiateur/vanne','Herd':'Cuisinière','Keller':'Cave','Hurde':'Claie','Klosett (Spülkasten, WC-Brille)':'WC (chasse d\'eau, lunette)','Kühlschrank/Tiefkühler':'Réfrigérateur/congélateur','Lavabo':'Lavabo','Lüftung':'Ventilation','Papierhalter':'Porte-papier','Plättli':'Carrelage','Rollläden':'Volets roulants','Schlafzimmer':'Chambre à coucher','Schloss/Schlüssel':'Serrure/clé','Schränke oben':'Armoires hautes','Schränke unten':'Armoires basses','Schüttstein/Chromstahl':'Évier/inox','Seifenhalter/Schale':'Porte-savon','Separater Nassraum':'Local sanitaire séparé','Simse':'Tablettes de fenêtre','Spiegel/-kasten':'Miroir/armoire à glace','TV-/Telefonanschluss':'Prise TV/téléphone','Tablare':'Tablars','Türe':'Porte','Türen':'Portes','Vorhangbrett':'Cache-rideaux','Vorhangbrett/-schienen':'Cache-rideaux/rails','Wandschränke':'Armoires murales','Wanne/Dusche':'Baignoire/douche','Waschküche':'Buanderie','Weiteres':'Autres','Wohnungstür':"Porte d'appartement",'Wohnzimmer':'Séjour','Wände':'Murs','Zimmer':'Chambre','Schlüssel (Anzahl)':'Clés (nombre)','(frei)':'(libre)',
+'Auszug':'Sortie','Einzug':'Entrée','Elektr. I':'Électr. I','Elektr. II':'Électr. II','Gas':'Gaz','Wasser':'Eau','Warmwasser':'Eau chaude','Heizöl':'Mazout',
+'VermieterIn, VerwalterIn':'Bailleur/gérance','Mieter/Mieterin':'Locataire','Experte/Expertin':'Expert/experte','Rino-Nettoyage (Abnahme)':'Rino-Nettoyage (état des lieux)','MieterIn':'Locataire','VermieterIn':'Bailleur'};
+const CHIP_FR={Kratzer:'rayure',Fleck:'tache',Loch:'trou',Riss:'fissure',Delle:'bosse',defekt:'défectueux',fehlt:'manquant',verschmutzt:'sale',Kalk:'calcaire',Schimmel:'moisissure','abgenützt':'usé',klein:'petit',mittel:'moyen',gross:'grand'};
+const isFR=()=>S.f.lang==='fr';
+const T=s=>{if(!isFR()||s==null)return s;s=String(s);if(FR[s])return FR[s];const i=s.indexOf(': ');if(i>0)return T(s.slice(0,i))+': '+T(s.slice(i+2));return s};
+const TN=s=>isFR()?String(s||'').replace(/[A-Za-zÄÖÜäöüß]+/g,w=>CHIP_FR[w]??w):s;
+const roomNameL=r=>{const p=S.r['n_'+r.id];return r.edit&&isFR()?T(r.name)+(p?' '+p:''):T(roomName(r))};
+const fmtDTL=v=>{if(!v)return'';const d=new Date(v);return isNaN(d)?v:d.toLocaleString(isFR()?'fr-CH':'de-CH',{dateStyle:'medium',timeStyle:'short'})};
+
 // ---------- State ----------
 const nowLocal=()=>{const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,16)};
 const fresh=()=>({id:Date.now().toString(36),f:{art:'Auszug',datum:nowLocal()},z:{},r:{},it:{},sig1:{},sig2:{},beh:[],fotos:[],sent:null});
@@ -233,7 +244,7 @@ function roomStat(r){let ok=0,m=0;const vis=visItems(r);vis.forEach(([n])=>{cons
 function visItems(r){let shownBlank=0;return r.items.filter(([n,l])=>{if(!isBlank(l))return true;const o=S.it[n];if(o?.s||o?.label)return true;return (S.r['x_'+r.id]||0)>shownBlank++})}
 const fmtDT=v=>{if(!v)return'';const d=new Date(v);return isNaN(d)?v:d.toLocaleString('de-CH',{dateStyle:'medium',timeStyle:'short'})};
 const fmtD=v=>{if(!v)return'';const [y,m,d]=v.split('-');return d?`${d}.${m}.${y}`:v};
-const fileName=()=>{const d=(S.f.datum||'').slice(0,10)||new Date().toLocaleDateString('sv');const o=(S.f.objekt||'Objekt').replace(/[^\wäöüÄÖÜ.-]+/g,'_').slice(0,40);return `Wohnungsabnahme_${S.f.art||''}_${o}_${d}.pdf`};
+const fileName=()=>{const d=(S.f.datum||'').slice(0,10)||new Date().toLocaleDateString('sv');const o=(S.f.objekt||'Objekt').replace(/[^\wäöüÄÖÜ.-]+/g,'_').slice(0,40);return isFR()?`Etat_des_lieux_${T(S.f.art||'')}_${o}_${d}.pdf`:`Wohnungsabnahme_${S.f.art||''}_${o}_${d}.pdf`};
 const emails=s=>String(s||'').split(/[,;\s]+/).map(x=>x.trim()).filter(x=>/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x));
 const curV=()=>V.list.find(v=>v.id===S.f.verwId);
 const initials=s=>String(s||'?').split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0].toUpperCase()).join('');
@@ -361,6 +372,7 @@ function vEnd(){
    <div class="g" style="grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))">${SIG.slice(0,2).map(([k,l])=>sigHtml('1',k,l)).join('')}</div>
    <details style="margin-top:10px" ${S.sig1.experte?.img||S.sig1.firma?.img?'open':''}><summary>Weitere Unterschriften (Experte, Rino-Nettoyage)</summary><div class="g" style="grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));margin-top:8px">${SIG.slice(2).map(([k,l])=>sigHtml('1',k,l)).join('')}</div></details></div>
   ${S.f.behSign&&df.length?`<div class="card"><h2>Unterschriften Kostenübernahme</h2><div style="margin-bottom:12px">${fld('ort2','Ort/Datum')}</div><div class="g" style="grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))">${SIG.slice(0,2).map(([k,l])=>sigHtml('2',k,l)).join('')}</div></div>`:''}
+  <div class="card"><h2>Sprache für PDF und E-Mail</h2><div class="seg">${[['de','Deutsch'],['fr','Français']].map(([k,l])=>`<button data-lang="${k}" class="${(S.f.lang||'de')===k?'on':''}">${l}</button>`).join('')}</div></div>
   <button class="btn p big" id="bSend">${IC.send} Abschliessen &amp; senden</button>
   <button class="btn ghost big" data-m="pdf" style="margin-top:10px">PDF ansehen</button>`;
   requestAnimationFrame(()=>document.querySelectorAll('canvas[data-sig]').forEach(initSig));
@@ -437,7 +449,7 @@ async function vChange(fn){
 
 // ---------- PDF ----------
 function buildPdf(){
-  const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:'mm',format:'a4'});
+  const {jsPDF}=window.jspdf;const t=(de,fr)=>isFR()?fr:de;const doc=new jsPDF({unit:'mm',format:'a4'});
   const W=210,M=14,CW=W-2*M;let y=M;
   const ink=[27,42,23],mut=[93,107,88],red=[227,90,0],grn=[78,138,39];
   const need=h=>{if(y+h>284-6){doc.addPage();y=M}};
@@ -447,52 +459,52 @@ function buildPdf(){
   // Kopf
   let lh=0;if(S.f.verwLogo){try{const p=doc.getImageProperties(S.f.verwLogo);const mw=52,mh=20,sc=Math.min(mw/p.width,mh/p.height);const w=p.width*sc,h=p.height*sc;doc.addImage(S.f.verwLogo,p.fileType||'PNG',W-M-w,y-2,w,h);lh=h}catch(_){}}
   let ty=y;if(RINO){try{doc.addImage(RINO,'PNG',M,y-2,46,46*73/387);ty=y+11}catch(_){}}
-  txt('Wohnungsabnahmeprotokoll',M,ty+4,{b:1,s:16});txt('Mängelliste · '+(S.f.verwaltung||''),M,ty+9.5,{s:10,c:mut});y=Math.max(ty+15,y+lh+2);
-  txt(`${S.f.art||''} · ${fmtDT(S.f.datum)}`,M,y,{s:10,c:mut});y+=6;
-  const kv=[['Mietobjekt, Stockwerk',S.f.objekt],['Ein-/ausziehende(r) MieterIn',S.f.mieter],['– neue Adresse',S.f.neueAdresse],['– vertreten durch',S.f.mieterVertr],['– E-Mail',S.f.mieterMail],['VermieterIn/Verwaltung',S.f.verwaltung],['– Telefon, E-Mail',[S.f.verwTel,S.f.verwMail].filter(Boolean).join(', ')],['– vertreten durch',S.f.verwVertr],['Letztes Abnahmeprotokoll',fmtD(S.f.letztes)],['Nachfolgende(r) MieterIn',S.f.nachfolger],['Protokoll erstellt durch',[C.mitarbeiter,C.firma].filter(Boolean).join(', ')]];
+  txt(t('Wohnungsabnahmeprotokoll',"Procès-verbal d'état des lieux"),M,ty+4,{b:1,s:16});txt(t('Mängelliste · ','Liste des défauts · ')+(S.f.verwaltung||''),M,ty+9.5,{s:10,c:mut});y=Math.max(ty+15,y+lh+2);
+  txt(`${T(S.f.art||'')} · ${fmtDTL(S.f.datum)}`,M,y,{s:10,c:mut});y+=6;
+  const kv=[[t('Mietobjekt, Stockwerk','Objet loué, étage'),S.f.objekt],[t('Ein-/ausziehende(r) MieterIn','Locataire entrant/sortant'),S.f.mieter],[t('– neue Adresse','– nouvelle adresse'),S.f.neueAdresse],[t('– vertreten durch','– représenté(e) par'),S.f.mieterVertr],['– E-Mail',S.f.mieterMail],[t('VermieterIn/Verwaltung','Bailleur/gérance'),S.f.verwaltung],[t('– Telefon, E-Mail','– téléphone, e-mail'),[S.f.verwTel,S.f.verwMail].filter(Boolean).join(', ')],[t('– vertreten durch','– représenté(e) par'),S.f.verwVertr],[t('Letztes Abnahmeprotokoll','Dernier état des lieux'),fmtD(S.f.letztes)],[t('Nachfolgende(r) MieterIn','Locataire suivant(e)'),S.f.nachfolger],[t('Protokoll erstellt durch','Procès-verbal établi par'),[C.mitarbeiter,C.firma].filter(Boolean).join(', ')]];
   kv.forEach(([k,v])=>{const l=wrap(v||'–',CW-58);need(l.length*4+1);txt(k,M,y,{c:mut});txt('',0,0);doc.setTextColor(...ink);doc.text(l,M+58,y);y+=l.length*4+0.8});
-  y+=2;txt('Zählerstände',M,y,{b:1,s:10});y+=5;
-  ZAEHLER.forEach(([k,l],i)=>{const cx=M+(i%3)*(CW/3);txt(l+':',cx,y,{c:mut});txt(S.z[k]||'–',cx+24,y);if(i%3===2)y+=5});
+  y+=2;txt(t('Zählerstände','Relevés des compteurs'),M,y,{b:1,s:10});y+=5;
+  ZAEHLER.forEach(([k,l],i)=>{const cx=M+(i%3)*(CW/3);txt(T(l)+':',cx,y,{c:mut});txt(S.z[k]||'–',cx+24,y);if(i%3===2)y+=5});
   // Zusammenfassung
   const df=defects();y+=2;
-  txt(`Festgestellte Mängel: ${df.length}`,M,y,{b:1,s:10,c:df.length?red:grn});y+=4;
+  txt(t('Festgestellte Mängel: ','Défauts constatés : ')+df.length,M,y,{b:1,s:10,c:df.length?red:grn});y+=4;
   // Räume
   ROOMS.forEach(r=>{
-    h2(roomName(r)+(S.r['off_'+r.id]?' – nicht vorhanden':''));
+    h2(roomNameL(r)+(S.r['off_'+r.id]?t(' – nicht vorhanden',' – inexistant'):''));
     if(S.r['off_'+r.id])return;
-    if(r.paint){const p=[['w','Wände'],['h','Holzwerk'],['b','Bodenbelag neu']].map(([k,l])=>(S.r['p_'+r.id+'_'+k]?'[x] ':'[ ] ')+l).join('   ');txt('Beim Einzug frisch gestrichen: '+p,M,y,{s:8,c:mut});y+=4.5}
+    if(r.paint){const p=[['w',t('Wände','Murs')],['h',t('Holzwerk','Boiseries')],['b',t('Bodenbelag neu','Sol neuf')]].map(([k,l])=>(S.r['p_'+r.id+'_'+k]?'[x] ':'[ ] ')+l).join('   ');txt(t('Beim Einzug frisch gestrichen: ',"Repeint à neuf à l'entrée : ")+p,M,y,{s:8,c:mut});y+=4.5}
     const its=r.items.filter(([n,l])=>!isBlank(l)||S.it[n]?.s||S.it[n]?.label),cols=3,cw=CW/cols,rows=Math.ceil(its.length/cols);
     for(let i=0;i<rows;i++){need(4.2);for(let c=0;c<cols;c++){const idx=c*rows+i,itm=its[idx];if(!itm)continue;const [n,l]=itm,o=S.it[n]||{},x=M+c*cw;
-      const st=o.s==='ok'?'OK':o.s==='m'?'MANGEL':'–';let lab=itemLabel(n,l);if(isKey(l))lab+=': '+(o.n||'?');
+      const st=o.s==='ok'?'OK':o.s==='m'?t('MANGEL','DÉFAUT'):'–';let lab=T(itemLabel(n,l));if(isKey(l))lab+=': '+(o.n||'?');
       txt(n+'.',x,y,{s:7.5,c:mut});doc.setFontSize(7.5);const ll=doc.splitTextToSize(lab,cw-24)[0];txt(ll,x+7,y,{s:7.5});txt(st,x+cw-3,y,{s:7.5,b:o.s==='m',c:o.s==='m'?red:o.s==='ok'?grn:mut,a:'right'})}y+=4}
     const rd=df.filter(x=>r.items.some(([n])=>n===x.n));
-    if(rd.length){y+=1;rd.forEach(x=>{const l=wrap(x.note||'(ohne Beschreibung)',CW-50,8.5);need(l.length*3.8+1.5);txt(`${x.n}. ${x.label}`,M,y,{b:1,s:8.5,c:red});doc.setFont('helvetica','normal');doc.setTextColor(...ink);doc.text(l,M+50,y);y+=l.length*3.8+1.2})}
+    if(rd.length){y+=1;rd.forEach(x=>{const l=wrap(TN(x.note)||t('(ohne Beschreibung)','(sans description)'),CW-50,8.5);need(l.length*3.8+1.5);txt(`${x.n}. ${T(x.label)}`,M,y,{b:1,s:8.5,c:red});doc.setFont('helvetica','normal');doc.setTextColor(...ink);doc.text(l,M+50,y);y+=l.length*3.8+1.2})}
   });
-  h2('Weitere Bemerkungen');{const l=wrap(S.f.bemerkungen||'–',CW,9);need(l.length*4.2);doc.setFont('helvetica','normal');doc.setTextColor(...ink);doc.text(l,M,y);y+=l.length*4.2+2}
-  txt(`Die Heiz- und Nebenkostenabrechnung wird bis ${fmtD(S.f.nkBis)||'_________'} erstellt.`,M,y);y+=6;
-  const sigBlock=(g,ort,intro)=>{const l=wrap(intro,CW,8.5);need(l.length*4+50);doc.setFont('helvetica','normal');doc.setTextColor(...ink);doc.text(l,M,y);y+=l.length*4+1;txt('Ort/Datum: '+(ort||''),M,y,{s:9});y+=3;
+  h2(t('Weitere Bemerkungen','Autres remarques'));{const l=wrap(S.f.bemerkungen||'–',CW,9);need(l.length*4.2);doc.setFont('helvetica','normal');doc.setTextColor(...ink);doc.text(l,M,y);y+=l.length*4.2+2}
+  txt(t(`Die Heiz- und Nebenkostenabrechnung wird bis ${fmtD(S.f.nkBis)||'_________'} erstellt.`,`Le décompte de chauffage et des frais accessoires sera établi d'ici au ${fmtD(S.f.nkBis)||'_________'}.`),M,y);y+=6;
+  const sigBlock=(g,ort,intro)=>{const l=wrap(intro,CW,8.5);need(l.length*4+50);doc.setFont('helvetica','normal');doc.setTextColor(...ink);doc.text(l,M,y);y+=l.length*4+1;txt(t('Ort/Datum: ','Lieu/date : ')+(ort||''),M,y,{s:9});y+=3;
     const used=SIG.filter(([k])=>S['sig'+g][k]?.img||S['sig'+g][k]?.name),list=used.length?used:SIG.slice(0,2),w=CW/list.length;
-    list.forEach(([k,l],i)=>{const o=S['sig'+g][k]||{},x=M+i*w;if(o.img)try{doc.addImage(o.img,'PNG',x,y,w-6,(w-6)*0.32)}catch(_){}doc.setDrawColor(...mut);doc.line(x,y+(w-6)*0.32+1,x+w-6,y+(w-6)*0.32+1);txt(l,x,y+(w-6)*0.32+5,{s:7.5,c:mut});txt(o.name||'',x,y+(w-6)*0.32+9,{s:8.5});if(o.at)txt('signiert '+new Date(o.at).toLocaleString('de-CH'),x,y+(w-6)*0.32+12.5,{s:6.5,c:mut})});
+    list.forEach(([k,l],i)=>{const o=S['sig'+g][k]||{},x=M+i*w;if(o.img)try{doc.addImage(o.img,'PNG',x,y,w-6,(w-6)*0.32)}catch(_){}doc.setDrawColor(...mut);doc.line(x,y+(w-6)*0.32+1,x+w-6,y+(w-6)*0.32+1);txt(T(l),x,y+(w-6)*0.32+5,{s:7.5,c:mut});txt(o.name||'',x,y+(w-6)*0.32+9,{s:8.5});if(o.at)txt(t('signiert ','signé le ')+new Date(o.at).toLocaleString(isFR()?'fr-CH':'de-CH'),x,y+(w-6)*0.32+12.5,{s:6.5,c:mut})});
     y+=(w-6)*0.32+16};
-  h2('Unterschriften');
-  sigBlock('1',S.f.ort1,'Die Unterzeichnenden bestätigen, dass die obenstehenden Schäden, Mängel und fehlenden Gegenstände richtig protokolliert sind.');
-  if(S.beh.length){h2('Mängelbehebung');
-    const intro=S.f.art==='Einzug'?'Beim Einzug: Die Vermieterschaft verpflichtet sich, die nachfolgenden Mängel bis zum festgehaltenen Datum zu beheben.':'Beim Auszug: Die ausziehende Mieterschaft ist für die untenstehend festgehaltenen Mängel entschädigungspflichtig.';
+  h2(t('Unterschriften','Signatures'));
+  sigBlock('1',S.f.ort1,t('Die Unterzeichnenden bestätigen, dass die obenstehenden Schäden, Mängel und fehlenden Gegenstände richtig protokolliert sind.','Les soussignés confirment que les dégâts, défauts et objets manquants ci-dessus sont correctement consignés.'));
+  if(S.beh.length){h2(t('Mängelbehebung','Réparation des défauts'));
+    const intro=S.f.art==='Einzug'?t('Beim Einzug: Die Vermieterschaft verpflichtet sich, die nachfolgenden Mängel bis zum festgehaltenen Datum zu beheben.',"À l'entrée : le bailleur s'engage à réparer les défauts suivants d'ici à la date indiquée."):t('Beim Auszug: Die ausziehende Mieterschaft ist für die untenstehend festgehaltenen Mängel entschädigungspflichtig.','À la sortie : le locataire sortant doit indemniser les défauts consignés ci-dessous.');
     {const l=wrap(intro,CW,8.5);doc.setFont('helvetica','normal');doc.setTextColor(...ink);doc.text(l,M,y);y+=l.length*4+2}
-    txt('Pos.',M,y,{b:1,s:8});txt('Behebung durch',M+16,y,{b:1,s:8});txt('Bis zum',M+50,y,{b:1,s:8});txt('Bemerkungen (Kosten in Fr., Vorbehalte, Kostenvoranschlag)',M+74,y,{b:1,s:8});y+=4;
-    S.beh.forEach(b=>{const l=wrap(b.bem||'',CW-74,8.5);need(l.length*3.8+2);txt(b.pos,M,y,{s:8.5});txt(b.durch||'',M+16,y,{s:8.5});txt(fmtD(b.bis),M+50,y,{s:8.5});doc.setTextColor(...ink);doc.text(l,M+74,y);y+=Math.max(1,l.length)*3.8+1.5});
-    y+=3;if(S.f.behSign)sigBlock('2',S.f.ort2,'Zustimmung zur Übernahme der Kosten für die Instandstellungsarbeiten gemäss obiger Tabelle.')}
-  if(S.fotos.length){doc.addPage();y=M;h2('Fotos');let col=0;const fw=(CW-6)/2;
-    S.fotos.forEach((p,i)=>{const fh=Math.min(fw*p.h/p.w,95);if(col===0)need(fh+10);const x=M+col*(fw+6);try{doc.addImage(p.src,'JPEG',x,y,fh*p.w/p.h,fh)}catch(_){}txt(`${i+1}. ${p.pos?'Pos. '+p.pos+' – ':''}${p.cap||''}`.slice(0,80),x,y+fh+4,{s:8});
+    txt('Pos.',M,y,{b:1,s:8});txt(t('Behebung durch','Réparé par'),M+16,y,{b:1,s:8});txt(t('Bis zum',"Jusqu'au"),M+50,y,{b:1,s:8});txt(t('Bemerkungen (Kosten in Fr., Vorbehalte, Kostenvoranschlag)','Remarques (coûts en fr., réserves, devis)'),M+74,y,{b:1,s:8});y+=4;
+    S.beh.forEach(b=>{const l=wrap(b.bem||'',CW-74,8.5);need(l.length*3.8+2);txt(b.pos,M,y,{s:8.5});txt(T(b.durch||''),M+16,y,{s:8.5});txt(fmtD(b.bis),M+50,y,{s:8.5});doc.setTextColor(...ink);doc.text(l,M+74,y);y+=Math.max(1,l.length)*3.8+1.5});
+    y+=3;if(S.f.behSign)sigBlock('2',S.f.ort2,t('Zustimmung zur Übernahme der Kosten für die Instandstellungsarbeiten gemäss obiger Tabelle.','Accord pour la prise en charge des frais de remise en état selon le tableau ci-dessus.'))}
+  if(S.fotos.length){doc.addPage();y=M;h2(t('Fotos','Photos'));let col=0;const fw=(CW-6)/2;
+    S.fotos.forEach((p,i)=>{const fh=Math.min(fw*p.h/p.w,95);if(col===0)need(fh+10);const x=M+col*(fw+6);try{doc.addImage(p.src,'JPEG',x,y,fh*p.w/p.h,fh)}catch(_){}txt(`${i+1}. ${p.pos?'Pos. '+p.pos+' – ':''}${TN(p.cap||'')}`.slice(0,80),x,y+fh+4,{s:8});
       if(col===1){y+=fh+9;col=0}else{col=1;p._h=fh}});}
-  const pc=doc.getNumberOfPages();for(let i=1;i<=pc;i++){doc.setPage(i);doc.setDrawColor(78,138,39);doc.setLineWidth(.4);doc.line(M,286.5,W-M,286.5);txt('Rino Nettoyage Sàrl · Freiestrasse 19 · 2502 Biel/Bienne · 032 852 06 06 · info@rino-nettoyage.ch',M,290,{s:7,c:mut});txt(`${S.f.objekt||''} · ${S.f.art||''} ${fmtDT(S.f.datum)}`,M,293.5,{s:7,c:mut});txt(`Seite ${i}/${pc}`,W-M,293.5,{s:7,c:mut,a:'right'})}
+  const pc=doc.getNumberOfPages();for(let i=1;i<=pc;i++){doc.setPage(i);doc.setDrawColor(78,138,39);doc.setLineWidth(.4);doc.line(M,286.5,W-M,286.5);txt('Rino Nettoyage Sàrl · Freiestrasse 19 · 2502 Biel/Bienne · 032 852 06 06 · info@rino-nettoyage.ch',M,290,{s:7,c:mut});txt(`${S.f.objekt||''} · ${T(S.f.art||'')} ${fmtDTL(S.f.datum)}`,M,293.5,{s:7,c:mut});txt(`${t('Seite','Page')} ${i}/${pc}`,W-M,293.5,{s:7,c:mut,a:'right'})}
   return doc;
 }
 
 
 // ---------- Senden ----------
 function recipients(){const to=[...new Set([...emails(S.f.verwMail),...emails(S.f.mieterMail),...emails(S.f.weitereMail)].map(x=>x.toLowerCase()))];return{to,cc:emails(C.kopie).filter(x=>!to.includes(x.toLowerCase()))}}
-function mailText(){const df=defects();return `Guten Tag\n\nIm Anhang erhalten Sie das unterzeichnete Wohnungsabnahmeprotokoll (${S.f.art}) für ${S.f.objekt||'das Mietobjekt'} vom ${fmtDT(S.f.datum)}.\nFestgestellte Mängel: ${df.length}\n\nFreundliche Grüsse\n${C.mitarbeiter?C.mitarbeiter+'\n':''}${C.firma}\ninfo@rino-nettoyage.ch`}
+function mailText(){const df=defects();if(isFR())return `Bonjour\n\nVous trouverez en annexe le procès-verbal d'état des lieux signé (${T(S.f.art)}) pour ${S.f.objekt||"l'objet loué"} du ${fmtDTL(S.f.datum)}.\nDéfauts constatés : ${df.length}\n\nMeilleures salutations\n${C.mitarbeiter?C.mitarbeiter+'\n':''}${C.firma}\ninfo@rino-nettoyage.ch`;return `Guten Tag\n\nIm Anhang erhalten Sie das unterzeichnete Wohnungsabnahmeprotokoll (${S.f.art}) für ${S.f.objekt||'das Mietobjekt'} vom ${fmtDT(S.f.datum)}.\nFestgestellte Mängel: ${df.length}\n\nFreundliche Grüsse\n${C.mitarbeiter?C.mitarbeiter+'\n':''}${C.firma}\ninfo@rino-nettoyage.ch`}
 function blobDownload(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
 function ask(title,body,btns,kind){return new Promise(res=>{$('qT').textContent=title;$('qB').innerHTML=body?`<div class="msg ${kind||''}">${esc(body)}</div>`:'';const bb=$('qBtns');bb.innerHTML='';
   btns.forEach((b,i)=>{const [l,fn]=Array.isArray(b)?b:[b];const e=document.createElement('button');e.type='button';e.className='btn '+(i===btns.length-1?'p':'ghost');e.textContent=l;e.onclick=()=>{if(fn){fn()}else{$('dQ').close();res(i===btns.length-1)}};bb.appendChild(e)});if(!$('dQ').open)$('dQ').showModal()})}
@@ -504,7 +516,7 @@ async function send(){
   const open=ROOMS.filter(r=>!S.r['off_'+r.id]&&(()=>{const s=roomStat(r);return s.ok+s.m<s.tot})()).map(roomName);
   if(open.length&&!await ask('Nicht alles geprüft',`Offene Positionen in: ${open.join(', ')}. Diese erscheinen im PDF mit «–».`,['Zurück','Trotzdem senden']))return;
   let doc;try{doc=buildPdf()}catch(err){return ask('PDF-Fehler',err.message,['OK'],'err')}
-  const blob=doc.output('blob'),name=fileName(),subj=`Wohnungsabnahmeprotokoll ${S.f.art} – ${S.f.objekt}`,rcp=`An: ${rc.to.join(', ')}${rc.cc.length?'\nKopie: '+rc.cc.join(', '):''}`;
+  const blob=doc.output('blob'),name=fileName(),subj=isFR()?`Procès-verbal d'état des lieux ${T(S.f.art)} – ${S.f.objekt}`:`Wohnungsabnahmeprotokoll ${S.f.art} – ${S.f.objekt}`,rcp=`An: ${rc.to.join(', ')}${rc.cc.length?'\nKopie: '+rc.cc.join(', '):''}`;
   const manual=[['PDF herunterladen',()=>blobDownload(blob,name)],['Mail-App öffnen',()=>{blobDownload(blob,name);location.href=`mailto:${rc.to.join(',')}?cc=${encodeURIComponent(rc.cc.join(','))}&subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(mailText())}`}],['Schliessen',()=>$('dQ').close()]];
   const done=[['PDF herunterladen',()=>blobDownload(blob,name)],['Schliessen',()=>$('dQ').close()],['Neues Protokoll',()=>{$('dQ').close();S=fresh();save();go('start')}]];
   if(!tok())return ask('PDF ist bereit','Automatischer Versand ist auf diesem Gerät noch nicht eingerichtet (Menü → Einstellungen). Sende das PDF über die Mail-App.\n'+rcp,manual);
@@ -513,7 +525,7 @@ async function send(){
     const now=new Date(),ym=`${now.getFullYear()}/${String(now.getMonth()+1).padStart(2,'0')}`,id=`${now.toLocaleDateString('sv')}_${now.toTimeString().slice(0,8).replace(/:/g,'')}_${S.id}`;
     const pdfPath=`archiv/abnahme/${ym}/${id}_${name}`;
     await ghPut(pdfPath,doc.output('datauristring').split(',')[1],`Protokoll ${S.f.objekt||''}`);
-    await ghPut(`versand/${id}.json`,b64utf8(JSON.stringify({app:'abnahme',erstellt:now.toISOString(),von:C.mitarbeiter||'',verwaltung:S.f.verwaltung||'',verwId:S.f.verwId||'',liegenschaft:(S.f.liegenschaft||S.f.objekt||'').trim(),wohnung:(S.f.wohnung||'').trim(),objekt:S.f.objekt||'',art:S.f.art,datum:S.f.datum,mieter:S.f.mieter||'',maengel:defects().length,to:rc.to,cc:rc.cc,subject:subj,body:mailText(),pdf:pdfPath,filename:name},null,2)),`Versand ${S.f.objekt||''}`);
+    await ghPut(`versand/${id}.json`,b64utf8(JSON.stringify({app:'abnahme',erstellt:now.toISOString(),von:C.mitarbeiter||'',verwaltung:S.f.verwaltung||'',verwId:S.f.verwId||'',liegenschaft:(S.f.liegenschaft||S.f.objekt||'').trim(),wohnung:(S.f.wohnung||'').trim(),objekt:S.f.objekt||'',art:S.f.art,sprache:S.f.lang==='fr'?'fr':'de',datum:S.f.datum,mieter:S.f.mieter||'',maengel:defects().length,to:rc.to,cc:rc.cc,subject:subj,body:mailText(),pdf:pdfPath,filename:name},null,2)),`Versand ${S.f.objekt||''}`);
     S.sent={at:now.toISOString(),to:rc.to,cc:rc.cc,job:id};save();
     ask('Wird versendet …','Archiviert. Die Mail geht in etwa 1 Minute raus, auch wenn du die App jetzt schliesst.\n'+rcp,done,'good');
     for(let i=0;i<36;i++){await new Promise(r=>setTimeout(r,5000));
@@ -552,6 +564,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button,a[d
   else if(d.sigclr){const [g,k]=d.sigclr.split('_');if(S['sig'+g][k])delete S['sig'+g][k].img;save();render()}
   else if(d.bd!==undefined){S.beh[d.bd].durch=d.v;save();b.parentElement.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))}
   else if(d.art){S.f.art=d.art;save();render()}
+  else if(d.lang){S.f.lang=d.lang;save();render()}
   else if(d.vsel)selectV(d.vsel);
   else if(d.lg!==undefined){S.f.liegenschaft=d.lg;S.f.objekt=[d.lg,S.f.wohnung].map(x=>(x||'').trim()).filter(Boolean).join(', ');save();render();$('f_wohnung')?.focus()}
   else if(d.lgsave){const v=curV(),a=(S.f.liegenschaft||'').trim();if(v&&a)await vChange(list=>list.map(x=>x.id===v.id?{...x,lg:[...new Set([...(x.lg||[]),a])]}:x));render()}
