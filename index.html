@@ -66,6 +66,9 @@ a.app span{color:var(--mut);font-size:14px}
   <a class="app" href="schluessel/"><img src="schluessel/icon-192.png" alt=""><div><b>Neue Quittung</b><span>Schlüssel abgeben oder zurücknehmen</span><span id="draftK" style="display:block;color:#e35a00;font-weight:600"></span></div></a>
   <a class="app" href="schluessel/#archiv"><div style="width:56px;height:56px;border-radius:12px;background:#e3f6f7;display:grid;place-items:center;flex:none"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#1f7f85" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="9" r="5"/><path d="M11.5 12.5L20 21M16 17l2-2M18.5 19.5l2-2"/></svg></div><div><b>Archiv</b><span>Wer hat welche Schlüssel?</span></div></a>
   </div></section>
+  <section id="team" hidden><h2>Mitarbeitende</h2><p class="sub">Codes für die Tablets erstellen und sperren</p><div class="grid">
+  <a class="app" href="team/"><div style="width:56px;height:56px;border-radius:12px;background:#edf5e6;display:grid;place-items:center;flex:none"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#4e8a27" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6"/><circle cx="17.5" cy="7.5" r="2.5"/><path d="M17 13c3 0 5 1.6 5 4.5"/></svg></div><div><b>Mitarbeitende</b><span>Codes verwalten</span><span id="teamN" style="display:block;color:#4e8a27;font-weight:600"></span></div></a>
+  </div></section>
   <section><h2>Demnächst</h2><p class="sub"></p><div class="grid">
   <div class="app bald" style="display:flex;padding:18px;border:1px dashed var(--line);border-radius:14px;min-height:96px;align-items:center"><div><b>Tätigkeitsprotokoll</b><span style="display:block;color:var(--mut);font-size:14px">folgt</span></div></div>
   </div></section>
@@ -92,7 +95,8 @@ try{const c=JSON.parse(localStorage.getItem('rino_todo_cache_v1'));if(c){const s
   }
   if(c.code&&c.token){fu.innerHTML='<span>Angemeldet als <b>'+esc(c.mitarbeiter||'Mitarbeiter/in')+'</b></span><button id="bAb">Abmelden</button>';
     document.getElementById('bAb').onclick=()=>{if(confirm('Wirklich abmelden? Danach braucht es wieder den Code.')){Z.abmelden();location.reload()}}}
-  else if(c.token)fu.innerHTML='<a href="team/">Mitarbeitende und Codes verwalten</a>';
+  else if(c.token){document.getElementById('team').hidden=false;
+    Z.gh(String(c.token).replace(/[^A-Za-z0-9_]/g,''),'Balmer12/rino-daten','stammdaten/mitarbeitende.json').then(r=>r.ok?r.json():null).then(j=>{if(!j)return;const d=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(j.content.replace(/\n/g,'')),x=>x.charCodeAt(0))));const n=(d.leute||[]).length;document.getElementById('teamN').textContent=n?n+' mit Code':''}).catch(()=>{})}
 })();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
 </body>
