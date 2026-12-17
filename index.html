@@ -34,6 +34,9 @@ a.app span{color:var(--mut);font-size:14px}
 <body>
 <header><div class="hw"><img src="lib/rino-logo.png" alt="Rino Nettoyage"><h1>Unsere Apps</h1><p>Protokolle ausfüllen, unterschreiben lassen, automatisch versenden.</p></div></header>
 <main>
+  <section><h2>To-do</h2><p class="sub">Alles, was zu tun ist: aus Mails, Meldungen und Schlüsseln</p><div class="grid">
+  <a class="app" href="todo/"><img src="todo/icon-192.png" alt=""><div><b>To-do-Liste</b><span>Nach Wichtigkeit sortiert</span><span id="todoN" style="display:block;color:#e35a00;font-weight:600"></span></div></a>
+  </div></section>
   <section><h2>Meldungen</h2><p class="sub">Abweichungen im Objekt melden, freigeben und nachverfolgen</p><div class="grid">
   <a class="app" href="meldung/"><img src="meldung/icon-192.png" alt=""><div><b>Neue Meldung</b><span>Mit Foto, z.B. Sperrgut beim Container</span><span id="draftM" style="display:block;color:#e35a00;font-weight:600"></span></div></a>
   <a class="app" href="meldung/#offen"><div style="width:56px;height:56px;border-radius:12px;background:#fff1e7;display:grid;place-items:center;flex:none"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#e35a00" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><div><b>Offen</b><span>Was noch erledigt werden muss</span><span id="offN" style="display:block;color:#e35a00;font-weight:600"></span></div></a>
@@ -59,6 +62,7 @@ try{const c=JSON.parse(localStorage.getItem('rino_wap_cfg_v1'))||{},t=String(c.t
   Promise.all([raw('archiv/index.json'),raw('meldungen/status.json')]).then(([ix,st])=>{st=st||{};const o=(ix||[]).filter(e=>e.app==='meldung'&&st[e.id]?.s!=='erledigt');const alt=o.filter(e=>{const l=[e.gesendet||e.datum,...(st[e.id]?.erinnert||[])].filter(Boolean).sort().pop();return Date.now()-new Date(l)>=7*864e5}).length;
    document.getElementById('offN').textContent=o.length?o.length+' offen'+(alt?' · '+alt+' über 7 Tage':''):'alles erledigt'})}
 if(t)fetch('https://api.github.com/repos/Balmer12/rino-daten/contents/freigabe',{cache:'no-store',headers:{Authorization:'Bearer '+t,Accept:'application/vnd.github+json'}}).then(r=>r.ok?r.json():[]).then(l=>{const n=l.filter(x=>x.type==='file'&&x.name.endsWith('.json')).length;document.getElementById('fgN').textContent=n?n+' offen':''}).catch(()=>{})}catch(e){}
+try{const c=JSON.parse(localStorage.getItem('rino_todo_cache_v1'));if(c){const st=(c.T&&c.T.status)||{},td=new Date().toLocaleDateString('sv');const o=[...((c.T&&c.T.items)||[]),...((c.M&&c.M.items)||[]),...(c.A||[])].filter(i=>!(st[i.id]&&st[i.id].s));const h=o.filter(i=>((st[i.id]&&st[i.id].prio)||i.prio)==='hoch'||(i.faellig&&i.faellig<td)).length;document.getElementById('todoN').textContent=o.length?o.length+' offen'+(h?' · '+h+' dringend':''):''}}catch(e){}
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
 </body>
 </html>

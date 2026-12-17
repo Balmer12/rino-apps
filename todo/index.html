@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>To-do – Rino-Nettoyage</title>
+<meta name="theme-color" content="#ffffff">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="To-do">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@600;700&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+
+:root{--bg:#f4f6f1;--card:#fff;--ink:#1b2a17;--mut:#5d6b58;--line:#e2e8dc;--pri:#4e8a27;--pri2:#edf5e6;--tq:#68ccd1;--ok:#4e8a27;--okbg:#edf5e6;--bad:#e35a00;--badbg:#fff1e7;--warn:#e35a00;--r:16px;--sh:0 1px 2px #0b2a330d,0 4px 14px #0b2a3312}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 "Source Sans 3","Source Sans Pro",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--tq);outline-offset:2px}
+.top{position:sticky;top:0;z-index:30;background:#fff;color:var(--ink);border-bottom:4px solid var(--pri);box-shadow:0 2px 10px #1b2a1712;padding:calc(env(safe-area-inset-top) + 10px) 14px 10px;display:flex;align-items:center;gap:10px}
+.top .lg{height:34px;width:auto;flex:none}
+.top h1{margin:0;font:600 17px/1.2 Lora,Georgia,serif;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top h1 small{display:block;font:400 13px "Source Sans 3",sans-serif;color:var(--mut)}
+.ib{background:var(--pri2);border:0;color:var(--pri);width:44px;height:44px;border-radius:12px;display:grid;place-items:center;flex:none}
+.ib[hidden]{display:none}
+.ib svg{width:22px;height:22px}
+svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+main{max-width:980px;margin:0 auto;padding:16px 14px 150px}
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);padding:16px;margin-bottom:14px}
+h2{font:700 21px/1.2 Lora,Georgia,serif;margin:4px 0 12px}
+h3{font-size:15px;margin:0 0 10px;font-weight:600;color:var(--mut)}
+label.f{display:block;font-size:13px;color:var(--mut);margin:0 0 4px}
+input.i,select.i,textarea.i{width:100%;min-height:48px;padding:11px 13px;border:1.5px solid var(--line);border-radius:12px;background:#fbfdfd;font-size:16px}
+input.i:focus,textarea.i:focus,select.i:focus{border-color:var(--pri);outline:0;background:#fff}
+textarea.i{min-height:88px;resize:vertical}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:12px}
+.seg{display:flex;background:var(--pri2);border-radius:14px;padding:4px;gap:4px}
+.seg button{flex:1;border:0;background:transparent;min-height:46px;border-radius:11px;font-weight:600;color:var(--pri)}
+.seg button.on{background:#fff;box-shadow:var(--sh)}
+.btn{border:0;min-height:50px;padding:0 18px;border-radius:14px;font-weight:600;background:var(--pri2);color:var(--pri);display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn.p{background:var(--pri);color:#fff}
+.btn.big{width:100%;min-height:58px;font-size:17px}
+.btn.ghost{background:transparent;border:1.5px solid var(--line);color:var(--ink)}
+.btn.danger{background:var(--badbg);color:var(--bad)}
+.btn svg{width:20px;height:20px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.muted{color:var(--mut);font-size:14px}
+/* Verwaltungen */
+.vw{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.vc{border:2px solid var(--line);background:#fff;border-radius:14px;min-height:96px;padding:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;font-size:14px;font-weight:600}
+.vc img{max-width:100%;max-height:42px;object-fit:contain}
+.vc .ph{width:42px;height:42px;border-radius:12px;background:var(--pri2);color:var(--pri);display:grid;place-items:center;font-weight:700}
+.vc.on{border-color:var(--pri);background:var(--pri2)}
+.vc.add{border-style:dashed;color:var(--pri);font-weight:600}
+.pill{display:inline-block;font-size:12.5px;font-weight:600;padding:2px 9px;border-radius:99px;background:var(--badbg);color:var(--bad)}
+.pill.ok{background:var(--okbg);color:var(--ok)}
+.chk{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font-size:14.5px}
+.chk input{width:20px;height:20px;accent-color:var(--pri)}
+/* Tabs */
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;background:#fff;box-shadow:0 -4px 20px #0b2a331a;display:flex;padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+.tabs button{flex:1;border:0;background:transparent;min-height:58px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12.5px;font-weight:600;color:var(--mut)}
+.tabs button svg{width:24px;height:24px}
+.tabs button.on{color:var(--pri);background:var(--pri2)}
+.tabs .n{font-size:11px;font-weight:500}
+
+/* Dialoge */
+dialog{border:0;padding:0;border-radius:22px 22px 0 0;width:100%;max-width:640px;margin:auto auto 0;max-height:92vh;background:#fff;color:var(--ink)}
+@media(min-width:700px){dialog{border-radius:22px;margin:auto}}
+dialog::backdrop{background:#1b2a1799}
+.dh{padding:18px 18px 6px;display:flex;align-items:flex-start;gap:10px}
+.dh h3{flex:1;font:700 19px/1.25 Lora,Georgia,serif;color:var(--ink);margin:0}
+.db{padding:6px 18px 18px;display:grid;gap:12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{border:1.5px solid var(--line);background:#fff;border-radius:99px;min-height:40px;padding:0 14px;font-size:14.5px}
+.chips button:active,.chips button.on{background:var(--pri2);border-color:var(--pri);color:var(--pri);font-weight:600}
+.thumbs{display:flex;gap:8px;flex-wrap:wrap}
+.thumbs div{position:relative}
+.thumbs img{width:84px;height:84px;object-fit:cover;border-radius:10px;display:block}
+.thumbs button{position:absolute;top:-6px;right:-6px;width:26px;height:26px;border-radius:50%;border:0;background:var(--bad);color:#fff;font-size:14px}
+.sig{width:100%;height:170px;border:2px dashed #c9d8dd;border-radius:14px;background:#fff;touch-action:none;display:block}
+.sigw{display:grid;gap:6px}
+.sigw .row{justify-content:space-between}
+.ok-t{color:var(--ok);font-weight:600}
+.msg{padding:12px 14px;border-radius:12px;background:var(--pri2)}
+.msg.err{background:var(--badbg);color:#8a1c20}.msg.good{background:var(--okbg);color:#0d5c3a}
+.sum{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center}
+.sum div{background:var(--bg);border-radius:12px;padding:10px 6px}
+.sum b{display:block;font-size:26px;line-height:1.1}
+.menu{position:absolute;right:12px;top:calc(100% + 6px);background:#fff;color:var(--ink);border-radius:14px;box-shadow:0 10px 30px #0b2a3333;padding:6px;min-width:230px;display:none}
+.menu.open{display:block}
+.menu button{display:flex;width:100%;border:0;background:transparent;min-height:46px;border-radius:10px;padding:0 12px;align-items:center;gap:10px;text-align:left}
+.menu button:hover{background:var(--bg)}
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#1b2a17;color:#fff;padding:12px 18px;border-radius:12px;z-index:60;font-size:15px;display:none;max-width:90vw}
+details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;color:var(--pri)}
+.beh{display:grid;gap:10px}
+.beh .card{margin:0;padding:12px;box-shadow:none;border:1.5px solid var(--line)}
+.vrow{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.vrow:first-child{border-top:0}
+.vrow img,.vrow .ph{width:70px;height:40px;object-fit:contain;flex:none}
+.vrow .ph{border-radius:10px;background:var(--pri2);color:var(--pri);display:grid;place-items:center;font-weight:700}
+.logo-prev{max-height:70px;max-width:240px;object-fit:contain;border:1px solid var(--line);border-radius:10px;padding:6px;background:#fff}
+.toast{pointer-events:none}
+.pill.tq{background:#e3f6f7;color:#1f7f85}
+.kat{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,180px),1fr));gap:8px}
+.kat button{border:1.5px solid var(--line);background:#fff;border-radius:14px;min-height:56px;padding:8px 12px;text-align:left;font-size:15px;font-weight:600;display:flex;align-items:center;gap:10px}
+.kat button span{font-size:22px;line-height:1}
+.kat button.on{border-color:var(--bad);background:var(--badbg);color:#8a3a00}
+.fotos{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.fotos div{position:relative}
+.fotos img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;display:block}
+.fotos button{position:absolute;top:6px;right:6px;width:32px;height:32px;border-radius:50%;border:0;background:var(--bad);color:#fff;font-size:17px}
+.dring{border:2px solid var(--line);border-radius:14px;padding:12px;display:flex;gap:12px;align-items:center;font-weight:600}
+.dring input{width:24px;height:24px;accent-color:var(--bad)}
+.dring.on{border-color:var(--bad);background:var(--badbg)}
+.fg{display:flex;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.fg:first-of-type{border-top:0}
+.fg img{width:72px;height:72px;object-fit:cover;border-radius:10px;flex:none}
+.tabs .badge{display:inline-block;min-width:18px;padding:0 5px;border-radius:99px;background:var(--bad);color:#fff;font-size:11px;line-height:18px}
+
+/* To-do */
+a.btn{text-decoration:none}
+.add{display:flex;gap:8px}
+.add input{flex:1}
+.add .btn{min-width:54px;padding:0 14px}
+.grp{margin:18px 0 8px;display:flex;align-items:center;gap:10px}
+.grp h2{margin:0;font-size:19px}
+.grp .cnt{font-size:13px;font-weight:700;border-radius:99px;padding:1px 9px;background:var(--pri2);color:var(--pri)}
+.grp.hoch .cnt{background:var(--badbg);color:var(--bad)}
+.list{background:#fff;border-radius:var(--r);box-shadow:var(--sh);overflow:hidden}
+.it{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-top:1px solid var(--line);cursor:pointer}
+.it:first-child{border-top:0}
+.it:hover{background:#fafcf8}
+.ck{flex:none;width:30px;height:30px;border-radius:50%;border:2px solid #b9c7b1;background:#fff;display:grid;place-items:center;margin-top:1px;padding:0;color:#fff}
+.ck svg{width:17px;height:17px;stroke-width:3}
+.ck:hover{border-color:var(--pri);color:var(--pri)}
+.ck.on{background:var(--pri);border-color:var(--pri);color:#fff}
+.ck.go{border-style:dashed;color:var(--mut)}
+.it .tx{flex:1;min-width:0}
+.it b{display:block;font-weight:600;line-height:1.3}
+.it.done b{text-decoration:line-through;color:var(--mut)}
+.it .mt{font-size:13.5px;color:var(--mut);margin-top:3px;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}
+.it .kz{font-size:14px;color:#3d4a39;margin-top:3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.dot{width:10px;height:10px;border-radius:50%;flex:none;margin-top:10px}
+.dot.hoch{background:var(--bad)}.dot.mittel{background:#e9b200}.dot.tief{background:#b9c7b1}
+.pill.gr{background:#eef1ec;color:#4a5646}
+.pill.mail{background:#e7eefc;color:#2a55a8}
+.pill.due{background:var(--badbg);color:var(--bad)}
+.prio{display:flex;gap:6px}
+.prio button{flex:1;border:1.5px solid var(--line);background:#fff;border-radius:12px;min-height:44px;font-weight:600;font-size:14.5px}
+.prio button.on.hoch{background:var(--badbg);border-color:var(--bad);color:var(--bad)}
+.prio button.on.mittel{background:#fff7dc;border-color:#e9b200;color:#7a5d00}
+.prio button.on.tief{background:var(--pri2);border-color:var(--pri);color:var(--pri)}
+.stat{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:14px;color:var(--mut)}
+.stat .grow{flex:1;min-width:180px}
+.auszug{white-space:pre-wrap;font-size:14px;background:var(--bg);border-radius:12px;padding:12px;max-height:280px;overflow:auto}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:14.5px}
+.kv span{color:var(--mut)}
+.empty{text-align:center;padding:36px 16px;color:var(--mut)}
+.empty b{display:block;font:700 20px Lora,Georgia,serif;color:var(--ink);margin-bottom:4px}
+</style>
+</head>
+<body>
+<header class="top">
+  <a href="../" aria-label="Zur Startseite" style="display:flex"><img class="lg" src="../lib/rino-logo.png" alt="Rino Nettoyage"></a><h1 id="title">To-do<small id="sub">Alles, was zu tun ist</small></h1>
+  <button class="ib" id="bReload" aria-label="Aktualisieren"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></button>
+  <button class="ib" id="bMenu" aria-label="Menü"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg></button>
+  <div class="menu" id="menu">
+    <button data-home="1"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M3 11l9-8 9 8"/><path d="M5 10v11h14V10"/></svg>Zur Startseite</button>
+    <button data-m="abruf"><svg viewBox="0 0 24 24" width="20" height="20"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 6l-10 7L2 6"/></svg>Jetzt Mails prüfen</button>
+    <button data-m="ohne"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>Mails ohne To-do</button>
+    <button data-m="set"><svg viewBox="0 0 24 24" width="20" height="20"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>Einstellungen</button>
+  </div>
+</header>
+<main id="view"></main>
+<nav class="tabs" id="tabs">
+  <button data-home="1"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v11h14V10"/><path d="M10 21v-6h4v6"/></svg>Startseite<span class="n">Apps</span></button>
+  <button data-t="offen"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h.01M4 12h.01M4 18h.01"/></svg>Zu tun<span class="n" id="tn1"></span></button>
+  <button data-t="erledigt"><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>Erledigt<span class="n" id="tn2"></span></button>
+</nav>
+<div class="toast" id="toast"></div>
+
+<dialog id="dS"><div class="dh"><h3>Einstellungen</h3></div><form class="db" id="sForm">
+  <div><label class="f" for="c_mitarbeiter">Mein Name</label><input class="i" id="c_mitarbeiter"></div>
+  <div><label class="f" for="c_token">Versand-Zugang (GitHub-Token)</label><input class="i" id="c_token" type="password" autocomplete="off" placeholder="github_pat_…"></div>
+  <p class="muted" style="margin:0">Name und Versand-Zugang gelten für alle Rino-Apps auf diesem Gerät. Ist der Versand-Zugang schon in einer anderen Rino-App eingetragen, ist hier nichts zu tun.</p>
+  <div class="row" style="justify-content:flex-end"><button type="button" class="btn ghost" id="sX">Abbrechen</button><button class="btn p">Speichern</button></div>
+</form></dialog>
+
+<dialog id="dI"><div class="dh"><h3 id="iT"></h3><button class="ib" id="iX" aria-label="Schliessen"><svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg></button></div><div class="db" id="iB"></div></dialog>
+
+<dialog id="dQ"><div class="dh"><h3 id="qT"></h3></div><div class="db"><div id="qB"></div><div class="row" id="qBtns" style="justify-content:flex-end"></div></div></dialog>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// Einstellungen (Name, Token) teilt diese App mit den anderen Rino-Apps
+const KC='rino_wap_cfg_v1',KL='rino_todo_cache_v1',DATEN='Balmer12/rino-daten',TPATH='todo/todos.json',MPATH='todo/mail.json';
+const PR={hoch:'Dringend',mittel:'Diese Woche',tief:'Später'},PRK={hoch:'hoch',mittel:'mittel',tief:'tief'},ORD={hoch:0,mittel:1,tief:2};
+const QL={eigene:'Eigene',mail:'Mail',meldung:'Meldung',schluessel:'Schlüssel',freigabe:'Freigabe',versand:'Versand'};
+const IC={ok:'<svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>',go:'<svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>',plus:'<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>'};
+
+let C;try{C=JSON.parse(localStorage.getItem(KC))}catch(e){} C=Object.assign({mitarbeiter:'',token:''},C||{});
+const saveCfg=()=>{try{localStorage.setItem(KC,JSON.stringify(C))}catch(e){}};
+let T={items:[],status:{}},TS=null,M={items:[],ohne:[]},AUTO=[],view='offen',F='',loaded=false,loading=false,NP='mittel',ND='';
+try{const c=JSON.parse(localStorage.getItem(KL));if(c){T=c.T||T;M=c.M||M;AUTO=c.A||[]}}catch(e){}
+const cache=()=>{try{localStorage.setItem(KL,JSON.stringify({T,M,A:AUTO}))}catch(e){}};
+
+let tt;function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(tt);tt=setTimeout(()=>e.style.display='none',2600)}
+const tok=()=>String(C.token||'').replace(/[^A-Za-z0-9_]/g,'');
+const b64utf8=s=>{const b=new TextEncoder().encode(s);let r='';for(let i=0;i<b.length;i+=8192)r+=String.fromCharCode(...b.subarray(i,i+8192));return btoa(r)};
+const unb64=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g,'')),c=>c.charCodeAt(0)));
+async function gh(path,opt={}){return fetch(`https://api.github.com/repos/${DATEN}/contents/${path.split('/').map(encodeURIComponent).join('/')}`,{...opt,cache:'no-store',headers:{Authorization:'Bearer '+tok(),Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28',...(opt.headers||{})}})}
+const ghErr=r=>r.status===401?'Versand-Zugang ungültig oder abgelaufen':r.status===403||r.status===404?'Versand-Zugang hat keine Berechtigung':'GitHub '+r.status;
+async function ghPut(path,content,message,sha){const r=await gh(path,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({message,content,...(sha?{sha}:{})})});if(!r.ok){const e=new Error(ghErr(r));e.status=r.status;throw e}return r.json()}
+const raw=p=>gh(p,{headers:{Accept:'application/vnd.github.raw'}}).then(r=>r.ok?r.json():null).catch(()=>null);
+const list=p=>gh(p).then(r=>r.ok?r.json():[]).catch(()=>[]);
+
+// ---------- Datum ----------
+const today=()=>new Date().toLocaleDateString('sv');
+const fmtD=s=>{if(!s)return'';const d=new Date(s.length<=10?s+'T12:00':s);return isNaN(d)?s:d.toLocaleDateString('de-CH',{day:'numeric',month:'short'})};
+function rel(s){if(!s)return'';const d=new Date(s),m=(Date.now()-d)/6e4;if(isNaN(d))return'';if(m<60)return Math.max(1,Math.round(m))+' Min.';if(m<1440&&d.toDateString()===new Date().toDateString())return'heute '+d.toLocaleTimeString('de-CH',{hour:'2-digit',minute:'2-digit'});const t=Math.floor(m/1440);if(t<1)return'gestern';if(t<7)return'vor '+t+' Tag'+(t>1?'en':'');return d.toLocaleDateString('de-CH',{day:'numeric',month:'short'})}
+const tage=s=>Math.floor((Date.now()-new Date(s))/864e5);
+
+// ---------- Laden ----------
+async function load(force){
+  if(!tok()){render();return}
+  if(loading)return;loading=true;if(force)render();
+  try{
+    const [t,m,ix,mst,fg,vf]=await Promise.all([gh(TPATH),raw(MPATH),raw('archiv/index.json'),raw('meldungen/status.json'),list('freigabe'),list('versand/fehler')]);
+    if(t.status===401||t.status===403){toast(ghErr(t))}
+    if(t.ok){const j=await t.json();TS=j.sha;try{T=JSON.parse(unb64(j.content||''))}catch(_){}}else if(t.status===404){T={items:[],status:{}};TS=null}
+    T.items=T.items||[];T.status=T.status||{};
+    M=m||{items:[],ohne:[]};AUTO=auto(ix||[],mst||{},fg,vf);loaded=true;cache();
+  }catch(e){toast('Laden fehlgeschlagen: '+e.message)}
+  loading=false;render();
+}
+
+// Aufgaben aus den anderen Apps (werden nicht gespeichert, sondern jedes Mal neu berechnet)
+function auto(ix,mst,fg,vf){
+  const a=[];
+  const n=(fg||[]).filter(x=>x.type==='file'&&x.name.endsWith('.json')).length;
+  if(n)a.push({id:'fg',quelle:'freigabe',prio:'hoch',titel:n===1?'1 Meldung wartet auf Freigabe':n+' Meldungen warten auf Freigabe',kurz:'Prüfen und an die Verwaltung senden.',link:'../meldung/#freigabe',fix:1});
+  (vf||[]).filter(x=>x.type==='file'&&x.name.endsWith('.json')).forEach(x=>a.push({id:'vf-'+x.name,quelle:'versand',prio:'hoch',titel:'Versand fehlgeschlagen',kurz:'Ein Protokoll oder eine Meldung konnte nicht verschickt werden ('+x.name.replace('.json','')+'). Bitte Empfänger-Adresse prüfen und neu senden.'}));
+  ix.filter(e=>e.app==='meldung'&&mst[e.id]?.s!=='erledigt').forEach(e=>{
+    const last=[e.gesendet||e.datum,...(mst[e.id]?.erinnert||[])].filter(Boolean).sort().pop(),d=tage(last),wo=[e.kategorie||e.art,e.liegenschaft].filter(Boolean).join(' – ');
+    const prio=d>=14||(e.dringend&&d>=3)?'hoch':d>=7?'mittel':'tief';
+    a.push({id:'mel-'+e.id,quelle:'meldung',prio,datum:last,titel:(d>=7?'Bei Verwaltung nachfragen: ':'Meldung offen: ')+wo,kurz:(d>=7?`Seit ${d} Tagen keine Erledigung gemeldet. `:'')+(e.beschreibung||''),link:'../meldung/#offen',verwaltung:e.verwaltung||''});
+  });
+  const wk=e=>[e.verwaltung,e.liegenschaft,e.wohnung].map(x=>String(x||'').trim().toLowerCase()).join('|');
+  const ks=ix.filter(e=>e.app==='schluessel');
+  ks.filter(e=>e.art==='Übergabe'&&e.rueckBis&&!ks.some(x=>x.art==='Rückgabe'&&wk(x)===wk(e)&&String(x.datum)>=String(e.datum))).forEach(e=>{
+    const d=Math.ceil((new Date(e.rueckBis+'T23:59')-Date.now())/864e5),prio=d<0?'hoch':d<=7?'mittel':'tief';
+    a.push({id:'key-'+e.id,quelle:'schluessel',prio,faellig:e.rueckBis,titel:(d<0?'Schlüssel zurückholen: ':'Schlüssel-Rückgabe: ')+[e.liegenschaft,e.wohnung].filter(Boolean).join(', '),kurz:`Bei ${e.empfaenger||'?'}${e.empfaengerFirma&&e.empfaengerFirma!==e.empfaenger?' ('+e.empfaengerFirma+')':''}, zurück bis ${fmtD(e.rueckBis)}`,link:'../schluessel/#archiv',verwaltung:e.verwaltung||''});
+  });
+  return a;
+}
+
+// alle Aufgaben zusammen, mit gespeichertem Status (erledigt, Priorität geändert …)
+function alle(){
+  const st=T.status||{};
+  const L=[...T.items.map(i=>({...i,quelle:'eigene'})),...(M.items||[]),...AUTO].map(i=>{const s=st[i.id]||{};const x={...i,prio:s.prio||i.prio||'mittel',faellig:s.faellig??i.faellig??'',s:s.s||'',am:s.am||''};
+    x.ueber=!!(x.faellig&&x.faellig<today());x.p=x.ueber?'hoch':x.prio;return x});
+  return L;
+}
+const offen=()=>alle().filter(i=>!i.s);
+
+// ---------- Speichern (nur todo/todos.json; bei gleichzeitiger Änderung neu laden und nochmals) ----------
+async function saveT(fn,msg){
+  fn(T);cache();render();
+  if(!tok()){toast('Nur auf diesem Gerät gespeichert (Versand-Zugang fehlt)');return}
+  for(let i=0;i<3;i++){
+    try{
+      if(i){const r=await gh(TPATH);if(r.ok){const j=await r.json();TS=j.sha;T=JSON.parse(unb64(j.content||''));T.items=T.items||[];T.status=T.status||{}}else{TS=null}fn(T)}
+      const res=await ghPut(TPATH,b64utf8(JSON.stringify(T,null,1)),msg||'To-do aktualisiert',TS);TS=res.content.sha;cache();render();return
+    }catch(e){if(e.status!==409&&e.status!==422){toast('Nicht gespeichert: '+e.message);return}}
+  }
+  toast('Nicht gespeichert, bitte nochmals versuchen');
+}
+const setS=(id,o,msg)=>saveT(t=>{const s={...(t.status[id]||{}),...o};Object.keys(s).forEach(k=>s[k]===undefined&&delete s[k]);if(Object.keys(s).length)t.status[id]=s;else delete t.status[id]},msg);
+const erledigt=id=>setS(id,{s:'erledigt',am:new Date().toISOString(),von:C.mitarbeiter||undefined},'To-do erledigt');
+const zurueck=id=>setS(id,{s:undefined,am:undefined,von:undefined},'To-do wieder offen');
+
+// ---------- Ansichten ----------
+function go(v){view=v;render();scrollTo(0,0)}
+function itemHtml(i){
+  const done=!!i.s,ck=i.link&&!done&&i.quelle!=='eigene'&&i.quelle!=='mail'?`<button class="ck go" data-open="${esc(i.id)}" aria-label="Öffnen">${IC.go}</button>`:`<button class="ck ${done?'on':''}" data-ck="${esc(i.id)}" aria-label="${done?'Wieder öffnen':'Erledigt'}">${IC.ok}</button>`;
+  const meta=[`<span class="pill ${i.quelle==='mail'?'mail':'gr'}">${QL[i.quelle]||i.quelle}</span>`];
+  if(i.quelle==='mail')meta.push(esc(i.verwaltung||i.vonName||i.von));else if(i.verwaltung)meta.push(esc(i.verwaltung));
+  if(i.faellig)meta.push(`<span class="pill ${i.ueber||i.faellig===today()?'due':'gr'}">${i.ueber?'überfällig ':'bis '}${esc(fmtD(i.faellig))}</span>`);
+  if(done)meta.push('erledigt '+esc(rel(i.am)));else if(i.datum||i.erstellt)meta.push(esc(rel(i.datum||i.erstellt)));
+  return `<div class="it ${done?'done':''}" data-i="${esc(i.id)}"><span class="dot ${i.p}"></span><div class="tx"><b>${esc(i.titel)}</b>${i.kurz||i.notiz?`<div class="kz">${esc(i.kurz||i.notiz)}</div>`:''}<div class="mt">${meta.join('')}</div></div>${ck}</div>`;
+}
+function statusCard(){
+  if(!tok())return `<div class="card"><div class="msg err">Der Versand-Zugang fehlt auf diesem Gerät. Bitte im Menü unter <b>Einstellungen</b> eintragen (gleicher Zugang wie in den anderen Rino-Apps).</div></div>`;
+  const ki=M.ki?`mit KI eingestuft`:'nach Stichworten eingestuft (ohne KI)';
+  return `<div class="card" style="padding:12px 16px"><div class="stat"><div class="grow">📬 Mails ${M.stand?'zuletzt geprüft '+esc(rel(M.stand)):'noch nie geprüft'} · ${ki}${(M.ohne||[]).length?` · <a href="#ohne">${M.ohne.length} ohne To-do</a>`:''}</div><button class="btn ghost" data-m="abruf" style="min-height:40px">Jetzt prüfen</button></div>
+   ${M.fehler?`<div class="msg err" style="margin-top:10px">Mails konnten nicht gelesen werden: ${esc(M.fehler)}</div>`:''}</div>`;
+}
+function vOffen(){
+  const L=offen(),Q={};L.forEach(i=>{const k=i.quelle==='eigene'?'eigene':i.quelle==='mail'?'mail':'apps';Q[k]=(Q[k]||0)+1});
+  const fl=L.filter(i=>!F||(F==='apps'?!['eigene','mail'].includes(i.quelle):i.quelle===F)).sort((a,b)=>ORD[a.p]-ORD[b.p]||String(a.faellig||'9').localeCompare(String(b.faellig||'9'))||String(b.datum||b.erstellt||'').localeCompare(String(a.datum||a.erstellt||'')));
+  const chip=(k,l)=>`<button data-f="${k}" class="${F===k?'on':''}">${l}${k?` (${Q[k]||0})`:` (${L.length})`}</button>`;
+  let h=statusCard()+`<div class="card"><form class="add" id="addF"><input class="i" id="addT" placeholder="Was ist zu tun?" autocomplete="off"><button class="btn p" aria-label="Hinzufügen">${IC.plus}</button></form>
+   <div id="addX" style="display:${ND||NP!=='mittel'?'grid':'none'};gap:10px;margin-top:10px"><div class="prio">${['hoch','mittel','tief'].map(p=>`<button type="button" data-np="${p}" class="${p} ${NP===p?'on':''}">${PR[p]}</button>`).join('')}</div>
+   <div class="row"><label class="f" for="addD" style="margin:0">Fällig am</label><input class="i" type="date" id="addD" value="${esc(ND)}" style="width:auto;flex:1"></div></div></div>
+   <div class="chips" style="margin:4px 0 2px">${chip('','Alle')}${chip('mail','Aus Mails')}${chip('apps','Meldungen & Schlüssel')}${chip('eigene','Eigene')}</div>`;
+  if(!fl.length)h+=`<div class="empty"><b>${loaded||!tok()?'Alles erledigt 🎉':'Wird geladen …'}</b>${loaded?'Nichts offen'+(F?' in dieser Auswahl':'')+'.':''}</div>`;
+  ['hoch','mittel','tief'].forEach(p=>{const g=fl.filter(i=>i.p===p);if(g.length)h+=`<div class="grp ${p}"><h2>${PR[p]}</h2><span class="cnt">${g.length}</span></div><div class="list">${g.map(itemHtml).join('')}</div>`});
+  return h;
+}
+function vErledigt(){
+  const L=alle().filter(i=>i.s==='erledigt').sort((a,b)=>String(b.am).localeCompare(String(a.am)));
+  return `<h2>Erledigt</h2>`+(L.length?`<div class="list">${L.slice(0,150).map(itemHtml).join('')}</div>`:`<div class="empty"><b>Noch nichts erledigt</b>Abgehakte To-dos erscheinen hier.</div>`);
+}
+function vOhne(){
+  const L=[...(M.ohne||[])].reverse();
+  return `<h2>Mails ohne To-do</h2><p class="muted" style="margin-top:-6px">Diese Mails wurden als «nichts zu tun» eingestuft (z.B. Newsletter, Bestätigungen, automatische Antworten). Falls doch etwas zu tun ist: «Als To-do».</p>`+
+   (L.length?`<div class="list">${L.map(o=>`<div class="it" style="cursor:default"><div class="tx"><b>${esc(o.betreff)}</b><div class="mt">${esc(o.vonName||o.von)} · ${esc(rel(o.datum))} · ${esc(o.grund||'')}</div>${o.kurz?`<div class="kz">${esc(o.kurz)}</div>`:''}</div><button class="btn ghost" data-mk="${esc(o.id)}" style="min-height:40px;padding:0 12px">Als To-do</button></div>`).join('')}</div>`:`<div class="empty"><b>Keine</b>Bisher wurden alle Mails zu To-dos.</div>`);
+}
+function render(){
+  const v=$('view');
+  v.innerHTML=view==='erledigt'?vErledigt():view==='ohne'?vOhne():vOffen();
+  document.querySelectorAll('#tabs [data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===view));
+  const o=offen(),d=o.filter(i=>i.p==='hoch').length;$('tn1').textContent=o.length?o.length+(d?' · '+d+' dringend':''):'';
+  $('sub').textContent=loading?'Wird aktualisiert …':'Alles, was zu tun ist';
+  const f=$('addF');if(f){f.onsubmit=e=>{e.preventDefault();const t=$('addT').value.trim();if(!t){$('addT').focus();return}
+    const it={id:'e-'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),titel:t,prio:NP,faellig:ND,erstellt:new Date().toISOString(),von:C.mitarbeiter||''};
+    NP='mittel';ND='';saveT(x=>x.items.push(it),'To-do: '+t.slice(0,60));toast('Hinzugefügt')};
+    $('addT').onfocus=()=>{$('addX').style.display='grid'};$('addD').onchange=e=>ND=e.target.value}
+}
+
+// ---------- Detail ----------
+function detail(id){
+  const i=alle().find(x=>x.id===id);if(!i)return;
+  $('iT').textContent=i.titel;
+  let h='';
+  if(i.quelle==='mail'){
+    h+=`<div class="kv"><span>Von</span><div>${esc(i.vonName)}${i.vonName!==i.von?` &lt;${esc(i.von)}&gt;`:''}${i.verwaltung?` · <b>${esc(i.verwaltung)}</b>`:''}</div><span>Betreff</span><div>${esc(i.betreff)}</div><span>Erhalten</span><div>${esc(new Date(i.datum).toLocaleString('de-CH',{dateStyle:'medium',timeStyle:'short'}))}</div>${(i.anhaenge||[]).length?`<span>Anhänge</span><div>${esc(i.anhaenge.join(', '))}</div>`:''}</div>`;
+    if(i.kurz)h+=`<div class="msg">${esc(i.kurz)}${i.grund?`<div class="muted" style="margin-top:4px">Einstufung: ${esc(i.grund)}${i.ki?' (KI)':''}</div>`:''}</div>`;
+    if(i.auszug)h+=`<details><summary>Mailtext anzeigen</summary><div class="auszug">${esc(i.auszug)}</div></details>`;
+  }else{
+    if(i.kurz||i.notiz)h+=`<div class="msg" style="white-space:pre-line">${esc(i.kurz||i.notiz)}</div>`;
+    if(i.quelle==='eigene')h+=`<div><label class="f" for="iN">Notiz</label><textarea class="i" id="iN">${esc(i.notiz||'')}</textarea></div>`;
+  }
+  if(!i.fix){
+    h+=`<div><label class="f">Wichtigkeit</label><div class="prio">${['hoch','mittel','tief'].map(p=>`<button type="button" data-ip="${p}" class="${p} ${i.prio===p?'on':''}">${PR[p]}</button>`).join('')}</div></div>
+    <div><label class="f" for="iD">Fällig am</label><input class="i" type="date" id="iD" value="${esc(i.faellig||'')}"></div>`;
+  }
+  const b=[];
+  if(i.link)b.push(`<a class="btn ghost" href="${esc(i.link)}">Öffnen</a>`);
+  if(i.quelle==='mail')b.push(`<a class="btn ghost" href="mailto:${encodeURIComponent(i.von)}?subject=${encodeURIComponent('AW: '+String(i.betreff).replace(/^\s*((re|aw|wg|fw|fwd)\s*:\s*)+/i,''))}">Antworten</a>`);
+  if(i.quelle==='mail'&&!i.s)b.push(`<button class="btn ghost" data-iact="ign">Keine Aufgabe</button>`);
+  if(i.quelle==='eigene')b.push(`<button class="btn danger" data-iact="del">Löschen</button>`);
+  if(!i.fix&&i.quelle!=='eigene'&&i.quelle!=='mail'&&!i.s)b.push(`<button class="btn ghost" data-iact="ign">Ausblenden</button>`);
+  if(i.quelle==='eigene'||i.quelle==='mail'||i.s)b.push(i.s?`<button class="btn p" data-iact="re">Wieder öffnen</button>`:`<button class="btn p" data-iact="ok">${IC.ok} Erledigt</button>`);
+  h+=`<div class="row" style="justify-content:flex-end">${b.join('')}</div>`;
+  $('iB').innerHTML=h;$('iB').dataset.id=id;
+  const iD=$('iD');if(iD)iD.onchange=()=>setS(id,{faellig:iD.value||(i.quelle==='eigene'?undefined:'')},'To-do: Fälligkeit');
+  const iN=$('iN');if(iN)iN.onchange=()=>saveT(t=>{const x=t.items.find(x=>x.id===id);if(x)x.notiz=iN.value},'To-do: Notiz');
+  if(!$('dI').open)$('dI').showModal();
+}
+$('iB').onclick=e=>{const id=$('iB').dataset.id,p=e.target.closest('[data-ip]'),a=e.target.closest('[data-iact]');
+  if(p){setS(id,{prio:p.dataset.ip},'To-do: Wichtigkeit');$('iB').querySelectorAll('[data-ip]').forEach(x=>x.classList.toggle('on',x===p));return}
+  if(!a)return;const k=a.dataset.iact;$('dI').close();
+  if(k==='ok'){erledigt(id);toast('Erledigt ✓')}
+  else if(k==='re')zurueck(id);
+  else if(k==='ign'){setS(id,{s:'ignoriert',am:new Date().toISOString()},'To-do ausgeblendet');toast('Ausgeblendet')}
+  else if(k==='del')ask('To-do löschen?','',['Abbrechen','Löschen']).then(ok=>{if(ok)saveT(t=>{t.items=t.items.filter(x=>x.id!==id);delete t.status[id]},'To-do gelöscht')});
+};
+$('iX').onclick=()=>$('dI').close();
+
+function ask(title,body,btns,kind){return new Promise(res=>{$('qT').textContent=title;$('qB').innerHTML=body?`<div class="msg ${kind||''}" style="white-space:pre-line">${esc(body)}</div>`:'';const bb=$('qBtns');bb.innerHTML='';
+  btns.forEach((b,i)=>{const e=document.createElement('button');e.type='button';e.className='btn '+(i===btns.length-1?'p':'ghost');e.textContent=b;e.onclick=()=>{$('dQ').close();res(i===btns.length-1)};bb.appendChild(e)});if(!$('dQ').open)$('dQ').showModal()})}
+
+// «Jetzt Mails prüfen»: Datei todo/abruf.json ändern, das startet den Mail-Abruf auf GitHub (dauert 1–2 Minuten)
+async function abruf(){
+  if(!tok()){toast('Versand-Zugang fehlt (Einstellungen)');return}
+  try{const r=await gh('todo/abruf.json');const sha=r.ok?(await r.json()).sha:null;
+    await ghPut('todo/abruf.json',b64utf8(JSON.stringify({am:new Date().toISOString(),von:C.mitarbeiter||''})),'Mails jetzt prüfen',sha);
+    toast('Mails werden geprüft … in 1–2 Minuten aktualisieren');const s0=M.stand;let n=0;
+    const t=setInterval(async()=>{n++;const m=await raw(MPATH);if(m&&(m.stand!==s0||n>12)){clearInterval(t);if(m.stand!==s0){M=m;cache();render();toast('Mails geprüft')}}},15000);
+  }catch(e){toast('Nicht gestartet: '+e.message)}
+}
+
+// ---------- Ereignisse ----------
+$('view').onclick=e=>{
+  const ck=e.target.closest('[data-ck]');if(ck){e.stopPropagation();const i=alle().find(x=>x.id===ck.dataset.ck);if(!i)return;if(i.s)zurueck(i.id);else{erledigt(i.id);toast('Erledigt ✓')}return}
+  const op=e.target.closest('[data-open]');if(op){const i=alle().find(x=>x.id===op.dataset.open);if(i&&i.link)location.href=i.link;return}
+  const f=e.target.closest('[data-f]');if(f){F=f.dataset.f;render();return}
+  const np=e.target.closest('[data-np]');if(np){NP=np.dataset.np;document.querySelectorAll('[data-np]').forEach(x=>x.classList.toggle('on',x===np));return}
+  const mk=e.target.closest('[data-mk]');if(mk){const o=(M.ohne||[]).find(x=>x.id===mk.dataset.mk);if(!o)return;
+    const it={id:'e-'+Date.now().toString(36),titel:o.betreff,notiz:`Mail von ${o.vonName||o.von} <${o.von}>, ${new Date(o.datum).toLocaleString('de-CH',{dateStyle:'medium',timeStyle:'short'})}`+(o.kurz?'\n'+o.kurz:''),prio:'mittel',faellig:'',erstellt:new Date().toISOString(),von:C.mitarbeiter||'',mail:o.id};
+    saveT(x=>x.items.push(it),'To-do aus Mail');mk.disabled=true;mk.textContent='✓ Übernommen';return}
+  const m=e.target.closest('[data-m]');if(m){menuAct(m.dataset.m);return}
+  const it=e.target.closest('[data-i]');if(it)detail(it.dataset.i);
+};
+function menuAct(k){$('menu').classList.remove('open');
+  if(k==='abruf')abruf();else if(k==='ohne')location.hash='ohne';
+  else if(k==='set'){$('c_mitarbeiter').value=C.mitarbeiter||'';$('c_token').value=C.token||'';$('dS').showModal()}}
+$('bMenu').onclick=e=>{e.stopPropagation();$('menu').classList.toggle('open')};
+document.addEventListener('click',e=>{if(!e.target.closest('#menu'))$('menu').classList.remove('open')});
+$('menu').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.home)location.href='../';else menuAct(b.dataset.m)};
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.home){location.href='../';return}location.hash=b.dataset.t==='offen'?'':b.dataset.t;route()};
+$('bReload').onclick=()=>load(true);
+$('sX').onclick=()=>$('dS').close();
+$('sForm').onsubmit=e=>{e.preventDefault();C.mitarbeiter=$('c_mitarbeiter').value.trim();const t=$('c_token').value.trim();C.token=(t.match(/(github_pat_|ghp_)[A-Za-z0-9_]+/)||[t.replace(/[^A-Za-z0-9_]/g,'')])[0];saveCfg();$('dS').close();toast('Gespeichert');load(true)};
+function route(){const h=location.hash.slice(1);view=['erledigt','ohne'].includes(h)?h:'offen';render();scrollTo(0,0)}
+addEventListener('hashchange',route);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')load()});
+route();load();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(()=>{});
+}
+</script>
+</body>
+</html>
