@@ -178,19 +178,22 @@ const MAXF=6;
 const IC={send:'<svg viewBox="0 0 24 24"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></svg>',cam:'<svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>',
  img:'<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>',ok:'<svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>'};
 
-// Kategorien: [Name, Symbol, Französisch, Textvorschlag]
+// Kategorien: [Name, Symbol, Französisch, Textvorschlag DE, Textvorschlag FR] (Ort steht separat im Mail und PDF)
 const KATS=[
- ['Unerlaubte Deponie','🛋️','Dépôt illégal',o=>`${o?'Beim Bereich '+o:'In der Liegenschaft'} wurde unerlaubt Sperrgut bzw. ein Gegenstand deponiert (siehe Foto). Wir bitten Sie, die Entsorgung zu veranlassen bzw. die Mieterschaft zu informieren.`],
- ['Abfall falsch entsorgt','🗑️','Déchets mal triés',o=>`${o?'Beim Bereich '+o:'In der Liegenschaft'} wurde Abfall nicht korrekt entsorgt bzw. falsch getrennt (siehe Foto).`],
- ['Schaden / Defekt','🔧','Dégât / défaut',o=>`${o?'Im Bereich '+o:'In der Liegenschaft'} haben wir einen Schaden bzw. Defekt festgestellt (siehe Foto). Wir bitten Sie, die Reparatur zu veranlassen.`],
- ['Beleuchtung defekt','💡','Éclairage défectueux',o=>`${o?'Im Bereich '+o:'In der Liegenschaft'} ist die Beleuchtung defekt.`],
- ['Wasser / Feuchtigkeit','💧','Eau / humidité',o=>`${o?'Im Bereich '+o:'In der Liegenschaft'} haben wir Wasser bzw. Feuchtigkeit festgestellt (siehe Foto). Wir empfehlen eine rasche Abklärung.`],
- ['Verschmutzung / Vandalismus','🖍️','Salissure / vandalisme',o=>`${o?'Im Bereich '+o:'In der Liegenschaft'} haben wir eine Verschmutzung bzw. Vandalismus festgestellt (siehe Foto).`],
- ['Sicherheit / Gefahr','⚠️','Sécurité / danger',o=>`${o?'Im Bereich '+o:'In der Liegenschaft'} besteht eine mögliche Gefahr (siehe Foto). Wir bitten um rasche Abklärung.`],
- ['Ungeziefer','🐀','Nuisibles',o=>`${o?'Im Bereich '+o:'In der Liegenschaft'} haben wir Ungeziefer bzw. Spuren davon festgestellt.`],
- ['Fahrzeug / Velo','🚲','Véhicule / vélo',o=>`${o?'Im Bereich '+o:'In der Liegenschaft'} steht ein Fahrzeug bzw. Velo, das dort nicht abgestellt werden darf oder offenbar zurückgelassen wurde (siehe Foto).`],
- ['Hausordnung','📋','Règlement de maison',o=>`${o?'Im Bereich '+o:'In der Liegenschaft'} wird die Hausordnung nicht eingehalten (siehe Foto).`],
- ['Sonstiges','📝','Autre',o=>'']];
+ ['Unerlaubte Deponie','🛋️','Dépôt illégal','Es wurde unerlaubt Sperrgut bzw. ein Gegenstand deponiert (siehe Foto). Wir bitten Sie, die Entsorgung zu veranlassen bzw. die Mieterschaft zu informieren.',"Des encombrants ou un objet ont été déposés sans autorisation (voir photo). Nous vous prions d'organiser leur élimination ou d'informer les locataires."],
+ ['Abfall falsch entsorgt','🗑️','Déchets mal triés','Abfall wurde nicht korrekt entsorgt bzw. falsch getrennt (siehe Foto).',"Des déchets n'ont pas été éliminés correctement ou ont été mal triés (voir photo)."],
+ ['Schaden / Defekt','🔧','Dégât / défaut','Wir haben einen Schaden bzw. Defekt festgestellt (siehe Foto). Wir bitten Sie, die Reparatur zu veranlassen.','Nous avons constaté un dégât ou un défaut (voir photo). Nous vous prions de faire procéder à la réparation.'],
+ ['Beleuchtung defekt','💡','Éclairage défectueux','Die Beleuchtung ist defekt. Wir bitten Sie, die Reparatur zu veranlassen.',"L'éclairage est défectueux. Nous vous prions de faire procéder à la réparation."],
+ ['Wasser / Feuchtigkeit','💧','Eau / humidité','Wir haben Wasser bzw. Feuchtigkeit festgestellt (siehe Foto). Wir empfehlen eine rasche Abklärung.',"Nous avons constaté de l'eau ou de l'humidité (voir photo). Nous recommandons une vérification rapide."],
+ ['Verschmutzung / Vandalismus','🖍️','Salissure / vandalisme','Wir haben eine Verschmutzung bzw. Vandalismus festgestellt (siehe Foto).','Nous avons constaté des salissures ou du vandalisme (voir photo).'],
+ ['Sicherheit / Gefahr','⚠️','Sécurité / danger','Es besteht eine mögliche Gefahr (siehe Foto). Wir bitten um rasche Abklärung.','Il existe un danger potentiel (voir photo). Nous vous prions de vérifier rapidement.'],
+ ['Ungeziefer','🐀','Nuisibles','Wir haben Ungeziefer bzw. Spuren davon festgestellt.','Nous avons constaté la présence de nuisibles ou de leurs traces.'],
+ ['Fahrzeug / Velo','🚲','Véhicule / vélo','Ein Fahrzeug bzw. Velo ist hier unerlaubt abgestellt oder wurde offenbar zurückgelassen (siehe Foto).','Un véhicule ou un vélo est stationné ici sans autorisation ou a apparemment été abandonné (voir photo).'],
+ ['Hausordnung','📋','Règlement de maison','Die Hausordnung wird nicht eingehalten (siehe Foto).',"Le règlement de maison n'est pas respecté (voir photo)."],
+ ['Sonstiges','📝','Autre','','']];
+const vorschlag=D=>{const k=kat(D.f.kategorie);return k?k[D.f.lang==='fr'?4:3]:''};
+// Beim Umschalten der Sprache eingefügte Textvorschläge mit übersetzen (selbst geschriebener Text bleibt)
+function swapVor(D,lang){let s=D.f.beschreibung||'';if(!s)return;const [a,b]=lang==='fr'?[3,4]:[4,3];KATS.forEach(k=>{if(k[a]&&s.includes(k[a]))s=s.split(k[a]).join(k[b])});D.f.beschreibung=s}
 const BEREICHE=['Containerplatz','Eingang','Treppenhaus','Lift','Keller','Waschküche','Estrich','Tiefgarage','Velo-Raum','Umgebung / Garten','Spielplatz','Dach / Fassade'];
 const FR={'Containerplatz':'Place des conteneurs','Eingang':'Entrée','Treppenhaus':"Cage d'escalier",'Lift':'Ascenseur','Keller':'Cave','Waschküche':'Buanderie','Estrich':'Galetas','Tiefgarage':'Parking souterrain','Velo-Raum':'Local à vélos','Umgebung / Garten':'Extérieurs / jardin','Spielplatz':'Place de jeux','Dach / Fassade':'Toit / façade'};
 KATS.forEach(k=>FR[k[0]]=k[2]);
@@ -245,13 +248,13 @@ function bereichHtml(D,pre){return `<div class="chips" style="margin-bottom:10px
   <div><label class="f" for="${pre}f_ortDetail">Genauer Ort (freiwillig)</label><input class="i" id="${pre}f_ortDetail" data-${pre}f="ortDetail" value="${esc(D.f.ortDetail||'')}" placeholder="z.B. neben Container 48a, 3. OG links"></div>`}
 function fotosHtml(D,pre,edit=true){return `<div class="fotos">${D.fotos.map((f,i)=>`<div><img src="${f.src}" alt="Foto ${i+1}">${edit?`<button type="button" data-${pre}fdel="${i}" aria-label="Foto entfernen">×</button>`:''}</div>`).join('')}</div>
   ${edit&&D.fotos.length<MAXF?`<div class="row" style="margin-top:${D.fotos.length?10:0}px"><label class="btn ${D.fotos.length?'ghost':'p'}" style="cursor:pointer">${IC.cam}Foto machen<input type="file" data-${pre}fadd="1" accept="image/*" capture="environment" hidden></label><label class="btn ghost" style="cursor:pointer">${IC.img}Aus Galerie<input type="file" data-${pre}fadd="1" accept="image/*" multiple hidden></label></div>`:''}`}
-function beschrHtml(D,pre){const k=kat(D.f.kategorie),vor=k?k[3](ortTxt(D.f)):'';return `<textarea class="i" id="${pre}f_beschreibung" data-${pre}f="beschreibung" style="min-height:120px" placeholder="Was ist los? z.B. Blauer Sessel beim Container deponiert, seit Montag.">${esc(D.f.beschreibung||'')}</textarea>
-  ${vor?`<button type="button" class="btn ghost" data-${pre}vor="1" style="margin-top:8px;min-height:44px">Textvorschlag einfügen</button>`:''}`}
+function beschrHtml(D,pre){const vor=vorschlag(D);return `<textarea class="i" id="${pre}f_beschreibung" data-${pre}f="beschreibung" style="min-height:120px" placeholder="Was ist los? z.B. Blauer Sessel beim Container deponiert, seit Montag.">${esc(D.f.beschreibung||'')}</textarea>
+  ${vor?`<button type="button" class="btn ghost" data-${pre}vor="1" style="margin-top:8px;min-height:44px">Textvorschlag einfügen${D.f.lang==='fr'?' (Französisch)':''}</button>`:''}`}
 function extrasHtml(D,pre){return `<label class="dring ${D.f.dringend?'on':''}"><input type="checkbox" data-${pre}chk="dringend" ${D.f.dringend?'checked':''}> Dringend (Gefahr oder grösserer Schaden)</label>
   <label class="chk" style="margin-top:10px;min-height:52px"><input type="checkbox" data-${pre}chk="angebot" ${D.f.angebot?'checked':''}> Im Mail anbieten, dass Rino die Entsorgung bzw. Behebung übernimmt</label>
   <div class="g" style="margin-top:12px"><div><label class="f" for="${pre}f_datum">Festgestellt am</label><input class="i" id="${pre}f_datum" type="datetime-local" data-${pre}f="datum" value="${esc(D.f.datum||'')}"></div></div>
   <h3 style="margin:14px 0 8px">Sprache für PDF und E-Mail</h3><div class="seg">${[['de','Deutsch'],['fr','Français']].map(([k,l])=>`<button type="button" data-${pre}lang="${k}" class="${(D.f.lang||'de')===k?'on':''}">${l}</button>`).join('')}</div>
-  ${D.f.lang==='fr'?'<p class="muted" style="margin:6px 0 0">Kategorie und Ort werden übersetzt, die Beschreibung nicht.</p>':''}`}
+  ${D.f.lang==='fr'?'<p class="muted" style="margin:6px 0 0">Kategorie, Ort und eingefügte Textvorschläge werden übersetzt. Selbst geschriebener Text bleibt, wie er ist.</p>':''}`}
 function lgHtml(D,v,pre){const o=lgOptions(v);return `${o.length?`<label class="f">Liegenschaft${v?' von '+esc(v.name):''} antippen</label><div class="chips" style="margin-bottom:10px">${o.map(a=>`<button type="button" data-${pre}lg="${esc(a)}" class="${D.f.liegenschaft===a?'on':''}">${esc(a)}</button>`).join('')}</div>`:''}
   <div><label class="f" for="${pre}f_liegenschaft">Liegenschaft (Strasse Nr., PLZ Ort) *</label><input class="i" id="${pre}f_liegenschaft" data-${pre}f="liegenschaft" list="lgList" autocomplete="off" placeholder="Adresse auswählen oder neu eingeben" value="${esc(D.f.liegenschaft||'')}"></div>
   <datalist id="lgList">${o.map(a=>`<option value="${esc(a)}">`).join('')}</datalist>`}
@@ -502,8 +505,8 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
     if(d[pre+'kat']){D.f.kategorie=d[pre+'kat'];if(D.f.kategorie==='Unerlaubte Deponie'&&!D.f.bereich)D.f.bereich='Containerplatz';persist(pre);render();return}
     if(d[pre+'ber']){D.f.bereich=D.f.bereich===d[pre+'ber']?'':d[pre+'ber'];persist(pre);render();return}
     if(d[pre+'fdel']!==undefined){D.fotos.splice(+d[pre+'fdel'],1);persist(pre);render();return}
-    if(d[pre+'vor']){const k=kat(D.f.kategorie),v=k?k[3](ortTxt(D.f)):'';if(v){D.f.beschreibung=D.f.beschreibung?D.f.beschreibung.trim()+'\n\n'+v:v;persist(pre);render();$(pre+'f_beschreibung')?.focus()}return}
-    if(d[pre+'lang']){D.f.lang=d[pre+'lang'];persist(pre);render();return}
+    if(d[pre+'vor']){const v=vorschlag(D);if(v){D.f.beschreibung=D.f.beschreibung?D.f.beschreibung.trim()+'\n\n'+v:v;persist(pre);render();$(pre+'f_beschreibung')?.focus()}return}
+    if(d[pre+'lang']){swapVor(D,d[pre+'lang']);D.f.lang=d[pre+'lang'];persist(pre);render();return}
     if(d[pre+'lg']!==undefined){D.f.liegenschaft=d[pre+'lg'];persist(pre);render();return}}
   if(d.t){if(d.t==='freigabe'||d.t==='archiv'){if(d.t==='freigabe')FG=null;else ARCH=null}go(d.t)}
   else if(d.vsel)selectV(d.vsel);
