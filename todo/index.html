@@ -123,6 +123,7 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;f
 
 /* To-do */
 a.btn{text-decoration:none}
+@media(max-width:420px){.addL{display:none}}
 .add{display:flex;gap:8px}
 .add input{flex:1}
 .add .btn{min-width:54px;padding:0 14px}
@@ -290,10 +291,10 @@ function vOffen(){
   const L=offen(),Q={};L.forEach(i=>{const k=i.quelle==='eigene'?'eigene':i.quelle==='mail'?'mail':'apps';Q[k]=(Q[k]||0)+1});
   const fl=L.filter(i=>!F||(F==='apps'?!['eigene','mail'].includes(i.quelle):i.quelle===F)).sort((a,b)=>ORD[a.p]-ORD[b.p]||String(a.faellig||'9').localeCompare(String(b.faellig||'9'))||String(b.datum||b.erstellt||'').localeCompare(String(a.datum||a.erstellt||'')));
   const chip=(k,l)=>`<button data-f="${k}" class="${F===k?'on':''}">${l}${k?` (${Q[k]||0})`:` (${L.length})`}</button>`;
-  let h=statusCard()+`<div class="card"><form class="add" id="addF"><input class="i" id="addT" placeholder="Was ist zu tun?" autocomplete="off"><button class="btn p" aria-label="Hinzufügen">${IC.plus}</button></form>
+  let h=statusCard()+`<div class="card"><form class="add" id="addF"><input class="i" id="addT" placeholder="Was ist zu tun?" autocomplete="off"><button class="btn p">${IC.plus}<span class="addL">Eintragen</span></button></form>
    <div id="addX" style="display:${ND||NP!=='mittel'?'grid':'none'};gap:10px;margin-top:10px"><div class="prio">${['hoch','mittel','tief'].map(p=>`<button type="button" data-np="${p}" class="${p} ${NP===p?'on':''}">${PR[p]}</button>`).join('')}</div>
    <div class="row"><label class="f" for="addD" style="margin:0;flex-basis:100%">Fällig am</label><input class="i" type="date" id="addD" value="${esc(ND)}" style="width:auto;flex:1"></div>
-   <div class="row"><label class="f" for="addE" style="margin:0;flex-basis:100%">Erinnern am</label><input class="i" type="date" id="addE" value="${esc(NE??ND)}" style="width:auto;flex:2 1 140px">${ZEIT('addZ',NZ)}</div></div></div>`;
+   <div class="row"><label class="f" for="addE" style="margin:0;flex-basis:100%">Erinnern am</label><input class="i" type="date" id="addE" value="${esc(NE??ND)}" style="width:auto;flex:2 1 140px">${ZEIT('addZ',NZ)}</div><button type="submit" form="addF" class="btn p big">${IC.ok} Eintragen</button></div></div>`;
   if(!fl.length)h+=`<div class="empty"><b>${loaded||!tok()?'Alles erledigt 🎉':'Wird geladen …'}</b>${loaded?'Nichts offen.':''}</div>`;
   ['hoch','mittel','tief'].forEach(p=>{const g=fl.filter(i=>i.p===p);if(g.length)h+=`<div class="grp ${p}"><h2>${PR[p]}</h2><span class="cnt">${g.length}</span></div><div class="list">${g.map(itemHtml).join('')}</div>`});
   return h;
