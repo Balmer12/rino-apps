@@ -208,7 +208,7 @@ const IC={ok:'<svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>',go:'<s
 
 let C;try{C=JSON.parse(localStorage.getItem(KC))}catch(e){} C=Object.assign({mitarbeiter:'',token:''},C||{});
 const saveCfg=()=>{try{localStorage.setItem(KC,JSON.stringify(C))}catch(e){}};
-let T={items:[],status:{}},TS=null,M={items:[],ohne:[]},AUTO=[],view='offen',F='',loaded=false,loading=false,NP='mittel',ND='',NZ='';
+let T={items:[],status:{}},TS=null,M={items:[],ohne:[]},AUTO=[],view='offen',F='',loaded=false,loading=false,NP='mittel',ND='',NZ='',NE=null; // NE = Erinnerungsdatum, null = wie Fällig-Datum
 try{const c=JSON.parse(localStorage.getItem(KL));if(c){T=c.T||T}}catch(e){}
 const cache=()=>{try{localStorage.setItem(KL,JSON.stringify({T}))}catch(e){}};
 
@@ -249,7 +249,7 @@ async function load(force){
 // alle Aufgaben zusammen, mit gespeichertem Status (erledigt, Priorität geändert …)
 function alle(){
   const st=T.status||{};
-  const L=[...T.items.map(i=>({...i,quelle:'eigene'})),...(M.items||[]),...AUTO].map(i=>{const s=st[i.id]||{};const x={...i,prio:s.prio||i.prio||'mittel',faellig:s.faellig??i.faellig??'',zeit:s.zeit??i.zeit??'',s:s.s||'',am:s.am||''};
+  const L=[...T.items.map(i=>({...i,quelle:'eigene'})),...(M.items||[]),...AUTO].map(i=>{const s=st[i.id]||{};const x={...i,prio:s.prio||i.prio||'mittel',faellig:s.faellig??i.faellig??'',zeit:s.zeit??i.zeit??'',erinnern:s.erinnern??i.erinnern??s.faellig??i.faellig??'',s:s.s||'',am:s.am||''};
     if(i.weg&&!x.s){x.s='erledigt';x.am=i.weg;x.weg=1}if(x.s==='offen')x.s='';x.ueber=!!(x.faellig&&x.faellig<today());x.p=x.ueber?'hoch':x.prio;return x});
   return L;
 }
@@ -278,6 +278,7 @@ function itemHtml(i){
   const meta=i.quelle==='eigene'?[]:[`<span class="pill ${i.quelle==='mail'?'mail':'gr'}">${QL[i.quelle]||i.quelle}</span>`];
   if(i.quelle==='mail')meta.push('<span>'+esc(i.verwaltung||i.vonName||i.von)+'</span>');else if(i.verwaltung)meta.push('<span>'+esc(i.verwaltung)+'</span>');
   if(i.faellig)meta.push(`<span class="pill ${i.ueber||i.faellig===today()?'due':'gr'}">${i.ueber?'überfällig ':'bis '}${esc(fmtD(i.faellig))}</span>`);
+  if(!done&&i.erinnern&&i.erinnern>=today())meta.push(`<span class="pill gr">🔔 ${esc(fmtD(i.erinnern))} ${esc(i.zeit||'07:00')}</span>`);
   if(done)meta.push('<span>'+(i.weg?'im Postfach gelöscht/verschoben ':'erledigt ')+esc(rel(i.am))+'</span>');else if(i.datum||i.erstellt)meta.push('<span>'+esc(rel(i.datum||i.erstellt))+'</span>');
   return `<div class="it ${done?'done':''}" data-i="${esc(i.id)}"><span class="dot ${i.p}"></span><div class="tx"><b>${esc(i.titel)}</b>${i.kurz||i.notiz?`<div class="kz">${esc(i.kurz||i.notiz)}</div>`:''}<div class="mt">${meta.join('')}</div></div>${ck}</div>`;
 }
@@ -292,7 +293,7 @@ function vOffen(){
   let h=statusCard()+`<div class="card"><form class="add" id="addF"><input class="i" id="addT" placeholder="Was ist zu tun?" autocomplete="off"><button class="btn p" aria-label="Hinzufügen">${IC.plus}</button></form>
    <div id="addX" style="display:${ND||NP!=='mittel'?'grid':'none'};gap:10px;margin-top:10px"><div class="prio">${['hoch','mittel','tief'].map(p=>`<button type="button" data-np="${p}" class="${p} ${NP===p?'on':''}">${PR[p]}</button>`).join('')}</div>
    <div class="row"><label class="f" for="addD" style="margin:0">Fällig am</label><input class="i" type="date" id="addD" value="${esc(ND)}" style="width:auto;flex:1"></div>
-   <div class="row" id="addZW" style="display:${ND?'flex':'none'}"><label class="f" for="addZ" style="margin:0">Erinnern um</label>${ZEIT('addZ',NZ)}</div></div></div>`;
+   <div class="row"><label class="f" for="addE" style="margin:0">Erinnern am</label><input class="i" type="date" id="addE" value="${esc(NE??ND)}" style="width:auto;flex:2 1 150px">${ZEIT('addZ',NZ)}</div></div></div>`;
   if(!fl.length)h+=`<div class="empty"><b>${loaded||!tok()?'Alles erledigt 🎉':'Wird geladen …'}</b>${loaded?'Nichts offen.':''}</div>`;
   ['hoch','mittel','tief'].forEach(p=>{const g=fl.filter(i=>i.p===p);if(g.length)h+=`<div class="grp ${p}"><h2>${PR[p]}</h2><span class="cnt">${g.length}</span></div><div class="list">${g.map(itemHtml).join('')}</div>`});
   return h;
@@ -308,9 +309,9 @@ function render(){
   const o=offen(),d=o.filter(i=>i.p==='hoch').length;$('tn1').textContent=o.length?o.length+(d?' · '+d+' dringend':''):'';
   $('sub').textContent=loading?'Wird aktualisiert …':'Alles, was zu tun ist';
   const f=$('addF');if(f){f.onsubmit=e=>{e.preventDefault();const t=$('addT').value.trim();if(!t){$('addT').focus();return}
-    const it={id:'e-'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),titel:t,prio:NP,faellig:ND,...(ND?{zeit:NZ||'07:00'}:{}),erstellt:new Date().toISOString(),von:C.mitarbeiter||''};
-    NP='mittel';ND='';NZ='';saveT(x=>x.items.push(it),'To-do: '+t.slice(0,60));toast('Hinzugefügt')};
-    $('addT').onfocus=()=>{$('addX').style.display='grid'};$('addD').onchange=e=>{ND=e.target.value;$('addZW').style.display=ND?'flex':'none'};$('addZ').onchange=e=>NZ=e.target.value}
+    const it={id:'e-'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),titel:t,prio:NP,faellig:ND,...(NE!==null?{erinnern:NE}:{}),...(NE??ND?{zeit:NZ||'07:00'}:{}),erstellt:new Date().toISOString(),von:C.mitarbeiter||''};
+    NP='mittel';ND='';NZ='';NE=null;saveT(x=>x.items.push(it),'To-do: '+t.slice(0,60));toast('Hinzugefügt')};
+    $('addT').onfocus=()=>{$('addX').style.display='grid'};$('addD').onchange=e=>{ND=e.target.value;if(NE===null)$('addE').value=ND};$('addE').onchange=e=>NE=e.target.value;$('addZ').onchange=e=>NZ=e.target.value}
 }
 
 // ---------- Detail ----------
@@ -329,7 +330,7 @@ function detail(id){
   if(!i.fix){
     h+=`<div><label class="f">Wichtigkeit</label><div class="prio">${['hoch','mittel','tief'].map(p=>`<button type="button" data-ip="${p}" class="${p} ${i.prio===p?'on':''}">${PR[p]}</button>`).join('')}</div></div>
     <div><label class="f" for="iD">Fällig am</label><input class="i" type="date" id="iD" value="${esc(i.faellig||'')}"></div>
-    <div id="iZW" style="display:${i.faellig?'block':'none'}"><label class="f" for="iZ">Erinnern um</label>${ZEIT('iZ',i.zeit)}</div>`;
+    <div><label class="f" for="iE">Erinnern am</label><div class="row"><input class="i" type="date" id="iE" value="${esc(i.erinnern)}" style="width:auto;flex:2 1 150px">${ZEIT('iZ',i.zeit)}</div></div>`;
   }
   const b=[];
   if(i.link)b.push(`<a class="btn ghost" href="${esc(i.link)}">Öffnen</a>`);
@@ -341,7 +342,8 @@ function detail(id){
   h+=`<div class="row" style="justify-content:flex-end">${b.join('')}</div>`;
   $('iB').innerHTML=h;$('iB').dataset.id=id;
   const iZ=$('iZ');if(iZ)iZ.onchange=()=>setS(id,{zeit:iZ.value},'To-do: Erinnerung');
-  const iD=$('iD');if(iD)iD.onchange=()=>{$('iZW').style.display=iD.value?'block':'none';setS(id,{faellig:iD.value},'To-do: Fälligkeit')};
+  const iE=$('iE');if(iE)iE.onchange=()=>setS(id,{erinnern:iE.value},'To-do: Erinnerung');
+  const iD=$('iD');if(iD)iD.onchange=()=>{setS(id,{faellig:iD.value},'To-do: Fälligkeit');if(iE)iE.value=alle().find(x=>x.id===id)?.erinnern||''};
   const iN=$('iN');if(iN)iN.onchange=()=>saveT(t=>{const x=t.items.find(x=>x.id===id);if(x)x.notiz=iN.value},'To-do: Notiz');
   if(!$('dI').open)$('dI').showModal();
 }
