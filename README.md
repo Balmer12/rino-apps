@@ -7,6 +7,12 @@ Web-Apps für Rino-Nettoyage Sàrl, veröffentlicht über GitHub Pages: https://
 | Wohnungsabnahme | `abnahme/` | Mängelliste Ein-/Auszug, Unterschriften auf dem Tablet, PDF |
 | Schlüsselquittung | `schluessel/` | Schlüssel-Übergabe und -Rückgabe mit Unterschriften, PDF, Archiv mit offenen Schlüsseln |
 | Meldung | `meldung/` | Abweichungen im Objekt mit Fotos melden; Freigabe durch Vorgesetzte in der App (`#freigabe`), dann Versand an die Verwaltung |
+| To-do | `todo/` | Eigene Aufgaben mit Fälligkeit und Erinnerung |
+
+## Mitteilungen aufs Handy
+`lib/mitteilung.js` meldet ein Gerät für Web Push an (Karte auf der Startseite, Menü → Mitteilungen) und legt die Anmeldung in `rino-daten`
+unter `mitteilungen/geraete/` ab. Dort verschickt eine GitHub Action die Mitteilungen; `sw.js` zeigt sie an.
+iPhone/iPad: nur als installierte App (Home-Bildschirm), ab iOS 16.4.
 
 ## Wie der Versand funktioniert
 1. Die App erzeugt das PDF auf dem Gerät.

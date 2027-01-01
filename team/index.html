@@ -64,6 +64,13 @@ async function tokenOk(t){const r=await fetch('https://api.github.com/repos/'+DA
 const fehler=(e,el)=>{$(el).innerHTML=e.status===403||e.status===404?RECHT:'<div class="msg err">'+esc(e.message)+'</div>'};
 const warte=(b,t)=>{b.disabled=true;b.dataset.t=b.textContent;b.textContent=t};
 
+// Wer hat die Mitteilungen eingeschaltet? (ein Eintrag pro Gerät, erkennbar am Code)
+async function geraete(){const z=[...document.querySelectorAll('[data-push]')];if(!z.length)return;
+  try{const r=await Z.gh(TOK,DATEN,'mitteilungen/geraete');if(!r.ok&&r.status!==404)throw 0;const l=r.ok?(await r.json()).filter(x=>x.name.endsWith('.json')):[];
+    const g=(await Promise.all(l.map(x=>Z.gh(TOK,DATEN,x.path).then(r=>r.json()).then(j=>JSON.parse(fromB64(j.content))).catch(()=>null)))).filter(Boolean);
+    for(const e of z){const p=D.leute[+e.dataset.push];if(!p)continue;const id=await Z.fid(p.code),m=g.filter(x=>x.zugang===id);e.textContent=m.length?'✓ '+m.map(x=>x.geraet).join(', '):'noch nicht eingeschaltet'}
+  }catch(_){z.forEach(e=>e.textContent='–')}}
+
 function zeigen(info=''){
   const v=$('view');
   if(!TOK||C.code){v.innerHTML='<div class="card"><h2>Nur für Marc</h2><p>Diese Seite funktioniert nur auf deinem PC mit deinem eigenen Versand-Zugang.</p><p><a href="../">Zur Startseite</a></p></div>';return}
@@ -74,13 +81,14 @@ function zeigen(info=''){
      :'<p>Einmalig: Erstelle auf GitHub einen Zugang <b>«Rino Tablets»</b> (nur <b>rino-daten</b>, <b>Contents: Read and write</b>, <b>No expiration</b>) und füge ihn hier ein: <a href="https://github.com/settings/personal-access-tokens/new" target="_blank">Zugang erstellen</a></p>')+
    '<div class="row"><input id="tT" type="password" autocomplete="off" placeholder="github_pat_…"><button class="btn '+(t?'':'p')+'" id="bT">'+(t?'Zugang erneuern':'Speichern')+'</button></div>'+
    (t?'<p class="muted">Erneuern nur nötig, wenn ein Tablet verloren ging: neuen Zugang erstellen, hier einfügen, danach den alten auf GitHub löschen. Alle Tablets übernehmen den neuen von selbst, niemand muss etwas eintippen.</p>':'')+'<div id="eT"></div></div>'+
-  '<div class="card"><h2>Mitarbeitende</h2>'+(D.leute.length?'<table><tr><th>Name</th><th>Code</th><th>Erstellt</th><th></th></tr>'+
-     D.leute.map((p,i)=>'<tr><td>'+esc(p.name)+'</td><td class="code">'+esc(p.code)+'</td><td class="muted">'+esc(p.erstellt||'')+'</td><td style="text-align:right"><button class="btn d" data-del="'+i+'">Entfernen</button></td></tr>').join('')+'</table>'
+  '<div class="card"><h2>Mitarbeitende</h2>'+(D.leute.length?'<table><tr><th>Name</th><th>Mitteilungen</th><th>Code</th><th>Erstellt</th><th></th></tr>'+
+     D.leute.map((p,i)=>'<tr><td>'+esc(p.name)+'</td><td class="muted" data-push="'+i+'">…</td><td class="code">'+esc(p.code)+'</td><td class="muted">'+esc(p.erstellt||'')+'</td><td style="text-align:right"><button class="btn d" data-del="'+i+'">Entfernen</button></td></tr>').join('')+'</table>'
      :'<p class="muted">Noch niemand angelegt.</p>')+
    '<div class="row" style="margin-top:12px"><input id="nN" placeholder="Vor- und Nachname, z.B. Ahmed Yilmaz"><button class="btn p" id="bN"'+(t?'':' disabled')+'>Code erstellen</button></div>'+
    (t?'':'<p class="muted">Zuerst oben den Tablet-Zugang einfügen.</p>')+
    '<p class="muted">Entfernen sperrt das Tablet beim nächsten Öffnen der App. Bei einem verlorenen Tablet zusätzlich oben den Zugang erneuern.</p><div id="eN"></div></div>';
 
+  geraete();
   $('bT').onclick=async e=>{const b=e.target,nt=($('tT').value.match(/(github_pat_|ghp_)[A-Za-z0-9_]+/)||[''])[0];
     if(!nt){$('eT').innerHTML='<div class="msg err">Bitte den ganzen Zugang einfügen (beginnt mit github_pat_).</div>';return}
     warte(b,'Prüfe …');

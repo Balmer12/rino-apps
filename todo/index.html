@@ -170,9 +170,11 @@ a.btn{text-decoration:none}
   <button class="ib" id="bMenu" aria-label="Menü"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg></button>
   <div class="menu" id="menu">
     <button data-home="1"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M3 11l9-8 9 8"/><path d="M5 10v11h14V10"/></svg>Zur Startseite</button>
+    <button data-m="push"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>Mitteilungen</button>
     <button data-m="set"><svg viewBox="0 0 24 24" width="20" height="20"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>Einstellungen</button>
   </div>
 </header>
+<div id="push" style="max-width:980px;margin:0 auto;padding:0 14px"></div>
 <main id="view"></main>
 <nav class="tabs" id="tabs">
   <button data-home="1"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v11h14V10"/><path d="M10 21v-6h4v6"/></svg>Startseite<span class="n">Apps</span></button>
@@ -192,6 +194,8 @@ a.btn{text-decoration:none}
 
 <dialog id="dQ"><div class="dh"><h3 id="qT"></h3></div><div class="db"><div id="qB"></div><div class="row" id="qBtns" style="justify-content:flex-end"></div></div></dialog>
 
+<script src="../lib/zugang.js"></script>
+<script src="../lib/mitteilung.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i);
@@ -204,7 +208,7 @@ const IC={ok:'<svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>',go:'<s
 
 let C;try{C=JSON.parse(localStorage.getItem(KC))}catch(e){} C=Object.assign({mitarbeiter:'',token:''},C||{});
 const saveCfg=()=>{try{localStorage.setItem(KC,JSON.stringify(C))}catch(e){}};
-let T={items:[],status:{}},TS=null,M={items:[],ohne:[]},AUTO=[],view='offen',F='',loaded=false,loading=false,NP='mittel',ND='';
+let T={items:[],status:{}},TS=null,M={items:[],ohne:[]},AUTO=[],view='offen',F='',loaded=false,loading=false,NP='mittel',ND='',NZ='',NE=null; // NE = Erinnerungsdatum, null = wie Fällig-Datum
 try{const c=JSON.parse(localStorage.getItem(KL));if(c){T=c.T||T}}catch(e){}
 const cache=()=>{try{localStorage.setItem(KL,JSON.stringify({T}))}catch(e){}};
 
@@ -219,6 +223,8 @@ const raw=p=>gh(p,{headers:{Accept:'application/vnd.github.raw'}}).then(r=>r.ok?
 const list=p=>gh(p).then(r=>r.ok?r.json():[]).catch(()=>[]);
 
 // ---------- Datum ----------
+// Erinnerung zur vollen Stunde, 6 bis 20 Uhr (so läuft der Zeitplan in rino-daten)
+const ZEIT=(id,w)=>`<select class="i" id="${id}" style="width:auto;flex:1 0 112px" aria-label="Uhrzeit">${Array.from({length:15},(_,n)=>String(n+6).padStart(2,'0')+':00').map(z=>`<option ${z===(w||'07:00')?'selected':''}>${z}</option>`).join('')}</select>`;
 const today=()=>new Date().toLocaleDateString('sv');
 const fmtD=s=>{if(!s)return'';const d=new Date(s.length<=10?s+'T12:00':s);return isNaN(d)?s:d.toLocaleDateString('de-CH',{day:'numeric',month:'short'})};
 function rel(s){if(!s)return'';const d=new Date(s),m=(Date.now()-d)/6e4;if(isNaN(d))return'';if(m<60)return Math.max(1,Math.round(m))+' Min.';if(m<1440&&d.toDateString()===new Date().toDateString())return'heute '+d.toLocaleTimeString('de-CH',{hour:'2-digit',minute:'2-digit'});const t=Math.floor(m/1440);if(t<1)return'gestern';if(t<7)return'vor '+t+' Tag'+(t>1?'en':'');return d.toLocaleDateString('de-CH',{day:'numeric',month:'short'})}
@@ -243,7 +249,7 @@ async function load(force){
 // alle Aufgaben zusammen, mit gespeichertem Status (erledigt, Priorität geändert …)
 function alle(){
   const st=T.status||{};
-  const L=[...T.items.map(i=>({...i,quelle:'eigene'})),...(M.items||[]),...AUTO].map(i=>{const s=st[i.id]||{};const x={...i,prio:s.prio||i.prio||'mittel',faellig:s.faellig??i.faellig??'',s:s.s||'',am:s.am||''};
+  const L=[...T.items.map(i=>({...i,quelle:'eigene'})),...(M.items||[]),...AUTO].map(i=>{const s=st[i.id]||{};const x={...i,prio:s.prio||i.prio||'mittel',faellig:s.faellig??i.faellig??'',zeit:s.zeit??i.zeit??'',erinnern:s.erinnern??i.erinnern??s.faellig??i.faellig??'',s:s.s||'',am:s.am||''};
     if(i.weg&&!x.s){x.s='erledigt';x.am=i.weg;x.weg=1}if(x.s==='offen')x.s='';x.ueber=!!(x.faellig&&x.faellig<today());x.p=x.ueber?'hoch':x.prio;return x});
   return L;
 }
@@ -272,6 +278,7 @@ function itemHtml(i){
   const meta=i.quelle==='eigene'?[]:[`<span class="pill ${i.quelle==='mail'?'mail':'gr'}">${QL[i.quelle]||i.quelle}</span>`];
   if(i.quelle==='mail')meta.push('<span>'+esc(i.verwaltung||i.vonName||i.von)+'</span>');else if(i.verwaltung)meta.push('<span>'+esc(i.verwaltung)+'</span>');
   if(i.faellig)meta.push(`<span class="pill ${i.ueber||i.faellig===today()?'due':'gr'}">${i.ueber?'überfällig ':'bis '}${esc(fmtD(i.faellig))}</span>`);
+  if(!done&&i.erinnern&&i.erinnern>=today())meta.push(`<span class="pill gr">🔔 ${esc(fmtD(i.erinnern))} ${esc(i.zeit||'07:00')}</span>`);
   if(done)meta.push('<span>'+(i.weg?'im Postfach gelöscht/verschoben ':'erledigt ')+esc(rel(i.am))+'</span>');else if(i.datum||i.erstellt)meta.push('<span>'+esc(rel(i.datum||i.erstellt))+'</span>');
   return `<div class="it ${done?'done':''}" data-i="${esc(i.id)}"><span class="dot ${i.p}"></span><div class="tx"><b>${esc(i.titel)}</b>${i.kurz||i.notiz?`<div class="kz">${esc(i.kurz||i.notiz)}</div>`:''}<div class="mt">${meta.join('')}</div></div>${ck}</div>`;
 }
@@ -285,7 +292,8 @@ function vOffen(){
   const chip=(k,l)=>`<button data-f="${k}" class="${F===k?'on':''}">${l}${k?` (${Q[k]||0})`:` (${L.length})`}</button>`;
   let h=statusCard()+`<div class="card"><form class="add" id="addF"><input class="i" id="addT" placeholder="Was ist zu tun?" autocomplete="off"><button class="btn p" aria-label="Hinzufügen">${IC.plus}</button></form>
    <div id="addX" style="display:${ND||NP!=='mittel'?'grid':'none'};gap:10px;margin-top:10px"><div class="prio">${['hoch','mittel','tief'].map(p=>`<button type="button" data-np="${p}" class="${p} ${NP===p?'on':''}">${PR[p]}</button>`).join('')}</div>
-   <div class="row"><label class="f" for="addD" style="margin:0">Fällig am</label><input class="i" type="date" id="addD" value="${esc(ND)}" style="width:auto;flex:1"></div></div></div>`;
+   <div class="row"><label class="f" for="addD" style="margin:0;flex-basis:100%">Fällig am</label><input class="i" type="date" id="addD" value="${esc(ND)}" style="width:auto;flex:1"></div>
+   <div class="row"><label class="f" for="addE" style="margin:0;flex-basis:100%">Erinnern am</label><input class="i" type="date" id="addE" value="${esc(NE??ND)}" style="width:auto;flex:2 1 140px">${ZEIT('addZ',NZ)}</div></div></div>`;
   if(!fl.length)h+=`<div class="empty"><b>${loaded||!tok()?'Alles erledigt 🎉':'Wird geladen …'}</b>${loaded?'Nichts offen.':''}</div>`;
   ['hoch','mittel','tief'].forEach(p=>{const g=fl.filter(i=>i.p===p);if(g.length)h+=`<div class="grp ${p}"><h2>${PR[p]}</h2><span class="cnt">${g.length}</span></div><div class="list">${g.map(itemHtml).join('')}</div>`});
   return h;
@@ -301,9 +309,9 @@ function render(){
   const o=offen(),d=o.filter(i=>i.p==='hoch').length;$('tn1').textContent=o.length?o.length+(d?' · '+d+' dringend':''):'';
   $('sub').textContent=loading?'Wird aktualisiert …':'Alles, was zu tun ist';
   const f=$('addF');if(f){f.onsubmit=e=>{e.preventDefault();const t=$('addT').value.trim();if(!t){$('addT').focus();return}
-    const it={id:'e-'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),titel:t,prio:NP,faellig:ND,erstellt:new Date().toISOString(),von:C.mitarbeiter||''};
-    NP='mittel';ND='';saveT(x=>x.items.push(it),'To-do: '+t.slice(0,60));toast('Hinzugefügt')};
-    $('addT').onfocus=()=>{$('addX').style.display='grid'};$('addD').onchange=e=>ND=e.target.value}
+    const it={id:'e-'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),titel:t,prio:NP,faellig:ND,...(NE!==null?{erinnern:NE}:{}),...(NE??ND?{zeit:NZ||'07:00'}:{}),erstellt:new Date().toISOString(),von:C.mitarbeiter||''};
+    NP='mittel';ND='';NZ='';NE=null;saveT(x=>x.items.push(it),'To-do: '+t.slice(0,60));toast('Hinzugefügt')};
+    $('addT').onfocus=()=>{$('addX').style.display='grid'};$('addD').onchange=e=>{ND=e.target.value;if(NE===null)$('addE').value=ND};$('addE').onchange=e=>NE=e.target.value;$('addZ').onchange=e=>NZ=e.target.value}
 }
 
 // ---------- Detail ----------
@@ -321,7 +329,8 @@ function detail(id){
   }
   if(!i.fix){
     h+=`<div><label class="f">Wichtigkeit</label><div class="prio">${['hoch','mittel','tief'].map(p=>`<button type="button" data-ip="${p}" class="${p} ${i.prio===p?'on':''}">${PR[p]}</button>`).join('')}</div></div>
-    <div><label class="f" for="iD">Fällig am</label><input class="i" type="date" id="iD" value="${esc(i.faellig||'')}"></div>`;
+    <div><label class="f" for="iD">Fällig am</label><input class="i" type="date" id="iD" value="${esc(i.faellig||'')}"></div>
+    <div><label class="f" for="iE">Erinnern am</label><div class="row"><input class="i" type="date" id="iE" value="${esc(i.erinnern)}" style="width:auto;flex:2 1 140px">${ZEIT('iZ',i.zeit)}</div></div>`;
   }
   const b=[];
   if(i.link)b.push(`<a class="btn ghost" href="${esc(i.link)}">Öffnen</a>`);
@@ -332,7 +341,9 @@ function detail(id){
   if(i.quelle==='eigene'||i.quelle==='mail'||i.s)b.push(i.s?`<button class="btn p" data-iact="re">Wieder öffnen</button>`:`<button class="btn p" data-iact="ok">${IC.ok} Erledigt</button>`);
   h+=`<div class="row" style="justify-content:flex-end">${b.join('')}</div>`;
   $('iB').innerHTML=h;$('iB').dataset.id=id;
-  const iD=$('iD');if(iD)iD.onchange=()=>setS(id,{faellig:iD.value||(i.quelle==='eigene'?undefined:'')},'To-do: Fälligkeit');
+  const iZ=$('iZ');if(iZ)iZ.onchange=()=>setS(id,{zeit:iZ.value},'To-do: Erinnerung');
+  const iE=$('iE');if(iE)iE.onchange=()=>setS(id,{erinnern:iE.value},'To-do: Erinnerung');
+  const iD=$('iD');if(iD)iD.onchange=()=>{setS(id,{faellig:iD.value},'To-do: Fälligkeit');if(iE)iE.value=alle().find(x=>x.id===id)?.erinnern||''};
   const iN=$('iN');if(iN)iN.onchange=()=>saveT(t=>{const x=t.items.find(x=>x.id===id);if(x)x.notiz=iN.value},'To-do: Notiz');
   if(!$('dI').open)$('dI').showModal();
 }
@@ -360,6 +371,7 @@ $('view').onclick=e=>{
   const it=e.target.closest('[data-i]');if(it)detail(it.dataset.i);
 };
 function menuAct(k){$('menu').classList.remove('open');
+  if(k==='push'){if(!tok()){toast('Zuerst auf der Startseite anmelden');return}RinoPush.karte($('push'),true);scrollTo(0,0)}
   if(k==='set'){$('c_mitarbeiter').value=C.mitarbeiter||'';$('c_token').value=C.token||'';$('dS').showModal()}}
 $('bMenu').onclick=e=>{e.stopPropagation();$('menu').classList.toggle('open')};
 document.addEventListener('click',e=>{if(!e.target.closest('#menu'))$('menu').classList.remove('open')});
@@ -371,7 +383,7 @@ $('sForm').onsubmit=e=>{e.preventDefault();C.mitarbeiter=$('c_mitarbeiter').valu
 function route(){const h=location.hash.slice(1);view=h==='erledigt'?h:'offen';render();scrollTo(0,0)}
 addEventListener('hashchange',route);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')load()});
-route();load();
+route();load();RinoPush.karte($('push'));
 if('serviceWorker' in navigator)navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(()=>{});
 }
 </script>
