@@ -34,6 +34,25 @@ a.app img{width:56px;height:56px;border-radius:12px}
 a.app b{display:block;font-size:18px}
 a.app span{color:var(--mut);font-size:14px}
 .bald{opacity:.55;pointer-events:none}
+header{position:relative}
+.ib{position:absolute;right:16px;top:16px;background:#edf5e6;border:0;color:#4e8a27;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;cursor:pointer}
+.ib svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round}
+.menu{position:absolute;right:16px;top:66px;background:#fff;color:var(--ink);border-radius:14px;box-shadow:0 10px 30px #1b2a1733;padding:6px;min-width:240px;display:none;z-index:10}
+.menu.open{display:block}
+.menu button{display:flex;width:100%;border:0;background:transparent;min-height:46px;border-radius:10px;padding:0 12px;align-items:center;gap:10px;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.menu button:hover{background:var(--bg)}
+.menu button[hidden],#sTokW[hidden]{display:none}
+.menu svg{width:20px;height:20px;fill:none;stroke:#4e8a27;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+dialog{border:0;border-radius:16px;padding:0;width:min(480px,94vw);box-shadow:0 20px 50px #1b2a1744}
+dialog::backdrop{background:#1b2a1766}
+.dlg{padding:20px;display:grid;gap:12px}
+.dlg h3{margin:0;font:700 21px/1.2 Lora,Georgia,serif}
+.dlg label{font-weight:600;font-size:15px;display:block;margin-bottom:4px}
+.dlg input{font:inherit;width:100%;padding:11px 12px;border:1px solid #cfd8c7;border-radius:10px;min-height:46px}
+.dlg .btns{display:flex;gap:10px;justify-content:flex-end}
+.dlg .btns button{font:inherit;font-weight:600;border:0;border-radius:10px;padding:10px 18px;min-height:46px;cursor:pointer;background:#e9efe4}
+.dlg .btns .p{background:#4e8a27;color:#fff}
+
 .setup{background:#fff;border:2px solid #4e8a27;border-radius:14px;padding:18px;margin-top:18px}
 .setup h2{font:700 21px/1.2 Lora,Georgia,serif;margin:0 0 4px}
 .setup input{font:600 22px/1.2 ui-monospace,Consolas,monospace;letter-spacing:.08em;text-transform:uppercase;padding:10px 12px;border:1px solid #cfd8c7;border-radius:10px;min-height:52px;flex:1;min-width:200px}
@@ -46,7 +65,8 @@ a.app span{color:var(--mut);font-size:14px}
 </style>
 </head>
 <body>
-<header><div class="hw"><img src="lib/rino-logo.png" alt="Rino Nettoyage"><h1>Unsere Apps</h1><p>Protokolle ausfüllen, unterschreiben lassen, automatisch versenden.</p></div></header>
+<header><button class="ib" id="bMenu" aria-label="Menü"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg></button>
+<div class="menu" id="menu"><button data-m="set"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>Einstellungen</button><button data-m="team" id="mTeam" hidden><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6"/><circle cx="17.5" cy="7.5" r="2.5"/><path d="M17 13c3 0 5 1.6 5 4.5"/></svg>Mitarbeitende</button><button data-m="reload"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>Neu laden</button><button data-m="ab" id="mAb" hidden><svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>Abmelden</button></div><div class="hw"><img src="lib/rino-logo.png" alt="Rino Nettoyage"><h1>Unsere Apps</h1><p>Protokolle ausfüllen, unterschreiben lassen, automatisch versenden.</p></div></header>
 <main>
   <div id="setup"></div>
   <section><h2>To-do</h2><p class="sub">Alles, was zu tun ist: aus Mails, Meldungen und Schlüsseln</p><div class="grid">
@@ -74,6 +94,12 @@ a.app span{color:var(--mut);font-size:14px}
   </div></section>
   <div class="fuss" id="fuss"></div>
 </main>
+<dialog id="dS"><form class="dlg" id="sForm"><h3>Einstellungen</h3>
+  <div><label for="sName">Mein Name (steht auf Protokollen)</label><input id="sName" autocomplete="name"></div>
+  <div id="sTokW"><label for="sTok">Versand-Zugang (GitHub-Token)</label><input id="sTok" type="password" autocomplete="off" placeholder="github_pat_…"></div>
+  <p id="sInfo" class="sub" style="margin:0"></p>
+  <div class="btns"><button type="button" id="sX">Abbrechen</button><button class="p">Speichern</button></div>
+</form></dialog>
 <script src="lib/zugang.js"></script>
 <script>try{const d=JSON.parse(localStorage.getItem('rino_wap_v1'));if(d&&d.f&&d.f.objekt&&!d.sent)document.getElementById('draft').textContent='In Arbeit: '+d.f.objekt}catch(e){}
 try{const d=JSON.parse(localStorage.getItem('rino_key_v1'));if(d&&d.f&&d.f.liegenschaft&&!d.sent)document.getElementById('draftK').textContent='In Arbeit: '+d.f.liegenschaft}catch(e){}
@@ -97,6 +123,20 @@ try{const c=JSON.parse(localStorage.getItem('rino_todo_cache_v1'));if(c){const s
     document.getElementById('bAb').onclick=()=>{if(confirm('Wirklich abmelden? Danach braucht es wieder den Code.')){Z.abmelden();location.reload()}}}
   else if(c.token){document.getElementById('team').hidden=false;
     Z.gh(String(c.token).replace(/[^A-Za-z0-9_]/g,''),'Balmer12/rino-daten','stammdaten/mitarbeitende.json').then(r=>r.ok?r.json():null).then(j=>{if(!j)return;const d=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(j.content.replace(/\n/g,'')),x=>x.charCodeAt(0))));const n=(d.leute||[]).length;document.getElementById('teamN').textContent=n?n+' mit Code':''}).catch(()=>{})}
+})();
+(()=>{const Z=window.RinoZugang;if(!Z)return;const $=id=>document.getElementById(id),m=$('menu');
+  const c0=Z.cfg();$('mTeam').hidden=!(c0.token&&!c0.code);$('mAb').hidden=!c0.code;
+  $('bMenu').onclick=e=>{e.stopPropagation();m.classList.toggle('open')};document.addEventListener('click',()=>m.classList.remove('open'));
+  m.onclick=e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.m;m.classList.remove('open');
+    if(a==='team')location.href='team/';
+    else if(a==='reload')location.reload();
+    else if(a==='ab'){if(confirm('Wirklich abmelden? Danach braucht es wieder den Code.')){Z.abmelden();location.reload()}}
+    else if(a==='set'){const c=Z.cfg();$('sName').value=c.mitarbeiter||'';$('sTok').value=c.token||'';$('sTokW').hidden=!!c.code;
+      $('sInfo').textContent=c.code?'Angemeldet mit Mitarbeiter-Code. Den Zugang verwaltet Marc.':'';$('dS').showModal()}};
+  $('sX').onclick=()=>$('dS').close();
+  $('sForm').onsubmit=e=>{e.preventDefault();const c=Z.cfg();c.mitarbeiter=$('sName').value.trim();
+    if(!c.code){const t=$('sTok').value.trim();c.token=(t.match(/(github_pat_|ghp_)[A-Za-z0-9_]+/)||[t.replace(/[^A-Za-z0-9_]/g,'')])[0]}
+    Z.save(c);$('dS').close();location.reload()};
 })();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
 </body>
