@@ -170,8 +170,6 @@ a.btn{text-decoration:none}
   <button class="ib" id="bMenu" aria-label="Menü"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg></button>
   <div class="menu" id="menu">
     <button data-home="1"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M3 11l9-8 9 8"/><path d="M5 10v11h14V10"/></svg>Zur Startseite</button>
-    <button data-m="abruf"><svg viewBox="0 0 24 24" width="20" height="20"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 6l-10 7L2 6"/></svg>Jetzt Mails prüfen</button>
-    <button data-m="ohne"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>Mails ohne To-do</button>
     <button data-m="set"><svg viewBox="0 0 24 24" width="20" height="20"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>Einstellungen</button>
   </div>
 </header>
@@ -207,8 +205,8 @@ const IC={ok:'<svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>',go:'<s
 let C;try{C=JSON.parse(localStorage.getItem(KC))}catch(e){} C=Object.assign({mitarbeiter:'',token:''},C||{});
 const saveCfg=()=>{try{localStorage.setItem(KC,JSON.stringify(C))}catch(e){}};
 let T={items:[],status:{}},TS=null,M={items:[],ohne:[]},AUTO=[],view='offen',F='',loaded=false,loading=false,NP='mittel',ND='';
-try{const c=JSON.parse(localStorage.getItem(KL));if(c){T=c.T||T;M=c.M||M;AUTO=c.A||[]}}catch(e){}
-const cache=()=>{try{localStorage.setItem(KL,JSON.stringify({T,M,A:AUTO}))}catch(e){}};
+try{const c=JSON.parse(localStorage.getItem(KL));if(c){T=c.T||T}}catch(e){}
+const cache=()=>{try{localStorage.setItem(KL,JSON.stringify({T}))}catch(e){}};
 
 let tt;function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(tt);tt=setTimeout(()=>e.style.display='none',2600)}
 const tok=()=>String(C.token||'').replace(/[^A-Za-z0-9_]/g,'');
@@ -231,34 +229,16 @@ async function load(force){
   if(!tok()){render();return}
   if(loading)return;loading=true;if(force)render();
   try{
-    const [t,m,ix,mst,fg,vf]=await Promise.all([gh(TPATH),raw(MPATH),raw('archiv/index.json'),raw('meldungen/status.json'),list('freigabe'),list('versand/fehler')]);
+    const t=await gh(TPATH);
     if(t.status===401||t.status===403){toast(ghErr(t))}
     if(t.ok){const j=await t.json();TS=j.sha;try{T=JSON.parse(unb64(j.content||''))}catch(_){}}else if(t.status===404){T={items:[],status:{}};TS=null}
     T.items=T.items||[];T.status=T.status||{};
-    M=m||{items:[],ohne:[]};AUTO=auto(ix||[],mst||{},fg,vf);loaded=true;cache();
+    M={items:[],ohne:[]};AUTO=[];loaded=true;cache();
   }catch(e){toast('Laden fehlgeschlagen: '+e.message)}
   loading=false;render();
 }
 
 // Aufgaben aus den anderen Apps (werden nicht gespeichert, sondern jedes Mal neu berechnet)
-function auto(ix,mst,fg,vf){
-  const a=[];
-  const n=(fg||[]).filter(x=>x.type==='file'&&x.name.endsWith('.json')).length;
-  if(n)a.push({id:'fg',quelle:'freigabe',prio:'hoch',titel:n===1?'1 Meldung wartet auf Freigabe':n+' Meldungen warten auf Freigabe',kurz:'Prüfen und an die Verwaltung senden.',link:'../meldung/#freigabe',fix:1});
-  (vf||[]).filter(x=>x.type==='file'&&x.name.endsWith('.json')).forEach(x=>a.push({id:'vf-'+x.name,quelle:'versand',prio:'hoch',titel:'Versand fehlgeschlagen',kurz:'Ein Protokoll oder eine Meldung konnte nicht verschickt werden ('+x.name.replace('.json','')+'). Bitte Empfänger-Adresse prüfen und neu senden.'}));
-  ix.filter(e=>e.app==='meldung'&&mst[e.id]?.s!=='erledigt').forEach(e=>{
-    const last=[e.gesendet||e.datum,...(mst[e.id]?.erinnert||[])].filter(Boolean).sort().pop(),d=tage(last),wo=[e.kategorie||e.art,e.liegenschaft].filter(Boolean).join(' – ');
-    const prio=d>=14||(e.dringend&&d>=3)?'hoch':d>=7?'mittel':'tief';
-    a.push({id:'mel-'+e.id,quelle:'meldung',prio,datum:last,titel:(d>=7?'Bei Verwaltung nachfragen: ':'Meldung offen: ')+wo,kurz:(d>=7?`Seit ${d} Tagen keine Erledigung gemeldet. `:'')+(e.beschreibung||''),link:'../meldung/#offen',verwaltung:e.verwaltung||''});
-  });
-  const wk=e=>[e.verwaltung,e.liegenschaft,e.wohnung].map(x=>String(x||'').trim().toLowerCase()).join('|');
-  const ks=ix.filter(e=>e.app==='schluessel');
-  ks.filter(e=>e.art==='Übergabe'&&e.rueckBis&&!ks.some(x=>x.art==='Rückgabe'&&wk(x)===wk(e)&&String(x.datum)>=String(e.datum))).forEach(e=>{
-    const d=Math.ceil((new Date(e.rueckBis+'T23:59')-Date.now())/864e5),prio=d<0?'hoch':d<=7?'mittel':'tief';
-    a.push({id:'key-'+e.id,quelle:'schluessel',prio,faellig:e.rueckBis,titel:(d<0?'Schlüssel zurückholen: ':'Schlüssel-Rückgabe: ')+[e.liegenschaft,e.wohnung].filter(Boolean).join(', '),kurz:`Bei ${e.empfaenger||'?'}${e.empfaengerFirma&&e.empfaengerFirma!==e.empfaenger?' ('+e.empfaengerFirma+')':''}, zurück bis ${fmtD(e.rueckBis)}`,link:'../schluessel/#archiv',verwaltung:e.verwaltung||''});
-  });
-  return a;
-}
 
 // alle Aufgaben zusammen, mit gespeichertem Status (erledigt, Priorität geändert …)
 function alle(){
@@ -289,7 +269,7 @@ const zurueck=id=>setS(id,{s:(M.items||[]).some(x=>x.id===id&&x.weg)?'offen':und
 function go(v){view=v;render();scrollTo(0,0)}
 function itemHtml(i){
   const done=!!i.s,ck=i.link&&!done&&i.quelle!=='eigene'&&i.quelle!=='mail'?`<button class="ck go" data-open="${esc(i.id)}" aria-label="Öffnen">${IC.go}</button>`:`<button class="ck ${done?'on':''}" data-ck="${esc(i.id)}" aria-label="${done?'Wieder öffnen':'Erledigt'}">${IC.ok}</button>`;
-  const meta=[`<span class="pill ${i.quelle==='mail'?'mail':'gr'}">${QL[i.quelle]||i.quelle}</span>`];
+  const meta=i.quelle==='eigene'?[]:[`<span class="pill ${i.quelle==='mail'?'mail':'gr'}">${QL[i.quelle]||i.quelle}</span>`];
   if(i.quelle==='mail')meta.push('<span>'+esc(i.verwaltung||i.vonName||i.von)+'</span>');else if(i.verwaltung)meta.push('<span>'+esc(i.verwaltung)+'</span>');
   if(i.faellig)meta.push(`<span class="pill ${i.ueber||i.faellig===today()?'due':'gr'}">${i.ueber?'überfällig ':'bis '}${esc(fmtD(i.faellig))}</span>`);
   if(done)meta.push('<span>'+(i.weg?'im Postfach gelöscht/verschoben ':'erledigt ')+esc(rel(i.am))+'</span>');else if(i.datum||i.erstellt)meta.push('<span>'+esc(rel(i.datum||i.erstellt))+'</span>');
@@ -297,9 +277,7 @@ function itemHtml(i){
 }
 function statusCard(){
   if(!tok())return `<div class="card"><div class="msg err">Der Versand-Zugang fehlt auf diesem Gerät. Bitte im Menü unter <b>Einstellungen</b> eintragen (gleicher Zugang wie in den anderen Rino-Apps).</div></div>`;
-  const ki=M.ki?`mit KI eingestuft`:'nach Stichworten eingestuft (ohne KI)';
-  return `<div class="card" style="padding:12px 16px"><div class="stat"><div class="grow">📬 Mails ${M.stand?'zuletzt geprüft '+esc(rel(M.stand)):'noch nie geprüft'} · ${ki}${(M.ohne||[]).length?` · <a href="#ohne">${M.ohne.length} ohne To-do</a>`:''}</div><button class="btn ghost" data-m="abruf" style="min-height:40px">Jetzt prüfen</button></div>
-   ${M.fehler?`<div class="msg err" style="margin-top:10px">Mails konnten nicht gelesen werden: ${esc(M.fehler)}</div>`:''}</div>`;
+  return '';
 }
 function vOffen(){
   const L=offen(),Q={};L.forEach(i=>{const k=i.quelle==='eigene'?'eigene':i.quelle==='mail'?'mail':'apps';Q[k]=(Q[k]||0)+1});
@@ -307,9 +285,8 @@ function vOffen(){
   const chip=(k,l)=>`<button data-f="${k}" class="${F===k?'on':''}">${l}${k?` (${Q[k]||0})`:` (${L.length})`}</button>`;
   let h=statusCard()+`<div class="card"><form class="add" id="addF"><input class="i" id="addT" placeholder="Was ist zu tun?" autocomplete="off"><button class="btn p" aria-label="Hinzufügen">${IC.plus}</button></form>
    <div id="addX" style="display:${ND||NP!=='mittel'?'grid':'none'};gap:10px;margin-top:10px"><div class="prio">${['hoch','mittel','tief'].map(p=>`<button type="button" data-np="${p}" class="${p} ${NP===p?'on':''}">${PR[p]}</button>`).join('')}</div>
-   <div class="row"><label class="f" for="addD" style="margin:0">Fällig am</label><input class="i" type="date" id="addD" value="${esc(ND)}" style="width:auto;flex:1"></div></div></div>
-   <div class="chips" style="margin:4px 0 2px">${chip('','Alle')}${chip('mail','Aus Mails')}${chip('apps','Meldungen & Schlüssel')}${chip('eigene','Eigene')}</div>`;
-  if(!fl.length)h+=`<div class="empty"><b>${loaded||!tok()?'Alles erledigt 🎉':'Wird geladen …'}</b>${loaded?'Nichts offen'+(F?' in dieser Auswahl':'')+'.':''}</div>`;
+   <div class="row"><label class="f" for="addD" style="margin:0">Fällig am</label><input class="i" type="date" id="addD" value="${esc(ND)}" style="width:auto;flex:1"></div></div></div>`;
+  if(!fl.length)h+=`<div class="empty"><b>${loaded||!tok()?'Alles erledigt 🎉':'Wird geladen …'}</b>${loaded?'Nichts offen.':''}</div>`;
   ['hoch','mittel','tief'].forEach(p=>{const g=fl.filter(i=>i.p===p);if(g.length)h+=`<div class="grp ${p}"><h2>${PR[p]}</h2><span class="cnt">${g.length}</span></div><div class="list">${g.map(itemHtml).join('')}</div>`});
   return h;
 }
@@ -317,14 +294,9 @@ function vErledigt(){
   const L=alle().filter(i=>i.s==='erledigt').sort((a,b)=>String(b.am).localeCompare(String(a.am)));
   return `<h2>Erledigt</h2>`+(L.length?`<div class="list">${L.slice(0,150).map(itemHtml).join('')}</div>`:`<div class="empty"><b>Noch nichts erledigt</b>Abgehakte To-dos erscheinen hier.</div>`);
 }
-function vOhne(){
-  const L=[...(M.ohne||[])].reverse();
-  return `<h2>Mails ohne To-do</h2><p class="muted" style="margin-top:-6px">Diese Mails wurden als «nichts zu tun» eingestuft (z.B. Newsletter, Bestätigungen, automatische Antworten). Falls doch etwas zu tun ist: «Als To-do».</p>`+
-   (L.length?`<div class="list">${L.map(o=>`<div class="it" style="cursor:default"><div class="tx"><b>${esc(o.betreff)}</b><div class="mt">${esc(o.vonName||o.von)} · ${esc(rel(o.datum))} · ${esc(o.grund||'')}</div>${o.kurz?`<div class="kz">${esc(o.kurz)}</div>`:''}</div><button class="btn ghost" data-mk="${esc(o.id)}" style="min-height:40px;padding:0 12px">Als To-do</button></div>`).join('')}</div>`:`<div class="empty"><b>Keine</b>Bisher wurden alle Mails zu To-dos.</div>`);
-}
 function render(){
   const v=$('view');
-  v.innerHTML=view==='erledigt'?vErledigt():view==='ohne'?vOhne():vOffen();
+  v.innerHTML=view==='erledigt'?vErledigt():vOffen();
   document.querySelectorAll('#tabs [data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===view));
   const o=offen(),d=o.filter(i=>i.p==='hoch').length;$('tn1').textContent=o.length?o.length+(d?' · '+d+' dringend':''):'';
   $('sub').textContent=loading?'Wird aktualisiert …':'Alles, was zu tun ist';
@@ -377,15 +349,6 @@ $('iX').onclick=()=>$('dI').close();
 function ask(title,body,btns,kind){return new Promise(res=>{$('qT').textContent=title;$('qB').innerHTML=body?`<div class="msg ${kind||''}" style="white-space:pre-line">${esc(body)}</div>`:'';const bb=$('qBtns');bb.innerHTML='';
   btns.forEach((b,i)=>{const e=document.createElement('button');e.type='button';e.className='btn '+(i===btns.length-1?'p':'ghost');e.textContent=b;e.onclick=()=>{$('dQ').close();res(i===btns.length-1)};bb.appendChild(e)});if(!$('dQ').open)$('dQ').showModal()})}
 
-// «Jetzt Mails prüfen»: Datei todo/abruf.json ändern, das startet den Mail-Abruf auf GitHub (dauert 1–2 Minuten)
-async function abruf(){
-  if(!tok()){toast('Versand-Zugang fehlt (Einstellungen)');return}
-  try{const r=await gh('todo/abruf.json');const sha=r.ok?(await r.json()).sha:null;
-    await ghPut('todo/abruf.json',b64utf8(JSON.stringify({am:new Date().toISOString(),von:C.mitarbeiter||''})),'Mails jetzt prüfen',sha);
-    toast('Mails werden geprüft … in 1–2 Minuten aktualisieren');const s0=M.stand;let n=0;
-    const t=setInterval(async()=>{n++;const m=await raw(MPATH);if(m&&(m.stand!==s0||n>12)){clearInterval(t);if(m.stand!==s0){M=m;cache();render();toast('Mails geprüft')}}},15000);
-  }catch(e){toast('Nicht gestartet: '+e.message)}
-}
 
 // ---------- Ereignisse ----------
 $('view').onclick=e=>{
@@ -393,15 +356,11 @@ $('view').onclick=e=>{
   const op=e.target.closest('[data-open]');if(op){const i=alle().find(x=>x.id===op.dataset.open);if(i&&i.link)location.href=i.link;return}
   const f=e.target.closest('[data-f]');if(f){F=f.dataset.f;render();return}
   const np=e.target.closest('[data-np]');if(np){NP=np.dataset.np;document.querySelectorAll('[data-np]').forEach(x=>x.classList.toggle('on',x===np));return}
-  const mk=e.target.closest('[data-mk]');if(mk){const o=(M.ohne||[]).find(x=>x.id===mk.dataset.mk);if(!o)return;
-    const it={id:'e-'+Date.now().toString(36),titel:o.betreff,notiz:`Mail von ${o.vonName||o.von} <${o.von}>, ${new Date(o.datum).toLocaleString('de-CH',{dateStyle:'medium',timeStyle:'short'})}`+(o.kurz?'\n'+o.kurz:''),prio:'mittel',faellig:'',erstellt:new Date().toISOString(),von:C.mitarbeiter||'',mail:o.id};
-    saveT(x=>x.items.push(it),'To-do aus Mail');mk.disabled=true;mk.textContent='✓ Übernommen';return}
   const m=e.target.closest('[data-m]');if(m){menuAct(m.dataset.m);return}
   const it=e.target.closest('[data-i]');if(it)detail(it.dataset.i);
 };
 function menuAct(k){$('menu').classList.remove('open');
-  if(k==='abruf')abruf();else if(k==='ohne')location.hash='ohne';
-  else if(k==='set'){$('c_mitarbeiter').value=C.mitarbeiter||'';$('c_token').value=C.token||'';$('dS').showModal()}}
+  if(k==='set'){$('c_mitarbeiter').value=C.mitarbeiter||'';$('c_token').value=C.token||'';$('dS').showModal()}}
 $('bMenu').onclick=e=>{e.stopPropagation();$('menu').classList.toggle('open')};
 document.addEventListener('click',e=>{if(!e.target.closest('#menu'))$('menu').classList.remove('open')});
 $('menu').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.home)location.href='../';else menuAct(b.dataset.m)};
@@ -409,7 +368,7 @@ $('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.datas
 $('bReload').onclick=()=>load(true);
 $('sX').onclick=()=>$('dS').close();
 $('sForm').onsubmit=e=>{e.preventDefault();C.mitarbeiter=$('c_mitarbeiter').value.trim();const t=$('c_token').value.trim();C.token=(t.match(/(github_pat_|ghp_)[A-Za-z0-9_]+/)||[t.replace(/[^A-Za-z0-9_]/g,'')])[0];saveCfg();$('dS').close();toast('Gespeichert');load(true)};
-function route(){const h=location.hash.slice(1);view=['erledigt','ohne'].includes(h)?h:'offen';render();scrollTo(0,0)}
+function route(){const h=location.hash.slice(1);view=h==='erledigt'?h:'offen';render();scrollTo(0,0)}
 addEventListener('hashchange',route);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')load()});
 route();load();
