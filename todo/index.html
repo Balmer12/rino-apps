@@ -224,7 +224,7 @@ const list=p=>gh(p).then(r=>r.ok?r.json():[]).catch(()=>[]);
 
 // ---------- Datum ----------
 // Erinnerung zur vollen Stunde, 6 bis 20 Uhr (so läuft der Zeitplan in rino-daten)
-const ZEIT=(id,w)=>`<select class="i" id="${id}" style="width:auto;flex:1">${Array.from({length:15},(_,n)=>String(n+6).padStart(2,'0')+':00').map(z=>`<option ${z===(w||'07:00')?'selected':''}>${z}</option>`).join('')}</select>`;
+const ZEIT=(id,w)=>`<select class="i" id="${id}" style="width:auto;flex:1 0 112px" aria-label="Uhrzeit">${Array.from({length:15},(_,n)=>String(n+6).padStart(2,'0')+':00').map(z=>`<option ${z===(w||'07:00')?'selected':''}>${z}</option>`).join('')}</select>`;
 const today=()=>new Date().toLocaleDateString('sv');
 const fmtD=s=>{if(!s)return'';const d=new Date(s.length<=10?s+'T12:00':s);return isNaN(d)?s:d.toLocaleDateString('de-CH',{day:'numeric',month:'short'})};
 function rel(s){if(!s)return'';const d=new Date(s),m=(Date.now()-d)/6e4;if(isNaN(d))return'';if(m<60)return Math.max(1,Math.round(m))+' Min.';if(m<1440&&d.toDateString()===new Date().toDateString())return'heute '+d.toLocaleTimeString('de-CH',{hour:'2-digit',minute:'2-digit'});const t=Math.floor(m/1440);if(t<1)return'gestern';if(t<7)return'vor '+t+' Tag'+(t>1?'en':'');return d.toLocaleDateString('de-CH',{day:'numeric',month:'short'})}
@@ -292,8 +292,8 @@ function vOffen(){
   const chip=(k,l)=>`<button data-f="${k}" class="${F===k?'on':''}">${l}${k?` (${Q[k]||0})`:` (${L.length})`}</button>`;
   let h=statusCard()+`<div class="card"><form class="add" id="addF"><input class="i" id="addT" placeholder="Was ist zu tun?" autocomplete="off"><button class="btn p" aria-label="Hinzufügen">${IC.plus}</button></form>
    <div id="addX" style="display:${ND||NP!=='mittel'?'grid':'none'};gap:10px;margin-top:10px"><div class="prio">${['hoch','mittel','tief'].map(p=>`<button type="button" data-np="${p}" class="${p} ${NP===p?'on':''}">${PR[p]}</button>`).join('')}</div>
-   <div class="row"><label class="f" for="addD" style="margin:0">Fällig am</label><input class="i" type="date" id="addD" value="${esc(ND)}" style="width:auto;flex:1"></div>
-   <div class="row"><label class="f" for="addE" style="margin:0">Erinnern am</label><input class="i" type="date" id="addE" value="${esc(NE??ND)}" style="width:auto;flex:2 1 150px">${ZEIT('addZ',NZ)}</div></div></div>`;
+   <div class="row"><label class="f" for="addD" style="margin:0;flex-basis:100%">Fällig am</label><input class="i" type="date" id="addD" value="${esc(ND)}" style="width:auto;flex:1"></div>
+   <div class="row"><label class="f" for="addE" style="margin:0;flex-basis:100%">Erinnern am</label><input class="i" type="date" id="addE" value="${esc(NE??ND)}" style="width:auto;flex:2 1 140px">${ZEIT('addZ',NZ)}</div></div></div>`;
   if(!fl.length)h+=`<div class="empty"><b>${loaded||!tok()?'Alles erledigt 🎉':'Wird geladen …'}</b>${loaded?'Nichts offen.':''}</div>`;
   ['hoch','mittel','tief'].forEach(p=>{const g=fl.filter(i=>i.p===p);if(g.length)h+=`<div class="grp ${p}"><h2>${PR[p]}</h2><span class="cnt">${g.length}</span></div><div class="list">${g.map(itemHtml).join('')}</div>`});
   return h;
@@ -330,7 +330,7 @@ function detail(id){
   if(!i.fix){
     h+=`<div><label class="f">Wichtigkeit</label><div class="prio">${['hoch','mittel','tief'].map(p=>`<button type="button" data-ip="${p}" class="${p} ${i.prio===p?'on':''}">${PR[p]}</button>`).join('')}</div></div>
     <div><label class="f" for="iD">Fällig am</label><input class="i" type="date" id="iD" value="${esc(i.faellig||'')}"></div>
-    <div><label class="f" for="iE">Erinnern am</label><div class="row"><input class="i" type="date" id="iE" value="${esc(i.erinnern)}" style="width:auto;flex:2 1 150px">${ZEIT('iZ',i.zeit)}</div></div>`;
+    <div><label class="f" for="iE">Erinnern am</label><div class="row"><input class="i" type="date" id="iE" value="${esc(i.erinnern)}" style="width:auto;flex:2 1 140px">${ZEIT('iZ',i.zeit)}</div></div>`;
   }
   const b=[];
   if(i.link)b.push(`<a class="btn ghost" href="${esc(i.link)}">Öffnen</a>`);
